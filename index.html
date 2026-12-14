@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0B1B3A">
-<title>Lagos Life — 3D street</title>
+<title>Lagos Life — 3D city</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;
@@ -21,43 +21,97 @@
   #stats{margin-left:auto;text-align:right}
   #clock{font-size:13px;font-weight:750;color:#0B1B3A}
   #floor{font-size:10.5px;color:#7A8699;margin-top:1px}
+
   #joy{position:fixed;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));
-    width:124px;height:124px;border-radius:50%;z-index:20;touch-action:none;
+    width:126px;height:126px;border-radius:50%;z-index:20;touch-action:none;
     background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,.06) 70%,rgba(255,255,255,0));
     border:2px solid rgba(255,255,255,.28)}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
     border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-  #act{position:fixed;right:18px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:20;
+
+  .rbtn{position:fixed;z-index:21;border:1px solid rgba(255,255,255,.4);
+    background:rgba(11,27,58,.55);color:#fff;border-radius:999px;
+    padding:11px 15px;font:inherit;font-size:12.5px;font-weight:750;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #act{position:fixed;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:22;
     border:0;border-radius:999px;padding:16px 22px;font:inherit;font-size:14px;font-weight:800;
     color:#fff;background:linear-gradient(150deg,#1B4DE4,#1738b8);
     box-shadow:0 12px 28px rgba(27,77,228,.45);display:none}
   #act.show{display:block}
-  #flip{position:fixed;right:18px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:21;
-    border:1px solid rgba(255,255,255,.4);background:rgba(11,27,58,.5);color:#fff;
-    border-radius:999px;padding:11px 16px;font:inherit;font-size:12.5px;font-weight:750;
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  #toast{position:fixed;left:50%;bottom:calc(168px + env(safe-area-inset-bottom));
+  #flip{right:18px;bottom:calc(104px + env(safe-area-inset-bottom))}
+  #snd{right:18px;bottom:calc(158px + env(safe-area-inset-bottom));padding:11px 13px}
+  #phoneBtn{left:18px;bottom:calc(162px + env(safe-area-inset-bottom))}
+  #toast{position:fixed;left:50%;bottom:calc(212px + env(safe-area-inset-bottom));
     transform:translateX(-50%) translateY(8px);z-index:25;opacity:0;
     transition:opacity .2s,transform .2s;pointer-events:none;background:rgba(11,27,58,.92);
     color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;
     max-width:min(84vw,320px);text-align:center;line-height:1.4}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #fade{position:fixed;inset:0;background:#05080d;opacity:0;pointer-events:none;
+    transition:opacity .38s ease;z-index:30}
+  #fade.on{opacity:1}
   #boot{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
     background:#0d1520;color:#9FB2D6;font-size:14px;text-align:center;padding:24px;line-height:1.6}
   #boot.hide{display:none}
+
+  #phone{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  #phone.hide{display:none}
+  .ph{width:min(320px,86vw);height:min(600px,80vh);background:#0b1220;border-radius:30px;
+    border:2px solid #232c40;box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;
+    overflow:hidden;position:relative}
+  .ph-top{display:flex;justify-content:space-between;padding:12px 18px 6px;color:#cfd9ee;
+    font-size:11.5px;font-weight:700;letter-spacing:.02em}
+  .ph-hd{padding:2px 18px 10px;color:#8fa2c4;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .ph-grid{flex:1;padding:10px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+    align-content:start;overflow:auto}
+  .app{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;
+    font:inherit;color:#dbe4f6;font-size:9.5px;font-weight:650}
+  .app i{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-style:normal;background:#1b2740}
+  .ph-app{position:absolute;inset:0;background:#0b1220;display:flex;flex-direction:column;padding:14px}
+  .ph-app.hide{display:none}
+  #phBack{border:0;background:#1b2740;color:#cfe0ff;border-radius:10px;padding:7px 12px;font:inherit;
+    font-size:12px;font-weight:700;align-self:flex-start}
+  #phAppTitle{margin:12px 0 8px;font-size:16px;color:#eaf1ff}
+  #phAppBody{color:#a9b8d4;font-size:12.5px;line-height:1.6;overflow:auto}
+  #phAppBody .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1c2740}
+  #phAppBody b{color:#e7eeff}
+  #phClose{position:absolute;top:8px;right:10px;border:0;background:rgba(255,255,255,.08);color:#cfd9ee;
+    border-radius:50%;width:26px;height:26px;font-size:14px;font-weight:700;z-index:2}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="hud">
-  <div class="chip"><div id="who">Alex</div><div id="where">Lagos · street</div></div>
-  <div class="chip" id="stats"><div id="clock">07:10</div><div id="floor">ground</div></div>
+  <div class="chip"><div id="who">Alex</div><div id="where">Lagos &middot; street</div></div>
+  <div class="chip" id="stats"><div id="clock">07:10</div><div id="floor">street</div></div>
 </div>
+
 <div id="joy"><div id="knob"></div></div>
 <button id="act" type="button">Enter</button>
-<button id="flip" type="button">&#8635; See his face</button>
+<button id="flip" class="rbtn" type="button">&#8635; See his face</button>
+<button id="snd" class="rbtn" type="button">&#128263;</button>
+<button id="phoneBtn" class="rbtn" type="button">&#128241; Phone</button>
+
 <div id="toast"></div>
-<div id="boot">Loading the street…</div>
+<div id="fade"></div>
+
+<div id="phone" class="hide">
+  <div class="ph">
+    <button id="phClose" type="button">&#10005;</button>
+    <div class="ph-top"><span id="phTime">07:10</span><span>MTN &middot; 4G</span><span>82%</span></div>
+    <div class="ph-hd">Alex &middot; Lagos</div>
+    <div class="ph-grid" id="phGrid"></div>
+    <div class="ph-app hide" id="phApp">
+      <button id="phBack" type="button">&#8249; Home</button>
+      <h3 id="phAppTitle"></h3>
+      <div id="phAppBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="boot">Building the city…</div>
 
 <script src="https://unpkg.com/three@0.155.0/build/three.min.js"></script>
 <script>
@@ -71,38 +125,36 @@
 
   var W = window.innerWidth, H = window.innerHeight;
   var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
   renderer.setSize(W, H);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.12;
   document.getElementById("app").appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fb6cc);
-  scene.fog = new THREE.Fog(0x9fb6cc, 40, 130);
+  scene.background = new THREE.Color(0xa8bccd);
+  scene.fog = new THREE.Fog(0xa8bccd, 70, 280);
 
-  var camera = new THREE.PerspectiveCamera(58, W / H, 0.1, 400);
+  var camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 700);
   camera.position.set(0, 4, 8);
 
   /* ── light ─────────────────────────────────────────────────── */
-  var hemi = new THREE.HemisphereLight(0xcfe0f2, 0x6b6152, 1.05);
-  scene.add(hemi);
+  scene.add(new THREE.HemisphereLight(0xcfe0f2, 0x6b6152, 1.0));
   var sun = new THREE.DirectionalLight(0xfff0d8, 2.0);
-  sun.position.set(24, 34, 14);
+  sun.position.set(24, 46, 16);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  var d = 34;
-  sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
-  sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
-  sun.shadow.camera.near = 1; sun.shadow.camera.far = 110;
-  sun.shadow.bias = -0.0008;
+  var dsh = 30;
+  sun.shadow.camera.left = -dsh; sun.shadow.camera.right = dsh;
+  sun.shadow.camera.top = dsh; sun.shadow.camera.bottom = -dsh;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 150;
+  sun.shadow.bias = -0.0009;
   sun.shadow.camera.updateProjectionMatrix();
-  scene.add(sun);
-  scene.add(sun.target);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+  scene.add(sun); scene.add(sun.target);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
 
   /* ── materials ─────────────────────────────────────────────── */
   function mat(c, rough, metal) {
@@ -111,331 +163,367 @@
       metalness: metal === undefined ? 0.02 : metal
     });
   }
-  var M = {
-    road: mat(0x4a4d54, 0.95),
+  var MATS = {
+    road: mat(0x44474e, 0.96),
     kerb: mat(0xa9a49a, 0.9),
-    walk: mat(0xbdb6a8, 0.92),
+    walk: mat(0xbcb5a7, 0.93),
     wallA: mat(0xd8cdb6, 0.9),
     wallB: mat(0xc9bda6, 0.9),
-    wallC: mat(0xe0d7c4, 0.9),
+    wallC: mat(0xe2d9c6, 0.9),
     wallD: mat(0xb9ac93, 0.9),
-    trim: mat(0xf0ece2, 0.8),
-    glass: new THREE.MeshStandardMaterial({ color: 0x2a3a44, roughness: 0.16, metalness: 0.55 }),
+    wallE: mat(0xcfc6b2, 0.9),
+    trim: mat(0xefeade, 0.82),
+    glass: mat(0x24333d, 0.14, 0.62),
+    glassLit: new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.2, metalness: 0.4,
+      emissive: 0xffdca8, emissiveIntensity: 0.3 }),
     louvre: mat(0x7d8690, 0.6, 0.35),
+    metal: mat(0x9aa3ad, 0.4, 0.7),
+    dark: mat(0x22262c, 0.85),
     rust: mat(0x8a5a3c, 0.95),
     tank: mat(0x2b2f36, 0.7),
-    ground: mat(0x8f8878, 0.98),
-    floor: mat(0x9b8f79, 0.85),
-    floor2: mat(0xb0a68f, 0.85),
-    wallIn: mat(0xe6ddc9, 0.95),
-    stair: mat(0x8d8474, 0.9),
-    jeans: mat(0x2c3444, 0.9),
-    shirt: mat(0x1B4DE4, 0.8),
-    skin: mat(0x6b4128, 0.75)
+    ground: mat(0x8b8474, 0.98),
+    floorIn: mat(0xbfb4a0, 0.72),
+    floor2: mat(0xd4c9b3, 0.7),
+    wallIn: mat(0xe9e1d0, 0.95),
+    stair: mat(0x9a9182, 0.9),
+    wood: mat(0x7a5636, 0.8),
+    rug: mat(0x7a3f34, 0.98),
+    sofa: mat(0x35506b, 0.95),
+    white: mat(0xf2efe8, 0.7),
+    green: mat(0x2f6b45, 0.85)
   };
 
-  /* ── colliders (axis-aligned, in world x/z) ────────────────── */
-  var walls = []; // {x,z,w,d} solid boxes
-  var walkables = []; // meshes to raycast down onto
+  /* ── batched static world ──────────────────────────────────── */
+  var batching = {}, _m4 = new THREE.Matrix4();
+  function pushBox(key, w, h, d, x, y, z, ry) {
+    var g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+    _m4.makeRotationY(ry || 0);
+    _m4.setPosition(x, y, z);
+    g.applyMatrix4(_m4);
+    (batching[key] || (batching[key] = [])).push(g);
+  }
+  function flushBatches() {
+    Object.keys(batching).forEach(function (key) {
+      var list = batching[key], total = 0, i, g;
+      for (i = 0; i < list.length; i++) total += list[i].attributes.position.count;
+      var pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), o = 0;
+      for (i = 0; i < list.length; i++) {
+        g = list[i];
+        pos.set(g.attributes.position.array, o * 3);
+        nor.set(g.attributes.normal.array, o * 3);
+        o += g.attributes.position.count;
+        g.dispose();
+      }
+      var bg = new THREE.BufferGeometry();
+      bg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      bg.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+      bg.computeBoundingSphere();
+      var mesh = new THREE.Mesh(bg, MATS[key] || MATS.trim);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    });
+    batching = {};
+  }
 
+  var walls = [], walkables = [];
   function addWalk(mesh) { walkables.push(mesh); }
 
-  function box(w, h, dp, material, x, y, z, opts) {
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), material);
-    m.position.set(x, y, z);
-    m.castShadow = !(opts && opts.noShadow);
-    m.receiveShadow = true;
-    scene.add(m);
+  /* ── road ──────────────────────────────────────────────────── */
+  var STREET = 250;
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 1800), MATS.ground);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground); addWalk(ground);
+
+  var road = new THREE.Mesh(new THREE.BoxGeometry(12, 0.08, STREET * 2), MATS.road);
+  road.position.set(0, 0.04, 0);
+  road.receiveShadow = true;
+  scene.add(road); addWalk(road);
+
+  for (var li = -Math.floor(STREET / 5); li <= Math.floor(STREET / 5); li++) {
+    pushBox("trim", 0.18, 0.02, 2.8, 0, 0.09, li * 5.2);
+  }
+  pushBox("kerb", 0.45, 0.26, STREET * 2, -6.2, 0.13, 0);
+  pushBox("kerb", 0.45, 0.26, STREET * 2, 6.2, 0.13, 0);
+
+  var pwL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.2, STREET * 2), MATS.walk);
+  pwL.position.set(-8.1, 0.1, 0); pwL.receiveShadow = true; scene.add(pwL); addWalk(pwL);
+  var pwR = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.2, STREET * 2), MATS.walk);
+  pwR.position.set(8.1, 0.1, 0); pwR.receiveShadow = true; scene.add(pwR); addWalk(pwR);
+
+  /* ── signs ─────────────────────────────────────────────────── */
+  function signMesh(text, w, h, bg, fg) {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 128;
+    var g = c.getContext("2d");
+    g.fillStyle = bg || "#0f2440"; g.fillRect(0, 0, 512, 128);
+    g.fillStyle = fg || "#f6ecd0";
+    g.font = "bold 56px system-ui,-apple-system,Segoe UI,sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, 256, 66);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: tex }));
     return m;
   }
 
-  /* ── ground and road ───────────────────────────────────────── */
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), M.ground);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  addWalk(ground);
+  /* ── buildings ─────────────────────────────────────────────── */
+  var FH = 3.2;
+  var FACE = 9.7;
+  var SZ = 22, SX = 15;
+  var BUILDINGS = [];
 
-  var road = box(10, 0.06, 120, M.road, 0, 0.03, 0, { noShadow: true });
-  road.receiveShadow = true; addWalk(road);
+  var NAMES = [
+    "Palm Court", "Silver Plaza", "Adeola Heights", "Marina Towers", "Bode Thomas Plaza",
+    "Ikoyi Court", "Sunview Apartments", "Victoria Heights", "Yaba Tech Hub", "Lekki Phase One",
+    "Awolowo House", "Freedom Towers", "Obalende Plaza", "Surulere Court", "Ikeja Heights",
+    "Ozumba Court", "Broad Street 12", "Ajah Gardens", "Festac Plaza", "Apapa Wharf House"
+  ];
+  var WALLKEYS = ["wallA", "wallB", "wallC", "wallD", "wallE"];
 
-  /* road markings */
-  for (var i = -11; i <= 11; i++) {
-    var line = box(0.16, 0.02, 2.6, M.trim, 0, 0.07, i * 5.2, { noShadow: true });
-    addWalk(line);
-  }
-  /* kerbs */
-  box(0.4, 0.24, 120, M.kerb, -5.2, 0.12, 0, { noShadow: true });
-  box(0.4, 0.24, 120, M.kerb, 5.2, 0.12, 0, { noShadow: true });
-  /* pavements */
-  var pw1 = box(4.2, 0.18, 120, M.walk, -7.5, 0.09, 0, { noShadow: true });
-  var pw2 = box(4.2, 0.18, 120, M.walk, 7.5, 0.09, 0, { noShadow: true });
-  addWalk(pw1); addWalk(pw2);
+  function tower(side, zc, name, floors, wallKey) {
+    var face = side > 0 ? FACE : -FACE;
+    var cx = side > 0 ? face + SX / 2 : face - SX / 2;
+    var h = floors * FH;
 
-  /* ── a real-ish apartment block ────────────────────────────── */
-  function windowUnit(parent, x, y, z, w, h, rotY) {
-    var frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.1), M.trim);
-    frame.position.set(x, y, z);
-    frame.rotation.y = rotY;
-    frame.castShadow = false;
-    parent.add(frame);
-    var pane = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), M.glass);
-    pane.position.set(x + Math.sin(rotY) * 0.05, y, z + Math.cos(rotY) * 0.05);
-    pane.rotation.y = rotY;
-    pane.castShadow = false;
-    parent.add(pane);
-    /* louvre cover above — very Lagos */
-    var lv = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.22, 0.16), M.louvre);
-    lv.position.set(x + Math.sin(rotY) * 0.06, y + h / 2 + 0.24, z + Math.cos(rotY) * 0.06);
-    lv.rotation.y = rotY;
-    lv.rotation.x = -0.34;
-    lv.castShadow = false;
-    parent.add(lv);
-  }
-
-  function balcony(parent, x, y, z, w, side) {
-    /* side: 1 faces +x, -1 faces -x, 2 faces +z, -2 faces -z */
-    var bx = x, bz = z, bw = 1.3, bd = w;
-    if (Math.abs(side) === 2) { bw = w; bd = 1.3; }
-    var slab = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.14, bd), M.trim);
-    slab.position.set(bx, y, bz);
-    slab.castShadow = true; slab.receiveShadow = true;
-    parent.add(slab);
-    /* railing */
-    var railH = 0.92;
-    var n = 7;
-    for (var i = 0; i < n; i++) {
-      var t = (i / (n - 1) - 0.5);
-      var px = bx + (Math.abs(side) === 2 ? t * bw : 0);
-      var pz = bz + (Math.abs(side) === 2 ? 0 : t * bd);
-      if (Math.abs(side) === 1) px = bx + bw / 2 - 0.05;
-      if (side === -1) px = bx - bw / 2 + 0.05;
-      if (side === 2) pz = bz + bd / 2 - 0.05;
-      if (side === -2) pz = bz - bd / 2 + 0.05;
-      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, railH, 0.05), M.louvre);
-      bar.position.set(px, y + railH / 2, pz);
-      bar.castShadow = false;
-      parent.add(bar);
-    }
-    var top = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.abs(side) === 2 ? bw : 0.06, 0.07, Math.abs(side) === 2 ? 0.06 : bd),
-      M.louvre);
-    top.position.set(bx, y + railH, bz);
-    top.castShadow = false;
-    parent.add(top);
-  }
-
-  function building(cx, cz, w, dp, floors, wallMat, faceDir) {
-    var g = new THREE.Group();
-    var fh = 3.1;
-    var h = floors * fh;
-    var body = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), wallMat);
-    body.position.set(0, h / 2, 0);
-    body.castShadow = true; body.receiveShadow = true;
-    g.add(body);
-
-    /* floor bands */
+    pushBox(wallKey, SX, h, SZ, cx, h / 2, zc);
     for (var f = 1; f < floors; f++) {
-      var band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.16, dp + 0.14), M.trim);
-      band.position.set(0, f * fh, 0);
-      band.castShadow = true;
-      g.add(band);
+      pushBox("trim", SX + 0.3, 0.18, SZ + 0.3, cx, f * FH, zc);
     }
 
-    /* windows on the street-facing side */
-    var cols = Math.max(2, Math.floor(w / 2.4));
-    for (var fl = 0; fl < floors; fl++) {
+    var cols = 3;
+    for (var fl = 1; fl < floors; fl++) {
       for (var c = 0; c < cols; c++) {
-        var t = (c + 0.5) / cols - 0.5;
-        var wx = t * (dp - 1.6);
-        var wy = fl * fh + 1.75;
-        if (faceDir === 1) windowUnit(g, w / 2 + 0.03, wy, wx, 1.15, 1.25, Math.PI / 2);
-        else windowUnit(g, -w / 2 - 0.03, wy, wx, 1.15, 1.25, -Math.PI / 2);
-      }
-      /* balconies every other floor */
-      if (fl > 0 && fl % 2 === 0) {
-        if (faceDir === 1) balcony(g, w / 2 + 0.7, fl * fh + 0.07, 0, Math.min(dp - 1.5, 3.4), 1);
-        else balcony(g, -w / 2 - 0.7, fl * fh + 0.07, 0, Math.min(dp - 1.5, 3.4), -1);
+        var wz = zc + (c - (cols - 1) / 2) * 6.6;
+        pushBox(fl % 4 === 1 ? "glassLit" : "glass", 0.14, 1.4, 1.75,
+          face - side * 0.07, fl * FH + 1.9, wz);
+        pushBox("trim", 0.2, 0.14, 2.0, face - side * 0.1, fl * FH + 1.14, wz);
+        pushBox("louvre", 0.22, 0.2, 2.0, face - side * 0.13, fl * FH + 2.7, wz);
+        if (fl % 3 === 0) {
+          pushBox("trim", 1.15, 0.14, 2.5, face - side * 0.55, fl * FH + 0.95, wz);
+          pushBox("louvre", 0.07, 0.85, 2.5, face - side * 1.1, fl * FH + 1.45, wz);
+        }
       }
     }
 
-    /* parapet */
-    var par = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.5, dp + 0.2), M.trim);
-    par.position.set(0, h + 0.25, 0);
-    par.castShadow = true;
-    g.add(par);
+    /* ground floor shopfronts and the entrance */
+    pushBox("glass", 0.16, 2.7, 6.4, face - side * 0.08, 1.55, zc - 7.2);
+    pushBox("glass", 0.16, 2.7, 6.4, face - side * 0.08, 1.55, zc + 7.2);
+    pushBox("trim", 0.14, 0.5, SZ, face - side * 0.09, 3.1, zc);
 
-    /* water tank + AC units on the roof */
-    var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 14), M.tank);
-    tank.position.set(w * 0.22, h + 1.25, dp * 0.16);
-    tank.castShadow = true;
-    g.add(tank);
-    var stand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 1.3), M.louvre);
-    stand.position.set(w * 0.22, h + 0.75, dp * 0.16);
-    g.add(stand);
+    pushBox("dark", 0.6, 3.0, 3.1, face + side * 0.1, 1.5, zc);
+    pushBox("glass", 0.16, 2.45, 2.5, face - side * 0.06, 1.32, zc);
+    pushBox("trim", 2.4, 0.22, 3.5, face - side * 1.15, 3.15, zc);
+    pushBox("walk", 2.6, 0.16, 3.6, face - side * 1.2, 0.08, zc);
 
-    for (var a = 0; a < 2; a++) {
-      var ac = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.36), M.louvre);
-      ac.position.set(-w * 0.18 + a * 1.1, h + 0.5, dp * 0.2);
-      ac.castShadow = true;
-      g.add(ac);
-    }
+    var sg = signMesh(name, 4.4, 1.1);
+    sg.position.set(face - side * 0.3, 3.95, zc);
+    sg.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    scene.add(sg);
 
-    g.position.set(cx, 0, cz);
-    scene.add(g);
+    pushBox("trim", SX + 0.4, 0.55, SZ + 0.4, cx, h + 0.27, zc);
+    pushBox("tank", 1.5, 1.6, 1.5, cx + side * 2.5, h + 1.35, zc - 4);
+    pushBox("louvre", 1.0, 0.6, 0.5, cx - side * 2, h + 0.85, zc + 4);
+    pushBox("louvre", 1.0, 0.6, 0.5, cx + side * 1, h + 0.85, zc + 5);
 
-    walls.push({
-      x: cx, z: cz,
-      w: w + 0.3, d: dp + 0.3
+    walls.push({ x: cx, z: zc, w: SX + 0.5, d: SZ + 0.5 });
+    BUILDINGS.push({
+      name: name, side: side, z: zc, floors: floors,
+      door: new THREE.Vector3(face - side * 1.6, 0, zc)
     });
-    return g;
   }
 
-  /* the block: two rows of tall buildings either side of the road */
-  var heights = [4, 5, 3, 4, 5, 3, 4];
-  var wallMats = [M.wallA, M.wallB, M.wallC, M.wallD];
-  for (var k = 0; k < 7; k++) {
-    var z = -36 + k * 12;
-    building(-13, z, 8.5, 9.5, heights[k], wallMats[k % 4], 1);
-    building(13, z + 6, 8.5, 9.5, heights[(k + 3) % 7], wallMats[(k + 1) % 4], -1);
+  for (var bi = 0; bi < 19; bi++) {
+    var bz = -234 + bi * 26;
+    var fL = 8 + ((bi * 5) % 7);
+    var fR = 7 + ((bi * 3 + 4) % 8);
+    tower(-1, bz, NAMES[bi % NAMES.length], fL, WALLKEYS[bi % 5]);
+    tower(1, bz + 13, NAMES[(bi + 9) % NAMES.length], fR, WALLKEYS[(bi + 2) % 5]);
   }
 
-  /* a low kiosk with a rusted roof, for scale */
-  (function () {
-    var kx = -9.4, kz = 2;
-    box(2.6, 2.4, 2.2, M.wallD, kx, 1.2, kz);
-    box(3.0, 0.12, 2.6, M.rust, kx, 2.5, kz);
-    walls.push({ x: kx, z: kz, w: 2.9, d: 2.3 });
-    var sign = box(2.2, 0.5, 0.08, M.trim, kx, 2.05, kz + 1.16);
-    sign.castShadow = false;
+  /* kiosks, lights, billboards */
+  (function clutter() {
+    var spots = [[-9.0, 40], [9.0, -70], [-9.0, 120], [9.0, 190], [-9.0, -150]];
+    for (var i = 0; i < spots.length; i++) {
+      var x = spots[i][0], z = spots[i][1];
+      pushBox("wallD", 2.8, 2.4, 2.4, x, 1.2, z);
+      pushBox("rust", 3.2, 0.12, 2.8, x, 2.5, z);
+      pushBox("trim", 2.5, 0.45, 0.1, x + (x > 0 ? -1.45 : 1.45), 2.1, z, Math.PI / 2);
+      walls.push({ x: x, z: z, w: 3.1, d: 2.7 });
+    }
+    for (var s = -5; s <= 5; s++) {
+      var lz = s * 45;
+      pushBox("louvre", 0.14, 7.5, 0.14, -6.9, 3.75, lz);
+      pushBox("louvre", 1.5, 0.12, 0.12, -6.2, 7.45, lz);
+      pushBox("white", 0.6, 0.18, 0.4, -5.5, 7.35, lz);
+      pushBox("louvre", 0.14, 7.5, 0.14, 6.9, 3.75, lz + 22);
+      pushBox("louvre", 1.5, 0.12, 0.12, 6.2, 7.45, lz + 22);
+      pushBox("white", 0.6, 0.18, 0.4, 5.5, 7.35, lz + 22);
+    }
+    for (var zb = 0; zb < 6; zb++) {
+      pushBox("white", 0.55, 0.02, 4.6, -5 + zb * 2, 0.1, 6);
+    }
+    var bb = signMesh("LAGOS", 9, 3.2, "#111a2b", "#ffd24a");
+    bb.position.set(-8.7, 8, -110);
+    bb.rotation.y = Math.PI / 2;
+    scene.add(bb);
+    var bb2 = signMesh("ONE LIFE", 9, 3.2, "#123d2a", "#f0f6e2");
+    bb2.position.set(8.7, 7, 96);
+    bb2.rotation.y = -Math.PI / 2;
+    scene.add(bb2);
   })();
 
-  /* street lights */
-  for (var s = -3; s <= 3; s++) {
-    var lz = s * 14;
-    box(0.12, 6, 0.12, M.louvre, -5.6, 3, lz);
-    var arm = box(1.4, 0.1, 0.1, M.louvre, -4.95, 5.95, lz);
-    var lamp = box(0.5, 0.16, 0.34, M.trim, -4.3, 5.86, lz);
-    lamp.castShadow = false;
-  }
-
-  /* ── the enterable compound (built far away, teleport in) ──── */
-  var HOME = { x: 0, z: -400 };
-  var doorPos = new THREE.Vector3(-9.4, 0, 1.0);
-  var homeReturn = new THREE.Vector3(0, 0, 6);
-
-  (function buildInterior() {
-    var ox = HOME.x, oz = HOME.z;
-    var RW = 9, RD = 11, FH = 3.4;
-
-    function slab(y, w, dp, m) {
-      var s2 = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, dp), m);
-      s2.position.set(ox, y, oz);
-      s2.receiveShadow = true;
-      s2.castShadow = false;
-      scene.add(s2);
-      addWalk(s2);
-      return s2;
+  /* ── interiors (one layout, far away, every tower uses it) ─── */
+  var IX = 0, IZ = -700, IFH = 3.5, TOPFLOOR = 5;
+  var intLight = null;
+  (function interiors() {
+    function slab(x, y, z, w, dp, m) {
+      var s2 = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, dp), m || MATS.floorIn);
+      s2.position.set(x, y, z);
+      s2.receiveShadow = true; s2.castShadow = false;
+      scene.add(s2); addWalk(s2);
     }
-
-    /* ground floor */
-    slab(0, RW, RD, M.floor);
-
-    /* walls: back, left, right, front with a gap for the door */
-    function wallSeg(x, y, z, w, h, dp) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), M.wallIn);
-      m.position.set(x, y, z);
-      m.castShadow = true; m.receiveShadow = true;
-      scene.add(m);
+    function wall(x, y, z, w, h, dp, m) {
+      var s2 = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), m || MATS.wallIn);
+      s2.position.set(x, y, z);
+      s2.castShadow = true; s2.receiveShadow = true;
+      scene.add(s2);
       walls.push({ x: x, z: z, w: w, d: dp });
     }
-    wallSeg(ox, FH / 2, oz - RD / 2, RW, FH, 0.2);
-    wallSeg(ox - RW / 2, FH / 2, oz, 0.2, FH, RD);
-    wallSeg(ox + RW / 2, FH / 2, oz, 0.2, FH, RD);
-    /* front wall with doorway gap at x offset +2 */
-    wallSeg(ox - 2.4, FH / 2, oz + RD / 2, RW - 4.2, FH, 0.2);
-    wallSeg(ox + 3.4, FH / 2, oz + RD / 2, 2.2, FH, 0.2);
 
-    /* second floor slab, leaving a stair opening on the left */
-    var up = FH;
-    var u1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, RD - 0.4), M.floor2);
-    u1.position.set(ox + 2.3, up, oz);
-    u1.receiveShadow = true; scene.add(u1); addWalk(u1);
-    var u2 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 5.5), M.floor2);
-    u2.position.set(ox - 2.1, up, oz - 2.55);
-    u2.receiveShadow = true; scene.add(u2); addWalk(u2);
+    slab(IX, -0.1, IZ, 16, 13);
+    wall(IX, IFH / 2, IZ - 6.5, 16, IFH, 0.25);
+    wall(IX - 8, IFH / 2, IZ, 0.25, IFH, 13);
+    wall(IX + 8, IFH / 2, IZ, 0.25, IFH, 13);
+    wall(IX - 4.4, IFH / 2, IZ + 6.5, 7.2, IFH, 0.25);
+    wall(IX + 4.4, IFH / 2, IZ + 6.5, 7.2, IFH, 0.25);
 
-    /* walls for the upper floor */
-    wallSeg(ox, up + FH / 2, oz - RD / 2, RW, FH, 0.2);
-    wallSeg(ox - RW / 2, up + FH / 2, oz, 0.2, FH, RD);
-    wallSeg(ox + RW / 2, up + FH / 2, oz, 0.2, FH, RD);
+    var desk = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.1, 1.1), MATS.wood);
+    desk.position.set(IX - 3.2, 0.55, IZ - 4.6);
+    desk.castShadow = true; desk.receiveShadow = true; scene.add(desk); addWalk(desk);
+    var deskTop = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.1, 1.3), MATS.trim);
+    deskTop.position.set(IX - 3.2, 1.14, IZ - 4.6);
+    scene.add(deskTop);
+    var clerk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 1.1, 10), MATS.wallD);
+    clerk.position.set(IX - 3.2, 1.7, IZ - 5.2);
+    clerk.castShadow = true; scene.add(clerk);
+    var clerkHead = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), mat(0x6b4128, 0.72));
+    clerkHead.position.set(IX - 3.2, 2.4, IZ - 5.2);
+    scene.add(clerkHead);
 
-    /* staircase: 13 steps up the left wall */
-    var steps = 13, rise = up / steps, run = 3.8 / steps;
-    for (var i = 0; i < steps; i++) {
-      var st = new THREE.Mesh(new THREE.BoxGeometry(1.5, rise * (i + 1), run + 0.06), M.stair);
-      st.position.set(ox - RW / 2 + 0.95, rise * (i + 1) / 2, oz + RD / 2 - 1.0 - i * run);
-      st.castShadow = true; st.receiveShadow = true;
-      scene.add(st);
-      addWalk(st);
-    }
-    /* stair rail */
-    var rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 4.2), M.louvre);
-    rail.position.set(ox - RW / 2 + 1.75, up * 0.55 + 0.4, oz + RD / 2 - 2.0);
-    rail.rotation.x = -Math.atan2(up, 3.8);
-    rail.castShadow = false;
-    scene.add(rail);
+    var sofa = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 1.1), MATS.sofa);
+    sofa.position.set(IX - 4.2, 0.45, IZ + 3.6);
+    sofa.castShadow = true; scene.add(sofa); addWalk(sofa);
+    var sofaBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.25), MATS.sofa);
+    sofaBack.position.set(IX - 4.2, 1.15, IZ + 4.1);
+    scene.add(sofaBack);
 
-    /* furniture, enough to give the room scale */
-    function table(x, z, y) {
-      var t = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.9), M.trim);
-      t.position.set(ox + x, y + 0.72, oz + z);
-      t.castShadow = true; scene.add(t); addWalk(t);
-      for (var i = 0; i < 4; i++) {
-        var lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.08), M.stair);
-        lg.position.set(ox + x + (i < 2 ? -0.7 : 0.7), y + 0.36, oz + z + (i % 2 ? -0.36 : 0.36));
-        scene.add(lg);
-      }
-    }
-    table(2.6, 1.0, 0);
-    table(2.6, 1.0, up);
-
-    /* rug */
-    var rug = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.03, 2.4), mat(0x7a3f34, 0.98));
-    rug.position.set(ox + 2.4, 0.09, oz + 1.2);
+    var rug = new THREE.Mesh(new THREE.BoxGeometry(5, 0.03, 3.4), MATS.rug);
+    rug.position.set(IX - 3.6, 0.03, IZ + 2.2);
     rug.receiveShadow = true; scene.add(rug);
 
-    /* ceiling lamp */
-    var lampM = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe6b0, emissiveIntensity: 2.2 }));
-    lampM.position.set(ox + 1.5, FH - 0.5, oz + 0.5);
-    scene.add(lampM);
-    var pl = new THREE.PointLight(0xffe2b0, 14, 12, 2);
-    pl.position.set(ox + 1.5, FH - 0.6, oz + 0.5);
-    scene.add(pl);
+    var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.6, 12), MATS.rust);
+    pot.position.set(IX + 6.6, 0.3, IZ + 4.6); scene.add(pot);
+    var leaf = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), MATS.green);
+    leaf.position.set(IX + 6.6, 1.05, IZ + 4.6);
+    leaf.scale.set(1, 1.15, 1); leaf.castShadow = true; scene.add(leaf);
+
+    var steps = 13, rise = IFH / steps, run = 4.2 / steps;
+    for (var i = 0; i < steps; i++) {
+      var st = new THREE.Mesh(new THREE.BoxGeometry(3.0, rise * (i + 1), run + 0.05), MATS.stair);
+      st.position.set(IX - 6.3, rise * (i + 1) / 2, IZ + 5.8 - i * run);
+      st.castShadow = true; st.receiveShadow = true;
+      scene.add(st); addWalk(st);
+    }
+    var rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 4.6), MATS.metal);
+    rail.position.set(IX - 4.7, IFH * 0.55 + 0.5, IZ + 3.6);
+    rail.rotation.x = -Math.atan2(IFH, 4.2);
+    scene.add(rail);
+
+    /* lift doors on the back wall of every floor */
+    for (var f = 0; f <= TOPFLOOR; f++) {
+      var ly = f * IFH;
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.9, 0.18), MATS.metal);
+      frame.position.set(IX + 5.2, ly + 1.45, IZ - 6.32);
+      scene.add(frame);
+      var p1 = new THREE.Mesh(new THREE.BoxGeometry(1.06, 2.6, 0.1), MATS.trim);
+      p1.position.set(IX + 4.68, ly + 1.3, IZ - 6.2); scene.add(p1);
+      var p2 = new THREE.Mesh(new THREE.BoxGeometry(1.06, 2.6, 0.1), MATS.trim);
+      p2.position.set(IX + 5.72, ly + 1.3, IZ - 6.2); scene.add(p2);
+      var lbl = signMesh(String(f === 0 ? "G" : f), 0.7, 0.4, "#0b1220", "#ffd24a");
+      lbl.position.set(IX + 5.2, ly + 2.95, IZ - 6.19);
+      scene.add(lbl);
+    }
+
+    for (var fl2 = 1; fl2 <= TOPFLOOR; fl2++) {
+      var fy = fl2 * IFH;
+      if (fl2 === 1) {
+        slab(IX + 1.7, fy - 0.1, IZ, 12.6, 13, MATS.floor2);
+        slab(IX - 6.3, fy - 0.1, IZ - 2.25, 3.4, 8.5, MATS.floor2);
+      } else {
+        slab(IX, fy - 0.1, IZ, 16, 13, MATS.floor2);
+      }
+      wall(IX, fy + IFH / 2, IZ - 6.5, 16, IFH, 0.25);
+      wall(IX - 8, fy + IFH / 2, IZ, 0.25, IFH, 13);
+      wall(IX + 8, fy + IFH / 2, IZ, 0.25, IFH, 13);
+      wall(IX, fy + IFH / 2, IZ + 6.5, 16, IFH, 0.25);
+
+      var win = new THREE.Mesh(new THREE.BoxGeometry(9, 1.5, 0.12), MATS.glassLit);
+      win.position.set(IX, fy + 2.0, IZ + 6.36);
+      scene.add(win);
+
+      var bd = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 2.6), MATS.wood);
+      bd.position.set(IX - 5.6, fy + 0.35, IZ - 3.0);
+      bd.castShadow = true; scene.add(bd); addWalk(bd);
+      var mattress = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 2.5), MATS.white);
+      mattress.position.set(IX - 5.6, fy + 0.7, IZ - 3.0);
+      scene.add(mattress);
+      var tv = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 0.1), MATS.dark);
+      tv.position.set(IX + 1.2, fy + 1.8, IZ - 6.2);
+      scene.add(tv);
+      var sfa = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 1.0), MATS.sofa);
+      sfa.position.set(IX + 1.4, fy + 0.45, IZ + 3.2);
+      sfa.castShadow = true; scene.add(sfa); addWalk(sfa);
+      var tbl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1), MATS.trim);
+      tbl.position.set(IX + 1.4, fy + 0.75, IZ + 1.4);
+      scene.add(tbl); addWalk(tbl);
+
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe6b0, emissiveIntensity: 2.4 }));
+      bulb.position.set(IX, fy + IFH - 0.35, IZ);
+      scene.add(bulb);
+    }
+
+    /* ceiling, with a hole left open above the staircase */
+    var ceilA = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.2, 13), MATS.wallIn);
+    ceilA.position.set(IX + 1.7, IFH, IZ);
+    scene.add(ceilA);
+    var ceilB = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.2, 8.5), MATS.wallIn);
+    ceilB.position.set(IX - 6.3, IFH, IZ - 2.25);
+    scene.add(ceilB);
+
+    intLight = new THREE.PointLight(0xffe2b0, 0, 18, 2);
+    intLight.position.set(IX, 2.9, IZ);
+    scene.add(intLight);
   })();
 
-  /* ── the character ─────────────────────────────────────────── */
-  var person = new THREE.Group();
+  flushBatches();
 
+  /* ── the character ─────────────────────────────────────────── */
   var skinMat = mat(0x6b4128, 0.72);
   var shirtMat = mat(0x1B4DE4, 0.86);
-  var jeansMat = mat(0x4a5c78, 0.9);
-  var shoeMat = mat(0xe8eaee, 0.55);
+  var jeansMat = mat(0x3f5170, 0.9);
+  var shoeMat = mat(0xeceef2, 0.55);
   var soleMat = mat(0x22262c, 0.6);
   var hairMat = mat(0x141110, 0.95);
 
-  /* hips: pivot for the legs */
-  var hips = new THREE.Group();
-  hips.position.y = 0.98;
-  person.add(hips);
+  var person = new THREE.Group();
+  var hips = new THREE.Group(); hips.position.y = 0.98; person.add(hips);
+  var bodyGrp = new THREE.Group(); person.add(bodyGrp);
 
-  /* everything that bobs while walking */
-  var bodyGrp = new THREE.Group();
-  person.add(bodyGrp);
-
-  /* chest: tapered, wider at the shoulders than the waist */
-  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.20, 0.66, 12), shirtMat);
+  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.66, 12), shirtMat);
   torso.position.y = 1.28; torso.castShadow = true; bodyGrp.add(torso);
   var shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.27), shirtMat);
   shoulders.position.y = 1.6; shoulders.castShadow = true; bodyGrp.add(shoulders);
@@ -443,38 +531,40 @@
   var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.11, 10), skinMat);
   neck.position.y = 1.7; bodyGrp.add(neck);
 
-  /* head with a jaw, not a ball */
-  var headGrp = new THREE.Group();
-  headGrp.position.y = 1.86;
-  bodyGrp.add(headGrp);
-
+  var headGrp = new THREE.Group(); headGrp.position.y = 1.86; bodyGrp.add(headGrp);
   var head = new THREE.Mesh(new THREE.SphereGeometry(0.152, 22, 18), skinMat);
-  head.scale.set(1, 1.12, 1.04);
-  head.castShadow = true;
-  headGrp.add(head);
+  head.scale.set(1, 1.12, 1.04); head.castShadow = true; headGrp.add(head);
   var jaw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.14), skinMat);
-  jaw.position.set(0, -0.1, 0.03);
-  headGrp.add(jaw);
+  jaw.position.set(0, -0.1, 0.03); headGrp.add(jaw);
+
+  var eyeWhiteMat = mat(0xf6f3ec, 0.4);
+  var eyeDarkMat = mat(0x191410, 0.35);
   [-1, 1].forEach(function (s) {
-    var ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), skinMat);
-    ear.position.set(0.148 * s, -0.01, 0);
-    headGrp.add(ear);
-    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), mat(0x1a1512, 0.4));
-    eye.position.set(0.052 * s, 0.02, 0.138);
-    headGrp.add(eye);
+    var ear = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), skinMat);
+    ear.position.set(0.15 * s, -0.01, 0); headGrp.add(ear);
+
+    var white = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), eyeWhiteMat);
+    white.position.set(0.055 * s, 0.02, 0.128);
+    white.scale.set(1.15, 0.9, 0.7);
+    headGrp.add(white);
+    var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), eyeDarkMat);
+    pupil.position.set(0.057 * s, 0.02, 0.152);
+    headGrp.add(pupil);
+    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.02), hairMat);
+    brow.position.set(0.055 * s, 0.076, 0.147);
+    brow.rotation.z = -0.12 * s;
+    headGrp.add(brow);
   });
+  var nose = new THREE.Mesh(new THREE.BoxGeometry(0.033, 0.05, 0.035), skinMat);
+  nose.position.set(0, -0.012, 0.158); headGrp.add(nose);
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.014, 0.018), mat(0x5f3428, 0.7));
+  mouth.position.set(0, -0.062, 0.146); headGrp.add(mouth);
 
-  /* short hair with a neat fade */
-  var hairM = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 22, 16, 0, 6.3, 0, 1.6), hairMat);
-  hairM.scale.set(1, 1.14, 1.04);
-  hairM.position.y = 0.008;
-  headGrp.add(hairM);
-  var fade = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.142, 0.07, 18), mat(0x1d1917, 0.95));
-  fade.position.y = -0.03;
-  headGrp.add(fade);
+  var hairM = new THREE.Mesh(new THREE.SphereGeometry(0.16, 22, 16, 0, 6.3, 0, 1.6), hairMat);
+  hairM.scale.set(1, 1.14, 1.04); hairM.position.y = 0.008; headGrp.add(hairM);
+  var fadeM = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.142, 0.07, 18), mat(0x1d1917, 0.95));
+  fadeM.position.y = -0.03; headGrp.add(fadeM);
 
-  /* arms: shirt sleeve to the elbow, bare forearm, hand */
   function makeArm(side) {
     var g = new THREE.Group();
     g.position.set(0.29 * side, 1.58, 0);
@@ -482,19 +572,30 @@
     sleeve.position.y = -0.16; sleeve.castShadow = true; g.add(sleeve);
     var fore = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.044, 0.34, 10), skinMat);
     fore.position.y = -0.48; fore.castShadow = true; g.add(fore);
-    var hand = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), skinMat);
-    hand.position.y = -0.67; hand.scale.set(0.85, 1.15, 0.7); g.add(hand);
+
+    var hand = new THREE.Group();
+    hand.position.y = -0.68;
+    var palm = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.075, 0.045), skinMat);
+    palm.castShadow = true; hand.add(palm);
+    for (var fi = 0; fi < 4; fi++) {
+      var fg = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.062, 0.016), skinMat);
+      fg.position.set(-0.021 + fi * 0.014, -0.062, 0.004);
+      hand.add(fg);
+    }
+    var thumb = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.05, 0.016), skinMat);
+    thumb.position.set(0.034 * side, -0.026, 0.012);
+    thumb.rotation.z = 0.5 * side;
+    hand.add(thumb);
+    g.add(hand);
+
     g.rotation.z = 0.07 * side;
     bodyGrp.add(g);
     return g;
   }
-  var armL = makeArm(-1);
-  var armR = makeArm(1);
+  var armL = makeArm(-1), armR = makeArm(1);
 
-  /* legs: thigh, shin, sneaker */
   function makeLeg(side) {
     var g = new THREE.Group();
-    /* hips are already at 0.98 — the leg pivot sits at the hip, not above it */
     g.position.set(0.11 * side, 0, 0);
     var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.074, 0.5, 10), jeansMat);
     thigh.position.y = -0.25; thigh.castShadow = true; g.add(thigh);
@@ -507,66 +608,292 @@
     hips.add(g);
     return g;
   }
-  var legL = makeLeg(-1);
-  var legR = makeLeg(1);
+  var legL = makeLeg(-1), legR = makeLeg(1);
 
-  /* a soft shadow under his feet so he reads as standing on the road */
-  var blob = new THREE.Mesh(
-    new THREE.CircleGeometry(0.4, 24),
-    new THREE.MeshBasicMaterial({ color: 0x0b1b3a, transparent: true, opacity: 0.32, depthWrite: false })
-  );
-  blob.rotation.x = -Math.PI / 2;
-  blob.position.y = 0.015;
-  person.add(blob);
+  var blob = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24),
+    new THREE.MeshBasicMaterial({ color: 0x0b1b3a, transparent: true, opacity: 0.3, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02; person.add(blob);
 
   scene.add(person);
 
-  var me = { x: 0, y: 0, z: 6, vy: 0, heading: Math.PI, walk: 0 };
+  var me = { x: 0, y: 0, z: 12, heading: Math.PI, walk: 0 };
   person.position.set(me.x, me.y, me.z);
 
+  /* ── traffic ───────────────────────────────────────────────── */
+  var cars = [];
+  function makeCar(colorHex, kind) {
+    var g = new THREE.Group();
+    var bodyM = mat(colorHex, 0.42, 0.35);
+    var isBus = kind === "bus", isDanfo = kind === "danfo";
+    var bw = isBus ? 2.3 : 1.8, bh = isBus ? 1.5 : 0.85, bl = isBus ? 7.4 : 4.3;
+    var body = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bl), bodyM);
+    body.position.y = isBus ? 1.35 : 0.72;
+    body.castShadow = true; g.add(body);
+    if (!isBus) {
+      var cabin = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.14, 0.68, bl * 0.52), MATS.glass);
+      cabin.position.set(0, 1.28, -0.15);
+      cabin.castShadow = true; g.add(cabin);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.2, 0.1, bl * 0.5), bodyM);
+      roof.position.set(0, 1.62, -0.15); g.add(roof);
+      if (isDanfo) {
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.04, 0.22, bl * 0.8), MATS.dark);
+        stripe.position.set(0, 0.95, 0); g.add(stripe);
+      }
+    } else {
+      var winB = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.02, 0.7, bl * 0.86), MATS.glass);
+      winB.position.set(0, 1.55, 0); g.add(winB);
+    }
+    var wheelG = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 12);
+    var wheelM = mat(0x15181c, 0.9);
+    var zs = isBus ? [2.6, -2.6] : [1.35, -1.35];
+    for (var wi = 0; wi < 2; wi++) {
+      for (var ws = -1; ws <= 1; ws += 2) {
+        var wh = new THREE.Mesh(wheelG, wheelM);
+        wh.rotation.z = Math.PI / 2;
+        wh.position.set((bw / 2) * ws, 0.36, zs[wi]);
+        g.add(wh);
+      }
+    }
+    var lampM = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+    var tailM = new THREE.MeshBasicMaterial({ color: 0xff4433 });
+    for (var ls = -1; ls <= 1; ls += 2) {
+      var hl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.08), lampM);
+      hl.position.set((bw / 2 - 0.35) * ls, isBus ? 1.05 : 0.72, bl / 2 + 0.01);
+      g.add(hl);
+      var tl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.08), tailM);
+      tl.position.set((bw / 2 - 0.35) * ls, isBus ? 1.05 : 0.72, -bl / 2 - 0.01);
+      g.add(tl);
+    }
+    scene.add(g);
+    return g;
+  }
+
+  var CARCOLORS = [0xd9a020, 0xb8bec7, 0x2b3a55, 0x8f2f2f, 0x2f6b45, 0xdad5cd, 0x1f232a];
+  for (var ci = 0; ci < 10; ci++) {
+    var kind = (ci === 3 || ci === 7) ? "danfo" : (ci === 9 ? "bus" : "car");
+    var lane = ci % 2 === 0 ? 1 : -1;
+    var cg = makeCar(CARCOLORS[ci % CARCOLORS.length], kind);
+    var car = {
+      g: cg, lane: lane,
+      x: lane > 0 ? -3.1 : 3.1,
+      z: -STREET + ci * (STREET * 2 / 10),
+      speed: 7 + (ci % 4) * 1.7
+    };
+    cg.position.set(car.x, 0, car.z);
+    cg.rotation.y = lane > 0 ? 0 : Math.PI;
+    cars.push(car);
+  }
+
+  /* ── pedestrians ───────────────────────────────────────────── */
+  var peds = [];
+  function makePed(skinC, shirtC, trouserC) {
+    var g = new THREE.Group();
+    var sM = mat(skinC, 0.75), shM = mat(shirtC, 0.9), trM = mat(trouserC, 0.9);
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 10), shM);
+    body.position.y = 1.28; body.castShadow = true; g.add(body);
+    var hd = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), sM);
+    hd.position.y = 1.73; hd.castShadow = true; g.add(hd);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12, 0, 6.3, 0, 1.5), mat(0x141110, 0.95));
+    hair.position.y = 1.745; hair.scale.set(1, 1.05, 1); g.add(hair);
+    for (var es = -1; es <= 1; es += 2) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), mat(0x161210, 0.4));
+      eye.position.set(0.045 * es, 1.745, 0.122); g.add(eye);
+    }
+    var lG = new THREE.Group(); lG.position.y = 0.98; g.add(lG);
+    var legs = [];
+    for (var s2 = -1; s2 <= 1; s2 += 2) {
+      var lg = new THREE.Group();
+      lg.position.x = 0.09 * s2;
+      var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.95, 8), trM);
+      thigh.position.y = -0.48; thigh.castShadow = true; lg.add(thigh);
+      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.22), mat(0x2a2a2e, 0.8));
+      foot.position.set(0, -0.97, 0.05); lg.add(foot);
+      lG.add(lg); legs.push(lg);
+    }
+    scene.add(g);
+    return { g: g, legs: legs, phase: Math.random() * 6.28 };
+  }
+
+  var PEDSET = [
+    [0x6b4128, 0x2f6b45, 0x2b3140], [0x7a4a2c, 0xd9a020, 0x3a3f4a],
+    [0x5f3a25, 0x8f2f2f, 0x22262c], [0x6b4128, 0xdad5cd, 0x3f4a63],
+    [0x7a4a2c, 0x2b3a55, 0x24282f], [0x5f3a25, 0xb8bec7, 0x2f3540]
+  ];
+  for (var pi = 0; pi < 12; pi++) {
+    var set = PEDSET[pi % PEDSET.length];
+    var ped = makePed(set[0], set[1], set[2]);
+    ped.dir = (pi % 4 < 2) ? 1 : -1;
+    ped.x = (pi % 2 === 0 ? -1 : 1) * (7.6 + Math.random() * 0.6);
+    ped.z = -STREET + pi * (STREET * 2 / 12) + Math.random() * 8;
+    ped.speed = 1.1 + Math.random() * 0.8;
+    ped.g.position.set(ped.x, 0, ped.z);
+    ped.g.rotation.y = ped.dir > 0 ? 0 : Math.PI;
+    peds.push(ped);
+  }
+
+  /* ── street sound, generated in the browser ────────────────── */
+  var AC = null, master = null, soundOn = false;
+  function initSound() {
+    if (AC) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    AC = new Ctx();
+    master = AC.createGain();
+    master.gain.value = 0.0;
+    master.connect(AC.destination);
+
+    var len = Math.floor(AC.sampleRate * 4);
+    var buf = AC.createBuffer(1, len, AC.sampleRate);
+    var ch = buf.getChannelData(0), lastv = 0;
+    for (var i = 0; i < len; i++) {
+      var wv = Math.random() * 2 - 1;
+      lastv = (lastv + 0.02 * wv) / 1.02;
+      ch[i] = lastv * 3.2;
+    }
+    var src = AC.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    var lp = AC.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 380;
+    var gg = AC.createGain(); gg.gain.value = 0.5;
+    src.connect(lp); lp.connect(gg); gg.connect(master);
+    src.start();
+
+    var buf2 = AC.createBuffer(1, len, AC.sampleRate);
+    var ch2 = buf2.getChannelData(0);
+    for (var j = 0; j < len; j++) ch2[j] = (Math.random() * 2 - 1) * 0.5;
+    var src2 = AC.createBufferSource(); src2.buffer = buf2; src2.loop = true;
+    var bp = AC.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = 620; bp.Q.value = 0.8;
+    var g2 = AC.createGain(); g2.gain.value = 0.06;
+    var trem = AC.createOscillator(); var tremG = AC.createGain();
+    trem.frequency.value = 0.23; tremG.gain.value = 0.03;
+    trem.connect(tremG); tremG.connect(g2.gain); trem.start();
+    src2.connect(bp); bp.connect(g2); g2.connect(master);
+    src2.start();
+
+    setInterval(function () {
+      if (!soundOn || !AC) return;
+      if (Math.random() < 0.55) horn();
+    }, 3200);
+  }
+  function horn() {
+    var t = AC.currentTime;
+    var base = 240 + Math.random() * 260;
+    var o = AC.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(base, t);
+    var o2 = AC.createOscillator(); o2.type = "square";
+    o2.frequency.setValueAtTime(base * 1.5, t);
+    var f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1400;
+    var g = AC.createGain();
+    var dur = 0.22 + Math.random() * 0.3;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.02);
+    g.gain.setValueAtTime(0.1, t + dur);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.12);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.14); o2.stop(t + dur + 0.14);
+  }
+  function setSound(on) {
+    soundOn = on;
+    initSound();
+    if (AC && AC.state === "suspended") AC.resume();
+    if (master && AC) master.gain.linearRampToValueAtTime(on ? 0.3 : 0, AC.currentTime + 0.25);
+    document.getElementById("snd").innerHTML = on ? "&#128266;" : "&#128263;";
+    toast(on ? "Street noise on." : "Sound off.");
+  }
+  document.getElementById("snd").addEventListener("click", function () { setSound(!soundOn); });
+
+  /* ── phone ─────────────────────────────────────────────────── */
+  var phoneEl = document.getElementById("phone");
+  var phApp = document.getElementById("phApp");
+  var phGrid = document.getElementById("phGrid");
+  var phBody = document.getElementById("phAppBody");
+  var phTitle = document.getElementById("phAppTitle");
+
+  var APPS = [
+    { id: "calls", ic: "&#128222;", n: "Calls" },
+    { id: "msgs", ic: "&#128172;", n: "Messages" },
+    { id: "money", ic: "&#128176;", n: "Money" },
+    { id: "photos", ic: "&#128248;", n: "Photos" },
+    { id: "notes", ic: "&#128221;", n: "Notes" },
+    { id: "maps", ic: "&#128506;", n: "Maps" },
+    { id: "music", ic: "&#127925;", n: "Music" },
+    { id: "ride", ic: "&#128663;", n: "Ride" }
+  ];
+  var APP_CONTENT = {
+    calls: "<div class='row'><span>Uncle Junior</span><b>2 missed</b></div>" +
+      "<div class='row'><span>Mama Nkechi</span><b>10:42</b></div>" +
+      "<div class='row'><span>Yemi</span><b>yesterday</b></div>",
+    msgs: "<div class='row'><span>Yemi</span><b>the site brief</b></div>" +
+      "<div class='row'><span>Uncle Junior</span><b>send the link</b></div>" +
+      "<div class='row'><span>Aunty Sofia</span><b>thank you</b></div>",
+    money: "<div class='row'><span>OPay balance</span><b>&#8358;15,000</b></div>" +
+      "<div class='row'><span>Transport today</span><b>&#8358;1,200</b></div>" +
+      "<div class='row'><span>Jollof + chicken</span><b>&#8358;1,500</b></div>",
+    photos: "<p>No photos yet. Your selfies will land here.</p>",
+    notes: "<p>Today in Lagos:</p><p>— enter the tall tower on the corner<br>— take the lift to floor 4<br>— find the danfo</p>",
+    maps: "<p>Lekki Phase 1 &middot; you are on the street.<br>Towers: 38. Doors: all open.</p>",
+    music: "<div class='row'><span>Afrobeats radio</span><b>&#9654;</b></div>" +
+      "<div class='row'><span>Street noise</span><b>on</b></div>",
+    ride: "<div class='row'><span>Keke to CMS</span><b>&#8358;400</b></div>" +
+      "<div class='row'><span>Bolt to Lekki</span><b>&#8358;2,100</b></div>"
+  };
+  APPS.forEach(function (a) {
+    var b = document.createElement("button");
+    b.className = "app"; b.type = "button";
+    b.innerHTML = "<i>" + a.ic + "</i><span>" + a.n + "</span>";
+    b.addEventListener("click", function () {
+      phTitle.textContent = a.n;
+      phBody.innerHTML = APP_CONTENT[a.id] || "<p>Nothing here yet.</p>";
+      phApp.classList.remove("hide");
+    });
+    phGrid.appendChild(b);
+  });
+  document.getElementById("phBack").addEventListener("click", function () {
+    phApp.classList.add("hide");
+  });
+  document.getElementById("phClose").addEventListener("click", function () {
+    phoneEl.classList.add("hide");
+    phApp.classList.add("hide");
+  });
+  document.getElementById("phoneBtn").addEventListener("click", function () {
+    phoneEl.classList.remove("hide");
+    phApp.classList.add("hide");
+  });
+  phoneEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+
   /* ── camera rig ────────────────────────────────────────────── */
-  var camYaw = Math.PI, camPitch = 0.26, camDist = 3.9;
+  var camYaw = Math.PI, camYawGoal = camYaw, camPitch = 0.26, camDist = 4.2;
   var camTarget = new THREE.Vector3();
 
-  /* ── look controls: drag anywhere that is not the stick or a button ──
-     Horizontal drag spins the camera right around him, vertical drag
-     raises and lowers it, so you can look at his face, his side or his back. */
   var drag = { on: false, id: null, x: 0, y: 0 };
-  var camYawGoal = camYaw;
-  var ignore = ["joy", "act", "flip"];
-
-  function isControl(t) {
-    var el = t.target;
+  var ignore = ["joy", "act", "flip", "snd", "phoneBtn", "phone"];
+  function isControl(el) {
     while (el && el !== document.body) {
       if (el.id && ignore.indexOf(el.id) >= 0) return true;
       el = el.parentNode;
     }
     return false;
   }
-
   function yawBy(d) { camYawGoal -= d * 0.009; }
   function pitchBy(d) {
     camPitch += d * 0.006;
-    camPitch = Math.max(-0.30, Math.min(1.25, camPitch));
+    camPitch = Math.max(-0.32, Math.min(1.2, camPitch));
   }
-
   document.addEventListener("touchstart", function (e) {
     if (isControl(e.target)) return;
     var t = e.changedTouches[0];
     drag.on = true; drag.id = t.identifier; drag.x = t.clientX; drag.y = t.clientY;
   }, { passive: true });
-
   document.addEventListener("touchmove", function (e) {
     if (!drag.on) return;
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i];
       if (t.identifier !== drag.id) continue;
-      yawBy(t.clientX - drag.x);
-      pitchBy(t.clientY - drag.y);
+      yawBy(t.clientX - drag.x); pitchBy(t.clientY - drag.y);
       drag.x = t.clientX; drag.y = t.clientY;
     }
   }, { passive: true });
-
   document.addEventListener("touchend", function () { drag.on = false; });
   document.addEventListener("touchcancel", function () { drag.on = false; });
 
@@ -576,26 +903,23 @@
   });
   window.addEventListener("mousemove", function (e) {
     if (!drag.on) return;
-    yawBy(e.clientX - drag.x);
-    pitchBy(e.clientY - drag.y);
+    yawBy(e.clientX - drag.x); pitchBy(e.clientY - drag.y);
     drag.x = e.clientX; drag.y = e.clientY;
   });
   window.addEventListener("mouseup", function () { drag.on = false; });
 
-  /* spin the camera round to his front, then back again */
-  var sawFront = false;
   document.getElementById("flip").addEventListener("click", function () {
-    sawFront = !sawFront;
     camYawGoal += Math.PI;
   });
 
   /* ── joystick ──────────────────────────────────────────────── */
-  var joy = { on: false, id: null, dx: 0, dy: 0 };
+  var joy = { on: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0 };
   var joyEl = document.getElementById("joy");
   var knob = document.getElementById("knob");
   function joyStart(e) {
     var t = e.changedTouches ? e.changedTouches[0] : e;
-    joy.on = true; joy.id = t.identifier === undefined ? "m" : t.identifier;
+    joy.on = true;
+    joy.id = t.identifier === undefined ? "m" : t.identifier;
     var r = joyEl.getBoundingClientRect();
     joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
     joyMove(e);
@@ -612,10 +936,14 @@
     var dx = t.clientX - joy.cx, dy = t.clientY - joy.cy;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var cap = 44, f = Math.min(1, len / cap);
-    joy.dx = (dx / len) * f; joy.dy = (dy / len) * f;
+    joy.dx = (dx / len) * f;
+    joy.dy = (dy / len) * f;
     knob.style.transform = "translate(" + (dx / len) * cap * f + "px," + (dy / len) * cap * f + "px)";
   }
-  function joyEnd() { joy.on = false; joy.dx = 0; joy.dy = 0; knob.style.transform = "translate(0,0)"; }
+  function joyEnd() {
+    joy.on = false; joy.dx = 0; joy.dy = 0;
+    knob.style.transform = "translate(0,0)";
+  }
   joyEl.addEventListener("touchstart", function (e) { e.preventDefault(); joyStart(e); }, { passive: false });
   joyEl.addEventListener("touchmove", function (e) { e.preventDefault(); joyMove(e); }, { passive: false });
   joyEl.addEventListener("touchend", function (e) { e.preventDefault(); joyEnd(); }, { passive: false });
@@ -623,16 +951,16 @@
   window.addEventListener("mousemove", function (e) { if (joy.on) joyMove(e); });
   window.addEventListener("mouseup", joyEnd);
 
-  /* keyboard for the laptop */
   var keys = {};
   window.addEventListener("keydown", function (e) {
-    keys[e.key.toLowerCase()] = true;
-    if (e.key.toLowerCase() === "e") tryAct();
+    var k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === "e") tryAct();
   });
   window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
 
   /* ── collision ─────────────────────────────────────────────── */
-  var R = 0.3;
+  var R = 0.32;
   function hitsWall(x, z) {
     for (var i = 0; i < walls.length; i++) {
       var w = walls[i];
@@ -644,73 +972,108 @@
 
   var rayDown = new THREE.Raycaster();
   var downDir = new THREE.Vector3(0, -1, 0);
-  var from = new THREE.Vector3();
+  var fromV = new THREE.Vector3();
   function groundY(x, z, currentY) {
-    from.set(x, currentY + 1.15, z);
-    rayDown.set(from, downDir);
-    rayDown.far = 6;
+    fromV.set(x, currentY + 1.25, z);
+    rayDown.set(fromV, downDir);
+    rayDown.far = 7;
     var hit = rayDown.intersectObjects(walkables, false);
     if (hit.length) return hit[0].point.y;
     return 0;
   }
 
-  /* ── interior state ────────────────────────────────────────── */
-  var insideHome = false;
+  /* ── interaction ───────────────────────────────────────────── */
+  var inside = false, curFloor = 0, curName = "", riding = false;
   var actBtn = document.getElementById("act");
   var toastEl = document.getElementById("toast");
+  var whereEl = document.getElementById("where");
+  var floorEl = document.getElementById("floor");
+  var clockEl = document.getElementById("clock");
+  var fadeEl = document.getElementById("fade");
   var toastT = null;
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+  function fadeTo(fn) {
+    fadeEl.classList.add("on");
+    setTimeout(function () {
+      fn();
+      setTimeout(function () { fadeEl.classList.remove("on"); }, 90);
+    }, 400);
   }
 
-  var nearDoor = false;
+  var nearDoor = null, nearLift = false, nearExit = false, lastDoor = null;
+
   function tryAct() {
-    if (insideHome) {
-      insideHome = false;
-      me.x = homeReturn.x; me.z = homeReturn.z; me.y = 0;
-      toast("Back on the street.");
+    if (riding) return;
+    if (!inside && nearDoor) {
+      lastDoor = nearDoor;
+      curName = nearDoor.name;
+      fadeTo(function () {
+        inside = true; curFloor = 0;
+        me.x = IX; me.z = IZ + 4.4; me.y = 0; me.heading = Math.PI;
+        camYaw = 0; camYawGoal = 0;
+        toast(curName + " — lift is at the back.");
+      });
       return;
     }
-    if (nearDoor) {
-      insideHome = true;
-      me.x = HOME.x + 1.2; me.z = HOME.z + 3.4; me.y = 0;
-      camYaw = 0;
-      toast("Inside. The staircase is on your left.");
+    if (inside && nearLift) {
+      var nf = curFloor + 1;
+      if (nf > TOPFLOOR) nf = 0;
+      riding = true;
+      fadeTo(function () {
+        curFloor = nf;
+        me.x = IX + 3.5; me.z = IZ - 4.4; me.y = curFloor * IFH;
+        riding = false;
+        toast(curFloor === 0 ? "Ground floor — lobby." : "Floor " + curFloor + ".");
+      });
+      return;
+    }
+    if (inside && nearExit) {
+      fadeTo(function () {
+        inside = false;
+        var back = lastDoor || BUILDINGS[0];
+        me.x = back.door.x - back.side * 0.6;
+        me.z = back.door.z; me.y = 0;
+        camYaw = Math.PI; camYawGoal = Math.PI;
+      });
     }
   }
   actBtn.addEventListener("click", tryAct);
 
-  /* ── hud ───────────────────────────────────────────────────── */
-  var clockEl = document.getElementById("clock");
-  var floorEl = document.getElementById("floor");
-  var mins = 7 * 60 + 10;
-
   /* ── loop ──────────────────────────────────────────────────── */
+  var mins = 7 * 60 + 10;
   var last = performance.now();
   var tmpV = new THREE.Vector3();
+  var t0 = performance.now();
 
   function loop(now) {
-    var dt = Math.min(0.045, (now - last) / 1000);
+    var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    mins += dt * 1.2;
+    mins += dt * 1.4;
+    var tt = (now - t0) / 1000;
 
     var mx = joy.dx, my = joy.dy;
-    if (keys["a"]) mx -= 1;
-    if (keys["d"]) mx += 1;
-    if (keys["w"]) my -= 1;
-    if (keys["s"]) my += 1;
+    if (keys["a"] || keys["arrowleft"]) mx -= 1;
+    if (keys["d"] || keys["arrowright"]) mx += 1;
+    if (keys["w"] || keys["arrowup"]) my -= 1;
+    if (keys["s"] || keys["arrowdown"]) my += 1;
 
     var len = Math.sqrt(mx * mx + my * my);
-    var moving = len > 0.08;
+    var moving = len > 0.1 && !riding;
+
     if (moving) {
+      var mag = Math.min(1, len);
       mx /= len; my /= len;
-      var sp = 3.0 * Math.min(1, len);
-      /* camera-relative movement */
+      var sp = 3.4 * mag;
+
+      /* forward points away from the camera, right is the screen's right */
       var fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
-      var rightX = -Math.cos(camYaw), rightZ = Math.sin(camYaw);
+      var rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+
       var vx = (fwdX * -my + rightX * mx) * sp * dt;
       var vz = (fwdZ * -my + rightZ * mx) * sp * dt;
 
@@ -718,58 +1081,105 @@
       if (!hitsWall(me.x, me.z + vz)) me.z += vz;
 
       me.heading = Math.atan2(vx, vz);
-      me.walk += dt * 7.5;
+      me.walk += dt * 8;
     } else {
       me.walk += dt * 1.2;
     }
 
-    /* stand on whatever is underfoot, including stairs */
-    var gy = groundY(me.x, me.z, me.y);
-    me.y += (gy - me.y) * Math.min(1, dt * 14);
+    if (!riding) {
+      var gy = groundY(me.x, me.z, me.y);
+      me.y += (gy - me.y) * Math.min(1, dt * 15);
+    }
 
     person.position.set(me.x, me.y, me.z);
     person.rotation.y = me.heading;
-    var sw = Math.sin(me.walk) * (moving ? 0.55 : 0);
+    var sw = Math.sin(me.walk) * (moving ? 0.62 : 0);
     legL.rotation.x = sw;
     legR.rotation.x = -sw;
     armL.rotation.x = -sw * 0.62;
     armR.rotation.x = sw * 0.62;
-    var bob = Math.abs(Math.sin(me.walk)) * (moving ? 0.035 : 0);
+    var bob = Math.abs(Math.sin(me.walk)) * (moving ? 0.04 : 0);
     hips.position.y = 0.98 + bob;
     bodyGrp.position.y = bob * 0.6;
-    person.rotation.x = moving ? 0.05 : 0;
 
-    /* camera */
-    /* over the right shoulder, like a third-person game */
-    var rX = -Math.cos(camYaw), rZ = Math.sin(camYaw);
-    camTarget.set(me.x + rX * 0.35, me.y + 1.32, me.z + rZ * 0.35);
     camYaw += (camYawGoal - camYaw) * Math.min(1, dt * 10);
-    rX = -Math.cos(camYaw); rZ = Math.sin(camYaw);
-    camTarget.set(me.x + rX * 0.35, me.y + 1.32, me.z + rZ * 0.35);
-    var cx = me.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist + rX * 0.55;
-    var cz = me.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist + rZ * 0.55;
-    var cyy = Math.max(0.5, me.y + 1.32 + Math.sin(camPitch) * camDist);
+    var rX = -Math.cos(camYaw), rZ = Math.sin(camYaw);
+    camTarget.set(me.x + rX * 0.3, me.y + 1.34, me.z + rZ * 0.3);
+    var cdist = inside ? 3.4 : camDist;
+    var cx = me.x + Math.sin(camYaw) * Math.cos(camPitch) * cdist + rX * 0.45;
+    var cz = me.z + Math.cos(camYaw) * Math.cos(camPitch) * cdist + rZ * 0.45;
+    var cyy = me.y + 1.34 + Math.sin(camPitch) * cdist;
+    if (!inside) cyy = Math.max(0.5, cyy);
     camera.position.lerp(tmpV.set(cx, cyy, cz), Math.min(1, dt * 9));
     camera.lookAt(camTarget);
 
     sun.target.position.set(me.x, 0, me.z);
-    sun.position.set(me.x + 24, 34, me.z + 14);
+    sun.position.set(me.x + 24, 46, me.z + 16);
+    if (intLight) {
+      intLight.position.set(IX, me.y + 2.8, IZ);
+      intLight.intensity = inside ? 12 : 0;
+    }
 
-    /* door prompt */
-    if (!insideHome) {
-      var dx2 = me.x - doorPos.x, dz2 = me.z - doorPos.z;
-      nearDoor = Math.sqrt(dx2 * dx2 + dz2 * dz2) < 2.2;
-    } else nearDoor = false;
+    if (!inside) {
+      for (var ci2 = 0; ci2 < cars.length; ci2++) {
+        var cc = cars[ci2];
+        cc.z += (cc.lane > 0 ? 1 : -1) * cc.speed * dt;
+        if (cc.z > STREET) cc.z = -STREET;
+        if (cc.z < -STREET) cc.z = STREET;
+        cc.g.position.z = cc.z;
+      }
+      for (var pj = 0; pj < peds.length; pj++) {
+        var pd = peds[pj];
+        pd.z += pd.dir * pd.speed * dt;
+        if (pd.z > STREET) pd.z = -STREET;
+        if (pd.z < -STREET) pd.z = STREET;
+        pd.g.position.set(pd.x, Math.abs(Math.sin(tt * 5 + pd.phase)) * 0.03, pd.z);
+        var psw = Math.sin(tt * 5 + pd.phase) * 0.5;
+        pd.legs[0].rotation.x = psw;
+        pd.legs[1].rotation.x = -psw;
+      }
+    }
 
-    if (nearDoor) { actBtn.classList.add("show"); actBtn.textContent = "Enter the compound"; }
-    else if (insideHome) { actBtn.classList.add("show"); actBtn.textContent = "Leave"; }
-    else actBtn.classList.remove("show");
+    if (!inside) {
+      var best = null, bestD = 4.5;
+      for (var bi2 = 0; bi2 < BUILDINGS.length; bi2++) {
+        var b = BUILDINGS[bi2];
+        var ddx = me.x - b.door.x, ddz = me.z - b.door.z;
+        var dd = Math.sqrt(ddx * ddx + ddz * ddz);
+        if (dd < bestD) { bestD = dd; best = b; }
+      }
+      nearDoor = best;
+      nearLift = false; nearExit = false;
+    } else {
+      nearDoor = null;
+      var lx = me.x - (IX + 5.2), lz = me.z - (IZ - 5.6);
+      nearLift = Math.sqrt(lx * lx + lz * lz) < 2.1;
+      var ex = me.x - IX, ez = me.z - (IZ + 5.6);
+      nearExit = Math.sqrt(ex * ex + ez * ez) < 2.2 && curFloor === 0;
+    }
 
-    /* hud */
+    if (riding) {
+      actBtn.classList.remove("show");
+    } else if (!inside && nearDoor) {
+      actBtn.classList.add("show");
+      actBtn.textContent = "Enter " + nearDoor.name;
+    } else if (inside && nearLift) {
+      actBtn.classList.add("show");
+      actBtn.textContent = "Lift \u25B2 " + (curFloor === TOPFLOOR ? "to ground" : "to floor " + (curFloor + 1));
+    } else if (inside && nearExit) {
+      actBtn.classList.add("show");
+      actBtn.textContent = "Step outside";
+    } else {
+      actBtn.classList.remove("show");
+    }
+
     var hh = Math.floor(mins / 60) % 24, mm2 = Math.floor(mins % 60);
-    clockEl.textContent = (hh < 10 ? "0" : "") + hh + ":" + (mm2 < 10 ? "0" : "") + mm2;
-    floorEl.textContent = insideHome ? (me.y > 2.6 ? "first floor" : "ground floor")
-      : "street";
+    var hhs = (hh < 10 ? "0" : "") + hh + ":" + (mm2 < 10 ? "0" : "") + mm2;
+    clockEl.textContent = hhs;
+    var pt = document.getElementById("phTime");
+    if (pt) pt.textContent = hhs;
+    whereEl.textContent = inside ? curName : "Lagos \u00B7 street";
+    floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : "street";
 
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
@@ -784,7 +1194,7 @@
 
   boot.classList.add("hide");
   requestAnimationFrame(loop);
-  setTimeout(function () { toast("Drag the right side to look around."); }, 700);
+  setTimeout(function () { toast("Tap the speaker for street noise."); }, 900);
 })();
 </script>
 </body>
