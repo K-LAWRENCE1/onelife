@@ -1,14 +1,16 @@
-Lagos Life v31 — full game
+Lagos Life v32 — full game
 ==========================
-The whole game is inside index.html (single file, no other files needed).
+The whole game is inside index.html (single file, nothing else needed).
 
-How to deploy on GitHub (repo: K-LAWRENCE1/onelife):
-1. On github.com open K-LAWRENCE1/onelife
-2. Tap "Add file" -> "Upload files"
-3. Upload THIS index.html (replace the old index.html - same name, commit changes)
-4. Wait ~1 min for GitHub Pages, then open https://k-lawrence1.github.io/onelife/
-   (or refresh: Ctrl+F5 / clear browser cache)
+Upload: github.com/K-LAWRENCE1/onelife -> Add file -> Upload files -> index.html
+(replace the old index.html) -> Commit changes -> wait ~1 min -> open
+https://k-lawrence1.github.io/onelife/
 
-Check you have the new version: at the airport tap "Board my Kawrex jet (door open)",
-you should walk INSIDE a cabin with ROUND oval windows and your two bodyguards
-walking behind you.
+New in v32:
+- Balance (₦) always shown top-right
+- Phone -> My Driver: call Musa, he drives your Ferrari right to you
+- Phone -> Ride: pick a destination and the driver takes you there
+- Map: bigger, real-map style with street & place names; tap to set
+  destination then "Go there"
+- 36 states + FCT list in Maps; the Fly button brings you to the airport if needed
+- Alerts are now small and sit top-right

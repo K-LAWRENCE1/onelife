@@ -71,12 +71,14 @@
   #sleepBtn.show{display:block}
   #actBtn{left:16px;bottom:calc(310px + env(safe-area-inset-bottom));display:none}
   #actBtn.show{display:block}
-  #toast{position:fixed;left:50%;bottom:calc(212px + env(safe-area-inset-bottom));
-    transform:translateX(-50%) translateY(8px);z-index:45;opacity:0;
-    transition:opacity .2s,transform .2s;pointer-events:none;background:rgba(11,27,58,.92);
-    color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;
-    max-width:min(84vw,330px);text-align:center;line-height:1.4}
-  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #cashTxt{font-size:13px;font-weight:750;color:#0B3B2A}
+  #cashSub{font-size:10.5px;color:#7A8699;margin-top:1px;letter-spacing:.04em;text-transform:uppercase}
+  #toast{position:fixed;right:10px;top:calc(74px + env(safe-area-inset-top));left:auto;
+    transform:translateY(-4px);z-index:45;opacity:0;
+    transition:opacity .2s,transform .2s;pointer-events:none;background:rgba(11,27,58,.86);
+    color:#fff;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:600;
+    max-width:58vw;text-align:right;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  #toast.show{opacity:1;transform:translateY(0)}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:30;
     background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 52%,rgba(26,14,0,.30) 100%)}
   #fade{position:fixed;inset:0;background:#05080d;opacity:0;pointer-events:none;
@@ -196,6 +198,7 @@
 <div id="hud">
   <div class="chip"><div id="who">Alex</div><div id="where">Ojuelegba · street</div></div>
   <div class="chip" id="stats"><div id="clock">--:--</div><div id="floor">street</div></div>
+  <div class="chip" id="cashChip"><div id="cashTxt">&#8358;0</div><div id="cashSub">balance</div></div>
 </div>
 
 <div id="joy"><div id="knob"></div></div>
@@ -215,7 +218,7 @@
 <button id="sleepBtn" class="rbtn" type="button">&#128716; Sleep</button>
 <button id="actBtn" class="rbtn" type="button">Do</button>
 <canvas id="miniMap" width="220" height="220"></canvas>
-<div id="bigMapWrap"><canvas id="bigMapCv"></canvas><div id="bigMapBar"><span id="bigMapInfo">Tap to drop a pin</span><button id="bigMapClose" type="button">&#10005; Close</button></div></div>
+<div id="bigMapWrap"><canvas id="bigMapCv"></canvas><div id="bigMapBar"><span id="bigMapInfo">Tap to drop a pin</span><button id="bigMapGo" type="button">&#128663; Go there</button><button id="bigMapClose" type="button">&#10005; Close</button></div></div>
 <div id="steerWheel"><div id="steerSpin"><div class="rim"></div><div class="spoke"></div><div class="spoke a"></div><div class="spoke b"></div><div class="hub">&#128014;</div></div></div>
 <div id="gears"><button type="button" data-g="P">P</button><button type="button" data-g="R">R</button><button type="button" data-g="D">D</button></div>
 <div id="dash"><div class="ds-top"><span>FERRARI &middot; <span id="dashGear">D</span></span><span>LAGOS</span></div><div class="ds-spd"><span id="dashSpd">0</span><small>km/h</small></div><div class="ds-radio" id="dashRadio">&#128251; radio off</div><div class="ds-btns"><button type="button" id="drPrev">&#9198;</button><button type="button" id="drPlay">&#9654;</button><button type="button" id="drNext">&#9197;</button></div></div>
@@ -6841,7 +6844,7 @@ window.DRACOLoader = DRACOLoader;
   var stateIdx = typeof saved.s === "number" ? saved.s : 0;
   var money = typeof saved.m === "number" ? saved.m : 1500000;
   var homeTier = typeof saved.h === "number" ? saved.h : 0;
-  var hasCar = !!saved.c;
+  var hasCar = true;
   function save() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ s: stateIdx, m: money, h: homeTier, c: hasCar ? 1 : 0 })); } catch (e) {}
   }
@@ -7866,38 +7869,64 @@ window.DRACOLoader = DRACOLoader;
   }
   function drawWorldMap(g, W, H, cx, cz, s, detail) {
     var px = function (x) { return W / 2 + (x - cx) * s; }, pz = function (z) { return H / 2 + (z - cz) * s; };
-    g.fillStyle = "#dfe3cf"; g.fillRect(0, 0, W, H);
+    // land
+    g.fillStyle = "#e9efe6"; g.fillRect(0, 0, W, H);
+    // sea + beach (west)
+    g.fillStyle = "#9ccbf0"; g.fillRect(px(-620), pz(-240), 90 * s, 480 * s);
+    g.fillStyle = "#f1e2b8"; g.fillRect(px(-552), pz(-60), 46 * s, 200 * s);
+    // green areas
+    g.fillStyle = "#c9e4c1"; g.fillRect(px(-34), pz(256), 68 * s, 156 * s);
+    g.fillStyle = "#d5e9cf"; g.fillRect(px(40), pz(-180), 70 * s, 120 * s);
     // blocks
+    g.strokeStyle = "#c3cdc0"; g.lineWidth = 1;
     for (var i = 0; i < CITY_BLOCKS.length; i++) {
       var b = CITY_BLOCKS[i];
-      g.fillStyle = b.fl > 7 ? "#c4b89f" : "#cfc5ae";
+      g.fillStyle = b.fl > 7 ? "#d6dbd3" : "#dfe3db";
       g.fillRect(px(b.x - b.w / 2), pz(b.z - b.d / 2), b.w * s, b.d * s);
+      g.strokeRect(px(b.x - b.w / 2), pz(b.z - b.d / 2), b.w * s, b.d * s);
     }
-    // grid roads
-    g.fillStyle = "#9d988c";
-    CITY_AVE.forEach(function (ax) { g.fillRect(px(ax - 5), pz(-480), 10 * s, 960 * s); });
-    CITY_CROSS.forEach(function (cz2) { g.fillRect(px(-480), pz(cz2 - 5), 960 * s, 10 * s); });
-    // main street + signals
-    g.fillRect(px(-7.3), pz(-STREET), 14.6 * s, STREET * 2 * s);
-    g.fillStyle = "#8e8a80";
-    SIGNAL_Z.forEach(function (sz) { g.fillRect(px(-9.7), pz(sz - 6), 19.4 * s, 12 * s); });
-    // airport + home
-    g.fillStyle = "#cbd6df"; g.fillRect(px(-32), pz(-283), 64 * s, 22 * s);
-    g.fillStyle = "#c9dcc2"; g.fillRect(px(-8), pz(264), 16 * s, 18 * s);
-    g.fillStyle = "#bcd9b2"; g.fillRect(px(-34), pz(256), 68 * s, 156 * s);
-    g.fillStyle = "#c9a24a"; g.fillRect(px(-16), pz(322), 32 * s, 22 * s);
+    // grid roads (white with casing)
+    function road(x, z, w, d, col) {
+      g.fillStyle = "#b9c2b6"; g.fillRect(px(x - w / 2 - 0.7), pz(z - d / 2 - 0.7), (w + 1.4) * s, (d + 1.4) * s);
+      g.fillStyle = col || "#ffffff"; g.fillRect(px(x - w / 2), pz(z - d / 2), w * s, d * s);
+    }
+    CITY_AVE.forEach(function (ax) { road(ax, 0, 10, 960); });
+    CITY_CROSS.forEach(function (cz2) { road(0, cz2, 960, 10); });
+    // main street (yellow) + junctions
+    road(0, 0, 14.6, STREET * 2, "#ffe7a3");
+    SIGNAL_Z.forEach(function (sz) { g.fillStyle = "#d7c58c"; g.fillRect(px(-9.7), pz(sz - 6), 19.4 * s, 12 * s); });
+    // airport runway + plane
+    g.fillStyle = "#cfd9e2"; g.fillRect(px(-32), pz(-283), 64 * s, 22 * s);
+    g.strokeStyle = "#8a97a6"; g.lineWidth = Math.max(1, 1.2 * detail); g.setLineDash([6, 5]);
+    g.beginPath(); g.moveTo(px(-26), pz(-272)); g.lineTo(px(26), pz(-272)); g.stroke(); g.setLineDash([]);
+    // your land / estate / house
+    g.fillStyle = "#e6dcc0"; g.fillRect(px(-8), pz(264), 16 * s, 18 * s);
+    g.fillStyle = "#d9a24a"; g.fillRect(px(-16), pz(322), 32 * s, 22 * s);
+    // labels with white halo
+    function lab(t, x, z, size, col, vert) {
+      g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "800 " + Math.max(9, size * Math.min(1.9, detail + 0.35)) + "px system-ui";
+      g.translate(px(x), pz(z)); if (vert) g.rotate(-Math.PI / 2);
+      g.lineWidth = 3.5; g.strokeStyle = "rgba(255,255,255,.92)"; g.strokeText(t, 0, 0);
+      g.fillStyle = col; g.fillText(t, 0, 0);
+      g.restore();
+    }
     if (detail > 0.5) {
-      g.fillStyle = "#33414f"; g.textAlign = "center";
-      g.font = "bold " + Math.max(10, 11 * detail) + "px system-ui";
-      g.fillText("\u2708 Airport", px(0), pz(-270));
-      g.fillText("\ud83c\udfe0 Home", px(0), pz(274));
-      g.fillStyle = "#1d3b22"; g.font = "bold " + Math.max(9, 10 * detail) + "px system-ui";
-      g.fillText("One Life Estate", px(0), pz(303));
-      g.fillStyle = "#5b5a52"; g.font = Math.max(8, 9 * detail) + "px system-ui";
-      for (var a2 = 0; a2 < CITY_AVE.length; a2 += 2) {
-        g.save(); g.translate(px(CITY_AVE[a2]), pz(120 + (a2 % 5) * 60)); g.rotate(-Math.PI / 2);
-        g.fillText(aveName(a2, 3), 0, 0); g.restore();
-      }
+      lab("\u2708 Ojuelegba Airport", 0, -272, 11, "#33414f");
+      lab(homeTier ? "\ud83c\udfe0 My house" : "\ud83c\udfe1 My plot", 0, 273, 10, "#6b4a12");
+      lab("One Life Estate", 0, 300, 10, "#1d5b2c");
+      lab("\ud83c\udf34 Mansion", 0, 333, 9, "#6b4a12");
+      lab("\ud83c\udfd6\ufe0f Elegushi Beach", -512, 40, 11, "#1a5f86", true);
+      lab("Ojuelegba", 0, 12, 12, "#333333");
+      lab("Ojuelegba Rd", 0, -120, 9, "#5a5a52");
+      CITY_AVE.forEach(function (ax, a2) {
+        if (a2 % 2) return;
+        lab(aveName(a2, 3), ax, 60 + ((a2 / 2) % 4) * 110, 8, "#6b716a", true);
+      });
+      CITY_CROSS.forEach(function (cz3, ci) {
+        if (ci % 2) return;
+        lab(crossName(ci, 2), 150 + ((ci / 2) % 3) * 90, cz3, 8, "#6b716a");
+      });
     }
     // pins
     CITY_PINS.forEach(function (pn) {
@@ -7923,9 +7952,10 @@ window.DRACOLoader = DRACOLoader;
     if (!bigCv) return;
     var Wm = bigCv.width = bigCv.clientWidth || window.innerWidth, Hm = bigCv.height = bigCv.clientHeight || window.innerHeight;
     var g = bigCv.getContext("2d");
-    drawWorldMap(g, Wm, Hm, 0, 0, Math.min(Wm, Hm) / 1050, 1.25);
+    var bsc = Math.max(Wm, Hm) / 1000;
+    drawWorldMap(g, Wm, Hm, 0, 0, bsc, 1.4);
     var inf = document.getElementById("bigMapInfo");
-    if (inf) inf.textContent = "You are on " + cityStreetNear(inCar ? carX : me.x, inCar ? carZ : me.z) + " \u00b7 tap the map to drop a pin";
+    if (inf) inf.textContent = "You are on " + cityStreetNear(inCar ? carX : me.x, inCar ? carZ : me.z) + " \u00b7 tap the map to set a destination";
   }
   function openBigMap() {
     if (!bigWrap) return;
@@ -7940,12 +7970,24 @@ window.DRACOLoader = DRACOLoader;
   if (bigCv) bigCv.addEventListener("pointerdown", function (e) {
     e.preventDefault(); e.stopPropagation();
     var r = bigCv.getBoundingClientRect(), Wm = bigCv.width, Hm = bigCv.height;
-    var s = Math.min(Wm, Hm) / 1050;
+    var s = Math.max(Wm, Hm) / 1000;
     var wxp = (e.clientX - r.left - Wm / 2) / s, wzp = (e.clientY - r.top - Hm / 2) / s;
     var nm = cityStreetNear(wxp, wzp);
     CITY_PINS.push({ x: +wxp.toFixed(1), z: +wzp.toFixed(1), n: nm });
     saveCityPins(); drawBigMap();
-    if (typeof toast === "function") toast("\ud83d\udccd Pin: " + nm);
+    window.__dest = { x: wxp, z: wzp, n: nm };
+    if (typeof toast === "function") toast("\ud83d\udccd " + nm + " \u2014 tap Go there");
+  });
+  var bigGo = document.getElementById("bigMapGo");
+  if (bigGo) bigGo.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var d = window.__dest;
+    if (!d) { toast("Tap the map first to set where to go."); return; }
+    closeBigMap();
+    fadeTo(function () {
+      inside = false; inCar = false; me.x = d.x; me.z = d.z; me.y = 0;
+      toast("\ud83d\udccd You are at " + d.n + ".");
+    });
   });
   window.addEventListener("resize", function () { if (bigOpen) drawBigMap(); });
   setInterval(function () { if (!bigOpen) drawMiniMap(); }, 260);
@@ -8820,6 +8862,44 @@ window.DRACOLoader = DRACOLoader;
   }
   if (hasCar) spawnMyCar();
 
+  /* ───────── My Driver: call him and he drives the Ferrari right to you ───────── */
+  var driverAnim = null;
+  function callDriver() {
+    if (inCar) { toast("You are already in the Ferrari sir."); return; }
+    if (window.__inJet || inside) { toast("Step outside first \u2014 driver can't come in here."); return; }
+    if (Math.hypot(carX - me.x, carZ - me.z) < 5.5) { closePhone(); toast("Your Ferrari is already right beside you sir."); return; }
+    closePhone();
+    var tx = me.x + 2.4, tz = me.z + 1.6;
+    if (Math.abs(tx) > 7.4) tx = (me.x >= 0 ? 1 : -1) * 6.2;
+    if (tz < -251) tz = -248; if (tz > 282) tz = 278;
+    var sx = carX, sz = carZ, dd = Math.hypot(tx - sx, tz - sz);
+    if (dd > 45) { sx = tx + 30 * (me.z < 0 ? 1 : -1); sz = tz; sx = Math.max(-6.8, Math.min(6.8, sx)); }
+    carSpd = 0;
+    driverAnim = { sx: sx, sz: sz, tx: tx, tz: tz, t: 0, dur: Math.max(1.4, Math.min(4.5, Math.hypot(tx - sx, tz - sz) / 15)) };
+    carX = sx; carZ = sz; carAng = Math.atan2(tx - sx, tz - sz);
+    if (!myCarG) spawnMyCar();
+    if (myCarG) { myCarG.position.set(carX, 0, carZ); myCarG.rotation.y = carAng; myCarG.visible = true; }
+    toast("\ud83d\udcde Calling driver Musa\u2026");
+    setTimeout(function () { toast("\ud83d\ude97 Driver Musa is bringing your Ferrari to you\u2026"); }, 1000);
+  }
+  setInterval(function () {
+    if (!driverAnim || inCar) return;
+    driverAnim.t += 0.06;
+    var k = Math.min(1, driverAnim.t / driverAnim.dur);
+    var e = k * k * (3 - 2 * k);
+    var nx = driverAnim.sx + (driverAnim.tx - driverAnim.sx) * e;
+    var nz = driverAnim.sz + (driverAnim.tz - driverAnim.sz) * e;
+    var ddx = nx - carX, ddz = nz - carZ;
+    if (Math.abs(ddx) + Math.abs(ddz) > 0.0001) carAng = Math.atan2(ddx, ddz);
+    carX = nx; carZ = nz;
+    if (myCarG) { myCarG.position.set(carX, 0, carZ); myCarG.rotation.y = carAng; myCarG.visible = true; }
+    if (heroParts) { spinAng += 1.1; try { heroCarPose(0); } catch (e2) {} }
+    if (k >= 1) {
+      driverAnim = null; carSpd = 0;
+      toast("\ud83d\ude97 Driver Musa: your Ferrari is here sir.");
+    }
+  }, 60);
+
   /* ---- real GLB car model (three.js ferrari.glb) ---- */
   var realCarProto = null;
   function putRealCar(targetGroup) {
@@ -9366,6 +9446,7 @@ window.DRACOLoader = DRACOLoader;
     { id: "maps", ic: "🗺️", n: "Maps" },
     { id: "travel", ic: "✈️", n: "Travel" },
     { id: "ride", ic: "🚕", n: "Ride" },
+    { id: "driver", ic: "🚗", n: "My Driver" },
     { id: "developer", ic: "🏗️", n: "Developer" },
     { id: "weather", ic: "⛅", n: "Weather" },
     { id: "news", ic: "📰", n: "News" },
@@ -9569,14 +9650,24 @@ window.DRACOLoader = DRACOLoader;
         Array.prototype.forEach.call(b.querySelectorAll(".mb"), function (el) {
           el.addEventListener("click", function () { sel = +el.getAttribute("data-i"); paint(); });
         });
-        document.getElementById("fly").addEventListener("click", function () { travelTo(sel); });
-        drawCityMap();
+        document.getElementById("fly").addEventListener("click", function () {
+          if (!atAirport()) {
+            closePhone();
+            fadeTo(function () {
+              inside = false; me.x = 0; me.z = -249; me.y = 0; camYaw = camYawGoal = Math.PI;
+              toast("At Ojuelegba Airport \u2014 board your jet, then open Maps to fly.");
+            });
+            return;
+          }
+          travelTo(sel);
+        });
+        try { drawCityMap(); } catch (e) {}
       }
       paint();
       if (mapTimer) { clearInterval(mapTimer); mapTimer = null; }
       mapTimer = setInterval(function () {
         if (!document.getElementById("mapCv")) { clearInterval(mapTimer); mapTimer = null; return; }
-        drawCityMap();
+        try { drawCityMap(); } catch (e) {}
       }, 350);
     },
     travel: function (b) {
@@ -9594,26 +9685,39 @@ window.DRACOLoader = DRACOLoader;
       });
     },
     ride: function (b) {
-      b.innerHTML = row("Keke → Ojuelegba bus stop", "₦400") +
-        "<button class='pb' id='rKeke'>Book keke ₦400</button>" +
-        row("Bolt → Ojuelegba Airport", "₦2,500") +
-        "<button class='pb' id='rBolt'>Book Bolt ₦2,500</button>";
-      document.getElementById("rKeke").addEventListener("click", function () {
-        if (money < 400) { toast("Not enough money."); return; }
-        money -= 400; save(); closePhone();
-        fadeTo(function () {
-          inside = false; me.x = -4.5; me.z = 44; me.y = 0; camYaw = camYawGoal = Math.PI;
-          toast("Keke dropped you at the bus stop.");
+      var spots = [
+        { n: "Ojuelegba Bus Stop", x: -4.5, z: 44, p: 400, ic: "🚌" },
+        { n: "Ojuelegba Airport", x: 0, z: -249, p: 2500, ic: "✈️" },
+        { n: "Your house / plot", x: 0, z: 268, p: 1200, ic: "🏠" },
+        { n: "Elegushi Beach", x: -500, z: 40, p: 3500, ic: "🏖️" },
+        { n: "One Life Estate", x: 0, z: 300, p: 1500, ic: "🏡" }
+      ];
+      b.innerHTML = "<p class='dim'>Book a ride \u2014 driver comes and takes you there.</p>" +
+        spots.map(function (s, i) {
+          return "<button class='pb' data-rd='" + i + "'>" + s.ic + " " + s.n + " \u00b7 " + naira(s.p) + "</button>";
+        }).join("");
+      Array.prototype.forEach.call(b.querySelectorAll("button[data-rd]"), function (el) {
+        el.addEventListener("click", function () {
+          var s = spots[+el.getAttribute("data-rd")];
+          if (money < s.p) { toast("Not enough money for that ride."); return; }
+          money -= s.p; save(); closePhone();
+          toast("🚕 Ride booked \u2014 driver is coming to pick you\u2026");
+          setTimeout(function () {
+            fadeTo(function () {
+              inside = false; inCar = false; me.x = s.x; me.z = s.z; me.y = 0; camYaw = camYawGoal = Math.PI;
+              toast("🚕 You have arrived at " + s.n + ".");
+            });
+          }, 1200);
         });
       });
-      document.getElementById("rBolt").addEventListener("click", function () {
-        if (money < 2500) { toast("Not enough money."); return; }
-        money -= 2500; save(); closePhone();
-        fadeTo(function () {
-          inside = false; me.x = 0; me.z = -249; me.y = 0; camYaw = camYawGoal = Math.PI;
-          toast("Bolt dropped you at the airport.");
-        });
-      });
+    },
+    driver: function (b) {
+      b.innerHTML = "<p class='dim'>Driver: Musa \u00b7 Ferrari DLAGOS</p>" +
+        row("Car", "Ferrari \u2014 " + cityStreetNear(carX, carZ)) +
+        row("You", cityStreetNear(me.x, me.z)) +
+        "<button class='pb' id='drvCall'>📞 Call driver \u2014 bring my car to me</button>" +
+        "<p class='dim'>Works anywhere around Lagos \u2014 street, beach, airport. He drives it right to your side.</p>";
+      document.getElementById("drvCall").addEventListener("click", function () { callDriver(); });
     },
     developer: function (b) {
       var opts = [
@@ -9699,18 +9803,12 @@ window.DRACOLoader = DRACOLoader;
       b.innerHTML = row("index.html", "this game") + row("saves", "on this device") + row("photos", PHOTOS.length + " shots");
     },
     store: function (b) {
-      b.innerHTML = "<p class='dim'>\ud83d\ude97 My car</p>" +
-        (hasCar
-          ? row("Toyota Corolla", "yours") + "<p class='ok'>Parked near the start of the street. Walk to it and tap Drive.</p>"
-          : "<button class='pb' id='buyCar'>\ud83d\ude97 Buy Toyota Corolla \u00b7 " + naira(850000) + "</button>") +
-        row("Bus Sim", "installed") + row("Danfo Tap", "installed") + row("Snake", "installed") +
-        row("One Life v10", "you are on it");
-      var bc = document.getElementById("buyCar");
-      if (bc) bc.addEventListener("click", function () {
-        if (money < 850000) { toast("Not enough money for the car."); return; }
-        money -= 850000; hasCar = true; save(); spawnMyCar();
-        APPVIEW.store(b); toast("You own a Toyota Corolla. It is parked nearby.");
-      });
+      b.innerHTML = "<p class='dim'>\ud83d\ude97 My garage</p>" +
+        row("Ferrari \u00b7 DLAGOS", "yours") +
+        "<p class='ok'>Your Ferrari is out on the street. Walk to it and tap Enter to drive \u2014 or call your driver to bring it to you.</p>" +
+        "<button class='pb' id='storeDriver'>📞 Call driver \u2014 bring my Ferrari</button>" +
+        row("Bus Sim", "installed") + row("Danfo Tap", "installed") + row("Snake", "installed");
+      document.getElementById("storeDriver").addEventListener("click", function () { callDriver(); });
     },
     settings: function (b) {
       b.innerHTML =
@@ -10238,7 +10336,7 @@ window.DRACOLoader = DRACOLoader;
     renderer.shadowMap.autoUpdate = sa;
   }
   var toastEl = document.getElementById("toast");
-  var whereEl = document.getElementById("where");
+  var whereEl = document.getElementById("where"), cashEl = document.getElementById("cashTxt");
   var floorEl = document.getElementById("floor");
   var clockEl = document.getElementById("clock");
   var fadeEl = document.getElementById("fade");
@@ -10721,6 +10819,7 @@ window.DRACOLoader = DRACOLoader;
       dashGearEl.textContent = gear;
       dashRadioEl.textContent = music ? "\u266a " + music.name : "\ud83d\udce3 radio off";
     }
+    if (cashEl && cashEl._m !== money) { cashEl._m = money; cashEl.textContent = naira(money); }
     whereEl.textContent = inside ? curName : district() + " · street";
     floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : "street";
 
@@ -11264,7 +11363,15 @@ window.DRACOLoader = DRACOLoader;
     var cabFloor = B(carpet, 4.1, 0.08, 13.4, X, 0.02, Z); addWalk(cabFloor);
     B(gold, 0.9, 0.03, 11.5, X, 0.08, Z + 0.4);
     B(cream, 4.2, 0.1, 13.4, X, 2.5, Z);
-    B(lampM, 0.28, 0.04, 9.5, X, 2.44, Z);
+    B(lampM, 0.24, 0.04, 9.5, X, 2.44, Z);
+    for (var li = -5; li <= 5; li += 2) {
+      var lm = new THREE.Mesh(new THREE.CircleGeometry(0.12, 18), lampM);
+      lm.position.set(X, 2.42, Z + li); lm.rotation.x = Math.PI / 2; scene.add(lm);
+      var lr = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.018, 8, 22), gold);
+      lr.position.set(X, 2.42, Z + li); lr.rotation.x = Math.PI / 2; scene.add(lr);
+    }
+    B(gold, 0.04, 0.05, 13.4, X - 2.045, 2.26, Z); B(gold, 0.04, 0.05, 13.4, X + 2.045, 2.26, Z);
+    B(woodM, 4.2, 0.06, 13.4, X, 0.06, Z);
     B(cream, 0.12, 2.5, 13.4, X - 2.1, 1.25, Z); B(cream, 0.12, 2.5, 13.4, X + 2.1, 1.25, Z);
     homeWalls.push({ x: X - 2.1, z: Z, w: 0.12, d: 13.4 }, { x: X + 2.1, z: Z, w: 0.12, d: 13.4 });
     // rear wall with door gap, front partition with cockpit doorway
