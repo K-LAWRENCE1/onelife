@@ -141,7 +141,8 @@
   .app.hide{display:none}
   .app .bdg{position:absolute;top:-5px;right:4px;background:#ff3b30;color:#fff;font-size:9px;font-weight:800;
     border-radius:999px;padding:1px 5px;box-shadow:0 0 0 2px rgba(0,0,0,.18)}
-  .ph-app{position:absolute;inset:0;background:#0b1220;display:flex;flex-direction:column;padding:46px 14px 14px;gap:10px;z-index:4}
+  .ph-app{position:absolute;inset:0;background:#0b1220;display:flex;flex-direction:column;padding:46px 14px 30px;gap:10px;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .ph-app>*{flex:none}
   .ph-app.hide{display:none}
   #phBack{border:0;background:#1b2740;color:#cfe0ff;border-radius:10px;padding:7px 12px;font:inherit;
     font-size:12px;font-weight:700;align-self:flex-start}
@@ -7197,7 +7198,7 @@ window.DRACOLoader = DRACOLoader;
   ground.receiveShadow = true;
   scene.add(ground); addWalk(ground);
 
-  var road = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.08, STREET * 2), MATS.road);
+  var road = new THREE.Mesh(new THREE.BoxGeometry(22, 0.08, STREET * 2), MATS.road);
   road.position.set(0, 0.04, 0);
   road.receiveShadow = true;
   scene.add(road); addWalk(road);
@@ -7719,12 +7720,24 @@ window.DRACOLoader = DRACOLoader;
     // road strips
     CITY_AVE.forEach(function (ax) {
       if (Math.abs(ax) < 30) return;
-      var m = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 960), MATS.road);
+      if (Math.abs(ax) < 140) {                    /* v47: streets stop at the estate wall */
+        var m0 = new THREE.Mesh(new THREE.BoxGeometry(13, 0.06, 730), MATS.road);
+        m0.position.set(ax, 0.03, -115); m0.receiveShadow = true; scene.add(m0); addWalk(m0);
+        return;
+      }
+      var m = new THREE.Mesh(new THREE.BoxGeometry(13, 0.06, 960), MATS.road);
       m.position.set(ax, 0.03, 0); m.receiveShadow = true; scene.add(m); addWalk(m);
     });
     CITY_CROSS.forEach(function (cz) {
       if (Math.abs(cz) < 30) return;
-      var m = new THREE.Mesh(new THREE.BoxGeometry(960, 0.06, 10), MATS.road);
+      if (cz > 250) {                              /* v47: cross streets go round the estate */
+        [-1, 1].forEach(function (sd0) {
+          var m1 = new THREE.Mesh(new THREE.BoxGeometry(340, 0.06, 13), MATS.road);
+          m1.position.set(sd0 * 310, 0.032, cz); m1.receiveShadow = true; scene.add(m1); addWalk(m1);
+        });
+        return;
+      }
+      var m = new THREE.Mesh(new THREE.BoxGeometry(960, 0.06, 13), MATS.road);
       m.position.set(0, 0.032, cz); m.receiveShadow = true; scene.add(m); addWalk(m);
     });
     // blocks
@@ -7733,7 +7746,8 @@ window.DRACOLoader = DRACOLoader;
       for (var bz = 30; bz <= 450; bz += 20) for (var sz2 = -1; sz2 <= 1; sz2 += 2) {
         var cx2 = sx2 * bx, cz2 = sz2 * bz;
         if (Math.abs(cx2) < 40 && Math.abs(cz2) < 268) continue;   // main-street towers
-        if (cz2 > 250 && Math.abs(cx2) < 46) continue;            // One Life Estate parcel
+        if (cz2 > 250 && cz2 < 546 && Math.abs(cx2) < 140) continue;   // v47: big walled One Life Estate parcel
+        if (Math.abs(cx2) > 140 && Math.abs(cx2) < 178 && ((cz2 > 366 && cz2 < 396))) continue; // v47: neighbour houses
         if (Math.abs(cz2 + 272) < 26) continue;          // airport zone
         if (Math.abs(cz2 - 273) < 22) continue;           // home plot zone
         if (cx2 <= -410 && cz2 > -100 && cz2 < 170) continue;     // Ojuelegba Beach parcel (west)
@@ -7742,9 +7756,9 @@ window.DRACOLoader = DRACOLoader;
         if (hospCell(cx2, cz2)) { HOSP_CELLS.push([cx2, cz2]); continue; }
         var fl2 = 3 + ((bIdx * 7 + (bx + bz) * 3) % 8);
         var h2 = fl2 * 3.2;
-        pushBox(BLK_KEYS[bIdx % 4], 11, h2, 11, cx2, h2 / 2, cz2);
-        walls.push({ x: cx2, z: cz2, w: 11, d: 11 });
-        CITY_BLOCKS.push({ x: cx2, z: cz2, w: 11, d: 11, fl: fl2 });
+        pushBox(BLK_KEYS[bIdx % 4], 8.2, h2, 8.2, cx2, h2 / 2, cz2);
+        walls.push({ x: cx2, z: cz2, w: 8.2, d: 8.2 });
+        CITY_BLOCKS.push({ x: cx2, z: cz2, w: 8.2, d: 8.2, fl: fl2 });
         bIdx++;
       }
     }
@@ -7933,6 +7947,12 @@ window.DRACOLoader = DRACOLoader;
     g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
     g.closePath();
   }
+  function routePoints(sx, sz, dx, dz) {
+    function near(arr, v) { var bi = arr[0], bd = 1e9; for (var i = 0; i < arr.length; i++) { var d = Math.abs(arr[i] - v); if (d < bd) { bd = d; bi = arr[i]; } } return bi; }
+    var AXr = [0].concat(CITY_AVE), CZr = [0].concat(CITY_CROSS);
+    var a1 = near(AXr, sx), c2 = near(CZr, dz);
+    return [{ x: sx, z: sz }, { x: a1, z: sz }, { x: a1, z: c2 }, { x: dx, z: c2 }, { x: dx, z: dz }];
+  }
   function drawWorldMap(g, W, H, cx, cz, s, detail) {
     var px = function (x) { return W / 2 + (x - cx) * s; }, pz = function (z) { return H / 2 + (z - cz) * s; };
     var lw = Math.max(1, detail * 1.1);
@@ -7991,9 +8011,12 @@ window.DRACOLoader = DRACOLoader;
     /* estate street houses (little blocks along the drive) */
     if (detail > 0.5) {
       g.fillStyle = "#ffffff";
-      [267.5, 276.8, 286.1, 295.4, 304.7].forEach(function (hz) {
-        g.fillRect(px(-15.5), pz(hz - 2.6), 5.2 * s, 5.2 * s);
-        g.fillRect(px(10.3), pz(hz - 2.6), 5.2 * s, 5.2 * s);
+      g.strokeStyle = "#b8ffd0"; g.lineWidth = lw;
+      g.strokeRect(px(-130), pz(256), 260 * s, 284 * s);        /* v47: the big estate */
+      g.fillStyle = "#ffffff";
+      [276, 330, 386, 442].forEach(function (hz) {
+        g.fillRect(px(-84), pz(hz - 4), 12 * s, 12 * s);
+        g.fillRect(px(72), pz(hz - 4), 12 * s, 12 * s);
       });
     }
     function lab(t, x, z, size, col, vert) {
@@ -8083,14 +8106,31 @@ window.DRACOLoader = DRACOLoader;
       for (var ti = 1; ti < trail.length; ti++) g.lineTo(px(trail[ti].x), pz(trail[ti].z));
       g.stroke(); g.restore();
     }
-    /* pink GPS route (GTA style) */
+    /* pink GPS route — follows the streets and shortens as you drive it (v44) */
     if (window.__dest) {
-      var dtx = px(window.__dest.x), dtz = pz(window.__dest.z), sx2 = px(inCar ? carX : me.x), sz2 = pz(inCar ? carZ : me.z);
+      var dtx = px(window.__dest.x), dtz = pz(window.__dest.z);
+      var sxw = inCar ? carX : me.x, szw = inCar ? carZ : me.z;
+      var rt = window.__dest.route;
+      if (!rt || !rt.length) rt = window.__dest.route = routePoints(sxw, szw, window.__dest.x, window.__dest.z);
+      var bi = 0, bd = 1e18, bpx = sxw, bpz = szw;
+      for (var ri = 0; ri < rt.length - 1; ri++) {
+        var ax3 = rt[ri].x, az3 = rt[ri].z, bx3 = rt[ri + 1].x, bz3 = rt[ri + 1].z;
+        var vx3 = bx3 - ax3, vz3 = bz3 - az3, L2 = vx3 * vx3 + vz3 * vz3 || 1;
+        var tt3 = Math.max(0, Math.min(1, ((sxw - ax3) * vx3 + (szw - az3) * vz3) / L2));
+        var qx = ax3 + vx3 * tt3, qz = az3 + vz3 * tt3;
+        var dd3 = (qx - sxw) * (qx - sxw) + (qz - szw) * (qz - szw);
+        if (dd3 < bd) { bd = dd3; bi = ri; bpx = qx; bpz = qz; }
+      }
+      var linePts = [{ x: bpx, z: bpz }];
+      for (var rj = bi + 1; rj < rt.length; rj++) linePts.push(rt[rj]);
       g.save(); g.lineCap = "round"; g.lineJoin = "round";
-      g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(4, 6 * detail);
-      g.beginPath(); g.moveTo(sx2, sz2); g.lineTo(dtx, dtz); g.stroke();
-      g.strokeStyle = "#ff2d95"; g.lineWidth = Math.max(2.4, 3.6 * detail);
-      g.beginPath(); g.moveTo(sx2, sz2); g.lineTo(dtx, dtz); g.stroke(); g.restore();
+      [["#ffffff", Math.max(4, 6 * detail)], ["#ff2d95", Math.max(2.4, 3.6 * detail)]].forEach(function (st2) {
+        g.strokeStyle = st2[0]; g.lineWidth = st2[1];
+        g.beginPath(); g.moveTo(px(linePts[0].x), pz(linePts[0].z));
+        for (var li2 = 1; li2 < linePts.length; li2++) g.lineTo(px(linePts[li2].x), pz(linePts[li2].z));
+        g.stroke();
+      });
+      g.restore();
       g.save(); g.shadowColor = "#ff2d95"; g.shadowBlur = 12 * detail;
       g.fillStyle = "#ff2d95"; g.beginPath(); g.arc(dtx, dtz, Math.max(5, 7 * detail), 0, 6.3); g.fill(); g.restore();
       g.fillStyle = "#fff"; g.beginPath(); g.arc(dtx, dtz, Math.max(2, 2.6 * detail), 0, 6.3); g.fill();
@@ -8173,7 +8213,7 @@ window.DRACOLoader = DRACOLoader;
       CITY_PINS.push({ x: +wxp.toFixed(1), z: +wzp.toFixed(1), n: nm });
       if (CITY_PINS.length > 40) CITY_PINS.splice(0, CITY_PINS.length - 40);
       saveCityPins(); drawBigMap();
-      window.__dest = { x: wxp, z: wzp, n: nm };
+      window.__dest = { x: wxp, z: wzp, n: nm, route: null };
       if (typeof toast === "function") toast("\ud83d\udccd " + nm + " \u2014 tap Go there");
     }
     bigCv.addEventListener("pointerup", bigMapTap);
@@ -8205,6 +8245,15 @@ window.DRACOLoader = DRACOLoader;
     if (!bigOpen) drawMiniMap();
     var tp = window.__trail || (window.__trail = []);
     var tpx = inCar ? carX : me.x, tpz = inCar ? carZ : me.z, tl = tp[tp.length - 1];
+    /* v44: arriving clears the mark + its dot, the route disappears on the way */
+    if (window.__dest && Math.hypot(tpx - window.__dest.x, tpz - window.__dest.z) < 7.5) {
+      var dn2 = window.__dest.n || "your mark";
+      window.__dest = null;
+      CITY_PINS = (CITY_PINS || []).filter(function (p) { return !(Math.abs(p.x - tpx) < 14 && Math.abs(p.z - tpz) < 14); });
+      try { saveCityPins(); } catch (e) {}
+      if (bigOpen) drawBigMap();
+      if (typeof toast === "function") toast("\ud83d\udccd Arrived at " + dn2 + " \u2014 mark cleared.");
+    }
     if (!tl || Math.abs(tpx - tl.x) + Math.abs(tpz - tl.z) > 2.4) {
       tp.push({ x: tpx, z: tpz });
       if (tp.length > 420) tp.shift();
@@ -8213,19 +8262,19 @@ window.DRACOLoader = DRACOLoader;
   }, 260);
 
   /* ═════════ One Life Estate + Mansion (south end) ═════════ */
-  var estGateT = 0, estDoorT = 0, estGarT = 0, estGreet = 0;
+  var estGateT = 0, estDoorT = 0, estGarT = 0, estGreet = 0, estHouseT = 0, estHGZ = 310;
   var estPanels = [], dynWalls = [];
   (function oneLifeEstate() {
-    var W = 34, Z0 = 256, Z1 = 412, MZ0 = 322, MZ1 = 344, HW = 16, FH1 = 3.6, FH2 = 3.2;
+    var W = 130, Z0 = 256, Z1 = 540, MZ0 = 322, MZ1 = 344, HW = 16, FH1 = 3.6, FH2 = 3.2;   /* v47: very big estate */
     MATS.houseC = new THREE.MeshStandardMaterial({ color: 0xc2722a, roughness: 0.72 });
     function B(key, w, h, d, x, y, z) { if (key === "wallC") key = "houseC"; pushBox(key, w, h, d, x, y, z); }
     function C(x, z, w, d) { walls.push({ x: x, z: z, w: w, d: d }); }
     // lawn
-    var lawn = new THREE.Mesh(new THREE.BoxGeometry(74, 0.04, 160), mat(0x3f6d3f, 0.95));
-    lawn.position.set(0, 0.02, 334); lawn.receiveShadow = true; scene.add(lawn); addWalk(lawn);
+    var lawn = new THREE.Mesh(new THREE.BoxGeometry(262, 0.04, 286), mat(0x3f6d3f, 0.95));
+    lawn.position.set(0, 0.02, 398); lawn.receiveShadow = true; scene.add(lawn); addWalk(lawn);
     // perimeter wall
     function wallSeg(x, z, w, d) { B("wallA", w, 2.4, d, x, 1.2, z); B("dark", w + 0.1, 0.16, d + 0.1, x, 2.46, z); C(x, z, w, d); }
-    wallSeg(-20.6, Z0, 26.8, 0.5); wallSeg(20.6, Z0, 26.8, 0.5);
+    wallSeg(-68.75, Z0, 122.5, 0.5); wallSeg(68.75, Z0, 122.5, 0.5);
     wallSeg(-W, (Z0 + Z1) / 2, 0.5, Z1 - Z0); wallSeg(W, (Z0 + Z1) / 2, 0.5, Z1 - Z0);
     wallSeg(0, Z1, W * 2, 0.5);
     // gate pillars + sign
@@ -8233,8 +8282,8 @@ window.DRACOLoader = DRACOLoader;
     var es = signMesh("ONE LIFE ESTATE", 8.6, 1.5, "#0e1e3a", "#ffd867");
     es.mesh.position.set(0, 4.6, Z0 + 0.12); scene.add(es.mesh);
     /* v39: long estate street — houses line both sides of the drive before the mansion */
-    [[-12.8, 267.5], [-12.8, 276.8], [-12.8, 286.1], [-12.8, 295.4], [-12.8, 304.7],
-     [12.8, 267.5], [12.8, 276.8], [12.8, 286.1], [12.8, 295.4], [12.8, 304.7]].forEach(function (hp, hi) {
+    [[-78, 276], [-78, 330], [-78, 386], [-78, 442],
+     [78, 276], [78, 330], [78, 386], [78, 442]].forEach(function (hp, hi) {
       var hx = hp[0], hz = hp[1], inward = hx < 0 ? 1 : -1;
       pushBox("wallB", 7.2, 5.6, 6.6, hx, 2.8, hz);                 // 2-storey body
       pushBox("trim", 7.8, 0.32, 7.2, hx, 5.76, hz);                 // eave slab
@@ -8279,7 +8328,7 @@ window.DRACOLoader = DRACOLoader;
     }, 0);
     /* checkpoint activity registered after ACT is initialised (late block) */
       /* v34: neighbour houses beside the estate */
-      [[44, 300, 0xd8d2c6, 0xa6392f], [-44, 300, 0xd6d9de, 0x3d5a80], [44, 340, 0xe0d1b2, 0x8a5a2a], [-44, 340, 0xcfd6c8, 0x2f6b45]].forEach(function (h) {
+      [[158, 381, 0xd8d2c6, 0xa6392f], [-158, 381, 0xd6d9de, 0x3d5a80], [158, 331, 0xe0d1b2, 0x8a5a2a], [-158, 331, 0xcfd6c8, 0x2f6b45]].forEach(function (h) {
         var hx = h[0], hz = h[1];
         var body = new THREE.Mesh(new THREE.BoxGeometry(12, 6.4, 14), mat(h[2], 0.85));
         body.position.set(hx, 3.2, hz); body.castShadow = true; body.receiveShadow = true; scene.add(body);
@@ -8295,6 +8344,14 @@ window.DRACOLoader = DRACOLoader;
         var hs = signMesh("Neighbour \u00b7 One Life Estate", 4.2, 0.7, "#20303f", "#fff2c8");
         hs.mesh.position.set(hx, 5.4, hz - 7.15); hs.mesh.rotation.y = Math.PI; scene.add(hs.mesh);
       });
+    /* v44: real seats — the Actions button only sits on these */
+    window.SEATS = window.SEATS || [];
+    function seat4(x, z, kind, top, face, y) { window.SEATS.push({ x: x, z: z, kind: kind, top: top, face: face, y: y }); }
+    seat4(-6, 335.0, "sit", 0.68, Math.PI, 0.14);           // living room sofa
+    seat4(-9.4, 332.2, "sit", 0.68, Math.PI / 2, 0.14);     // armchair
+    [-0.9, 0.9].forEach(function (dxs) { [-1.05, 1.05].forEach(function (dzs) { seat4(4.6 + dxs, 331.5 + dzs, "sit", 0.62, Math.atan2(-dxs, -dzs), 0.14); }); });
+    seat4(22.4, 277.5, "both", 0.42, 0, 0.12);              // pool long chairs
+    seat4(22.4, 281.5, "both", 0.42, 0, 0.12);
     // automatic sliding gate leaves
     var gm = mat(0x1d232b, 0.45, 0.75), gold = mat(0xc79a2e, 0.35, 0.85);
     [-1, 1].forEach(function (sd) {
@@ -8313,9 +8370,39 @@ window.DRACOLoader = DRACOLoader;
       var gman = makePed(0x5f3a25, 0xf2efe8, 0x22262c);
       gman.g.position.set(6.9, 0, Z0 + 3.4); gman.g.rotation.y = Math.PI * 0.94; gman.g.scale.setScalar(1.06);
     }, 0);
-    // driveway + court
-    B("walk", 10, 0.06, 46, 0, 0.03, 279);
-    B("walk", 27, 0.06, 20, 0, 0.03, 311);
+    /* v47: SECOND GATE — my own house gate, opens for me, with my own gate man */
+    (function houseGate47() {
+      var HZ = estHGZ;
+      [-9.4, 9.4].forEach(function (hx) { B("trim", 0.95, 3.4, 0.95, hx, 1.7, HZ); B("dark", 1.2, 0.26, 1.2, hx, 3.55, HZ); C(hx, HZ, 0.95, 0.95); });
+      [-1, 1].forEach(function (sd) {
+        var hl = new THREE.Mesh(new THREE.BoxGeometry(4.45, 2.25, 0.14), gm);
+        hl.position.set(sd * 2.33, 1.17, HZ); hl.castShadow = true; scene.add(hl);
+        var hb = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.16, 0.18), gold); hb.position.y = 0.72; hl.add(hb);
+        var hb2 = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.12, 0.16), gold); hb2.position.y = -0.72; hl.add(hb2);
+        estPanels.push({ mesh: hl, base: sd * 2.33, dx: sd * 4.35, kind: 4 });
+        dynWalls.push({ x: sd * 2.33, z: HZ, w: 4.45, d: 0.4, isOpen: function () { return estHouseT > 0.45; } });
+      });
+      try {
+        var hs2 = signMesh("MY HOUSE \u00b7 ONE LIFE", 7.6, 1.15, "#10233f", "#ffd867");
+        hs2.mesh.position.set(0, 4.15, HZ + 0.1); scene.add(hs2.mesh);
+      } catch (eH1) {}
+      B("wallA", 2.6, 2.5, 2.2, 12.8, 1.25, HZ + 2.3); B("dark", 3.0, 0.2, 2.6, 12.8, 2.6, HZ + 2.3);
+      B("glass", 1.5, 0.8, 0.1, 12.8, 1.7, HZ + 1.18); C(12.8, HZ + 2.3, 2.6, 2.2);
+      B("green", 88, 1.2, 0.7, -83, 0.6, HZ); C(-83, HZ, 88, 0.7);            /* garden hedge to the left wall */
+      B("green", 92, 1.2, 0.7, 80, 0.6, HZ); C(80, HZ, 92, 0.7);             /* garden hedge to the right wall */
+      setTimeout(function () {
+        try {
+          if (typeof makePed !== "function") return;
+          var hgm = makePed(0x3d2a1c, 0xd9d2c2, 0x1a2a44);
+          hgm.g.position.set(7.7, 0, HZ + 2.4); hgm.g.rotation.y = Math.PI * 1.05; hgm.g.scale.setScalar(1.05);
+        } catch (eH2) {}
+      }, 0);
+    })();
+    // v44: wide asphalt road all the way to my house + big front court
+    B("road", 16, 0.05, 56, 0, 0.032, 284);          /* v47: drive stops at my house gate */
+    B("walk", 30, 0.05, 14, 0, 0.034, 317);          /* the private court, behind the house gate */
+    for (var dz4 = 262; dz4 < 306; dz4 += 7) B("white", 0.32, 0.02, 2.6, 0, 0.062, dz4);
+    [-7.6, 7.6].forEach(function (kx4) { for (var kz4 = 262; kz4 < 306; kz4 += 8) B("trim", 0.3, 0.12, 4.2, kx4, 0.07, kz4); });
     B("trim", 11, 0.1, 1.4, 0, 0.05, 320.9);
     // porch columns + canopy + parapet
     [-13.8, -8.6, 8.6, 13.8].forEach(function (cx3) { B("trim", 0.8, 5.0, 0.8, cx3, 2.5, MZ0 - 2.6); C(cx3, MZ0 - 2.6, 0.8, 0.8); });
@@ -8420,7 +8507,7 @@ window.DRACOLoader = DRACOLoader;
     try {
       var lgs = signMesh("LIFT \u25b2\u25bc", 2.2, 0.55, "#0e1e3a", "#ffd867");
       lgs.mesh.position.set(13.6, 3.05, 323.5); scene.add(lgs.mesh);
-      var lgs2 = signMesh("LIFT \u25b2\u25bc \u00b7 2F \u00b7 3F", 2.6, 0.5, "#0e1e3a", "#b8ffd0");
+      var lgs2 = signMesh("LIFT \u25b2\u25bc \u00b7 2F \u00b7 3F \u00b7 4F", 2.6, 0.5, "#0e1e3a", "#b8ffd0");
       lgs2.mesh.position.set(13.6, 4.6, 323.5); scene.add(lgs2.mesh);
     } catch (eL) {}
     // ---- pool (right side of estate) ----
@@ -8432,53 +8519,124 @@ window.DRACOLoader = DRACOLoader;
     B("dark", 0.12, 2.3, 0.12, 22.4, 1.3, 275.2);
     var para = new THREE.Mesh(new THREE.ConeGeometry(1.8, 0.7, 10), mat(0xe4ddc8, 0.9)); para.position.set(22.4, 2.75, 275.2); scene.add(para);
     // ---- garage (left side) ----
-    B("wallA", 0.4, 3.1, 22, -34, 1.55, 300); B("wallA", 14, 3.1, 0.4, -27, 1.55, 311); B("trim", 14.6, 0.3, 22.6, -27, 3.2, 300) ;
-    B("wallA", 14, 3.1, 0.4, -27, 1.55, 289);
-    C(-34, 300, 0.4, 22); C(-27, 311, 14, 0.4); C(-27, 289, 14, 0.4);
-    var roll = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.7, 8.6), mat(0x9aa3ad, 0.4, 0.7));
-    roll.position.set(-20, 1.35, 300); scene.add(roll);
+    /* v47: BIG drive-in garage — 22 x 32, wide door, clear aisle so you can drive in and out */
+    B("wallA", 0.4, 3.1, 32, -36, 1.55, 300);                  // back wall
+    B("wallA", 22, 3.1, 0.4, -25, 1.55, 316);                  // side
+    B("wallA", 22, 3.1, 0.4, -25, 1.55, 284);                  // side
+    B("wallA", 0.4, 3.1, 9, -14, 1.55, 288.5);                 // front, left of the door
+    B("wallA", 0.4, 3.1, 9, -14, 1.55, 311.5);                 // front, right of the door
+    B("trim", 22.6, 0.3, 32.6, -25, 3.2, 300);                 // roof
+    C(-36, 300, 0.4, 32); C(-25, 316, 22, 0.4); C(-25, 284, 22, 0.4);
+    C(-14, 288.5, 0.4, 9); C(-14, 311.5, 0.4, 9);
+    var roll = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.7, 14), mat(0x9aa3ad, 0.4, 0.7));
+    roll.position.set(-14, 1.35, 300); scene.add(roll);
     estPanels.push({ mesh: roll, base: 1.35, dx: 0, dy: 2.6, kind: 2 });
-    dynWalls.push({ x: -20, z: 300, w: 0.4, d: 8.6, isOpen: function () { return estGarT > 0.5; } });
-    B("dark", 0.6, 0.95, 3.4, -32.6, 0.48, 306);     // workbench
-    B("metal", 0.5, 1.5, 1.2, -32.9, 0.75, 293);     // shelf
-    // v40: MY 5-car garage — all five of my cars parked in a row
+    dynWalls.push({ x: -14, z: 300, w: 0.4, d: 14, isOpen: function () { return estGarT > 0.5; } });
+    B("walk", 8, 0.05, 16, -10, 0.03, 300);                    // smooth apron from the drive to the door
+    B("dark", 0.6, 0.95, 3.4, -35, 0.48, 308);                 // workbench
+    B("metal", 0.5, 1.5, 1.2, -35.2, 0.75, 290);               // shelf
+    // v47: my 5 cars parked along the back wall, aisle left free to drive in
+    var PARKX = -31.4;
     [["sportsSaloon", 0xb3271f], ["execSedanHD", 0x11141a], ["execSaloon", 0xf1f3f5], ["gtCoupe", 0xf2c21a], ["trackCoupe", 0xd92d20]].forEach(function (mc, mi) {
-      var mz2 = 291.4 + mi * 4.55;
-      var pg = new THREE.Group(); pg.position.set(-27.6, 0, mz2); pg.rotation.y = Math.PI / 2; scene.add(pg);
+      var mz2 = 289.6 + mi * 5.4;
+      var pg = new THREE.Group(); pg.position.set(PARKX, 0, mz2); scene.add(pg);
       parkedCars.push({ g: pg, fleet: { key: mc[0], paint: mc[1] }, fleetDone: false, tailBase: 0x7a1a12 });
-      C(-27.6, mz2, 4.9, 2.1);
+      C(PARKX, mz2, 2.1, 4.9);
     });
     // v40: ESCORT / SIREN garage — separate building on the right, 2 black SUVs parked inside for good
-    B("walk", 9, 0.06, 12, 17.5, 0.03, 312);                       // apron to the court
-    B("trim", 13, 0.12, 13, 28, 0.06, 312);                        // slab
-    B("wallA", 0.4, 3.3, 12, 34, 1.65, 312);                        // back wall
-    B("wallA", 12, 3.3, 0.4, 28, 1.65, 306);                        // side
-    B("wallA", 12, 3.3, 0.4, 28, 1.65, 318);                        // side
-    B("trim", 13, 0.32, 13, 28, 3.45, 312);                         // roof
-    B("dark", 0.4, 0.6, 11.6, 22, 3.05, 312);                       // header over the opening
-    C(34, 312, 0.4, 12); C(28, 306, 12, 0.4); C(28, 318, 12, 0.4);
+    B("walk", 9, 0.06, 16, 17.5, 0.03, 312);                       // apron to the court
+    B("trim", 13, 0.12, 25, 28, 0.06, 312);                        // slab (v48: 3 bays deep)
+    B("wallA", 0.4, 3.3, 24, 34, 1.65, 312);                        // back wall
+    B("wallA", 12, 3.3, 0.4, 28, 1.65, 300);                        // side
+    B("wallA", 12, 3.3, 0.4, 28, 1.65, 324);                        // side
+    B("trim", 13, 0.32, 25, 28, 3.45, 312);                         // roof
+    B("dark", 0.4, 0.6, 23.6, 22, 3.05, 312);                       // header over the opening
+    C(34, 312, 0.4, 24); C(28, 300, 12, 0.4); C(28, 324, 12, 0.4);
+    [303.6, 309.6, 315.6].forEach(function (bz47) { B("white", 0.28, 0.02, 4.6, 23.4, 0.075, bz47); });  // 3 parking bays
     try {
       var egs = signMesh("ESCORT FLEET GARAGE", 6.6, 0.9, "#3a0b0b", "#ffd24a");
       egs.mesh.position.set(22, 3.85, 312); egs.mesh.rotation.y = Math.PI / 2; scene.add(egs.mesh);
     } catch (eS) {}
-    [309.2, 314.8].forEach(function (ez) {
-      var eg2 = new THREE.Group(); eg2.position.set(27.8, 0, ez); eg2.rotation.y = Math.PI / 2; scene.add(eg2);
-      parkedCars.push({ g: eg2, fleet: { key: "hdSuv", paint: 0x0c0e12 }, fleetDone: false, tailBase: 0x7a1a12 });
-      var lb1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.6), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 1.2, roughness: 0.4 }));
-      lb1.position.set(0.22, 1.86, 0.1); eg2.add(lb1);
-      var lb2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.6), new THREE.MeshStandardMaterial({ color: 0x2266ff, emissive: 0x2266ff, emissiveIntensity: 1.2, roughness: 0.4 }));
-      lb2.position.set(-0.22, 1.86, 0.1); eg2.add(lb2);
-      C(27.8, ez, 4.9, 2.1);
-    });
+    /* v48: the 3 escort SUVs are the real escort cars — they park here themselves (see ESCORTS) */
+    /* v44: 4th storey master suite + furnished 2F & 3F */
+    (function upperFloors44() {
+      var FY4 = 10.6, H4 = 3.0, mid4 = (MZ0 + MZ1) / 2;
+      wSlab(-15.8, 15.8, 322.5, 343.5, FY4);
+      B("wallC", 32, H4, 0.5, 0, FY4 + H4 / 2, MZ0);
+      B("wallC", 32, H4, 0.5, 0, FY4 + H4 / 2, MZ1);
+      B("wallC", 0.5, H4, 22, -HW, FY4 + H4 / 2, mid4);
+      B("wallC", 0.5, H4, 22, HW, FY4 + H4 / 2, mid4);
+      [-10.5, 0, 10.5].forEach(function (wx5) { B("glass", wx5 === 0 ? 5.2 : 6.4, 1.9, 0.12, wx5, FY4 + 1.75, MZ0 - 0.28); });
+      [-1, 1].forEach(function (sd5) {
+        B("glass", 0.12, 1.6, 3.4, sd5 * (HW + 0.28), FY4 + 1.75, MZ0 + 5.5);
+        B("glass", 0.12, 1.6, 3.4, sd5 * (HW + 0.28), FY4 + 1.75, MZ1 - 5.5);
+      });
+      B("trim", 35, 0.5, 25.5, 0, FY4 + H4 + 0.25, mid4 + 0.4);   // new roof
+      // master bed
+      B("wood", 4.4, 0.4, 5.2, -6, FY4 + 0.2, 337.2); B("white", 4.0, 0.36, 4.8, -6, FY4 + 0.58, 337.2);
+      B("dark", 4.8, 1.7, 0.3, -6, FY4 + 0.9, 340.2); B("sofa", 4.0, 0.12, 2.6, -6, FY4 + 0.8, 335.6);
+      B("white", 1.2, 0.28, 0.75, -7.0, FY4 + 0.9, 339.3); B("white", 1.2, 0.28, 0.75, -5.0, FY4 + 0.9, 339.3);
+      [-9.1, -2.9].forEach(function (nx4) { B("wood", 0.7, 0.6, 0.7, nx4, FY4 + 0.3, 340.0); B("yellow", 0.35, 0.4, 0.35, nx4, FY4 + 0.85, 340.0); });
+      // wardrobe, sofa, tv, rug, plants
+      B("wood", 1.3, 2.6, 4.6, 12.6, FY4 + 1.3, 336.5);
+      B("rug", 9, 0.03, 5.6, -5, FY4 + 0.02, 334);
+      B("sofa", 4.6, 0.5, 1.5, 5, FY4 + 0.45, 328.6); B("sofa", 4.6, 0.6, 0.4, 5, FY4 + 0.9, 327.8);
+      B("dark", 4.6, 1.3, 0.14, 5, FY4 + 1.65, 322.95);
+      B("wood", 2.0, 0.35, 1.1, 5, FY4 + 0.38, 332.4);
+      B("green", 0.8, 1.0, 0.8, 14.2, FY4 + 0.5, 327.4); B("dark", 0.5, 0.5, 0.5, 14.2, FY4 + 0.25, 327.4);
+      window.SEATS = window.SEATS || [];
+      window.SEATS.push({ x: -6, z: 337.2, kind: "lie", top: FY4 + 0.78, face: Math.PI, y: FY4 });
+      // 2F + 3F rooms (furnished, not empty)
+      [3.93, 7.13].forEach(function (fy2) {
+        B("rug", 9, 0.03, 5.6, -5, fy2 + 0.02, 334);
+        B("wood", 3.6, 0.4, 4.8, -8, fy2 + 0.2, 337.4); B("white", 3.2, 0.34, 4.4, -8, fy2 + 0.54, 337.4);
+        B("dark", 3.9, 1.5, 0.28, -8, fy2 + 0.85, 339.9);
+        B("white", 1.1, 0.28, 0.7, -8.9, fy2 + 0.85, 339.0); B("white", 1.1, 0.28, 0.7, -7.1, fy2 + 0.85, 339.0);
+        B("sofa", 4.6, 0.5, 1.6, 6, fy2 + 0.42, 328.5); B("sofa", 4.6, 0.6, 0.4, 6, fy2 + 0.92, 327.7);
+        B("wood", 2.0, 0.36, 1.1, 6, fy2 + 0.36, 332);
+        B("wood", 1.3, 2.5, 4.2, 13.4, fy2 + 1.25, 336);
+        B("wood", 0.7, 0.6, 0.7, -12.4, fy2 + 0.3, 329); B("yellow", 0.35, 0.4, 0.35, -12.4, fy2 + 0.85, 329);
+        B("green", 0.7, 0.9, 0.7, 14.2, fy2 + 0.45, 327.5);
+        B("dark", 4.4, 1.3, 0.14, 6, fy2 + 1.7, 322.95);
+      });
+    })();
+
+    /* v47: huge back garden behind the mansion (trees, path, benches, pavilion) */
+    (function backGarden47() {
+      for (var ti = 0; ti < 16; ti++) {
+        var tx3 = (ti < 8 ? -1 : 1) * (26 + (ti % 8) * 13);
+        var tz3 = 358 + ((ti * 53) % 168);
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 3.2, 8), mat(0x6b4a2a, 0.9));
+        trunk.position.set(tx3, 1.6, tz3); trunk.castShadow = true; scene.add(trunk);
+        var crown = new THREE.Mesh(new THREE.ConeGeometry(3.1, 5.4, 9), mat(0x2f6b3a, 0.95));
+        crown.position.set(tx3, 5.4, tz3); crown.castShadow = true; scene.add(crown);
+        walls.push({ x: tx3, z: tz3, w: 0.9, d: 0.9 });
+      }
+      B("walk", 6, 0.05, 176, 0, 0.036, 440);                       // garden path from the mansion
+      [[-9.6, 400], [9.6, 470]].forEach(function (bz2) {
+        B("wood", 2.6, 0.1, 1.1, bz2[0], 0.42, bz2[1]);
+        B("wood", 2.6, 0.9, 0.2, bz2[0], 0.5, bz2[1] + (bz2[0] < 0 ? -0.55 : 0.55));
+        C(bz2[0], bz2[1], 2.6, 1.1);
+        window.SEATS.push({ x: bz2[0], z: bz2[1], kind: "sit", top: 0.48, face: bz2[0] < 0 ? -Math.PI / 2 : Math.PI / 2, y: 0.12 });
+      });
+      [-1, 1].forEach(function (psx) { [-1, 1].forEach(function (psz) {
+        B("trim", 0.45, 3.3, 0.45, psx * 4.4, 1.65, 508 + psz * 4.4); C(psx * 4.4, 508 + psz * 4.4, 0.45, 0.45);
+      }); });
+      B("trim", 11, 0.4, 11, 0, 3.5, 508);
+      B("dark", 9, 0.5, 9, 0, 3.9, 508);
+      [352, 372, 392].forEach(function (fx2) { B("trim", 0.8, 0.8, 0.8, -3.2, 0.4, fx2); B("trim", 0.8, 0.8, 0.8, 3.2, 0.4, fx2); C(-3.2, fx2, 0.8, 0.8); C(3.2, fx2, 0.8, 0.8); });
+    })();
   })();
   function updateEstate() {
     var now = performance.now(), dt = Math.min(0.05, (now - (updateEstate._t || now - 40)) / 1000); updateEstate._t = now;
     var tx = inCar ? carX : me.x, tz = inCar ? carZ : me.z;
-    var gOpen = (tz > 244 && tz < 270 && Math.abs(tx) < 16);
+    var gOpen = (tz > 244 && tz < 270 && Math.abs(tx) < 16) || !!window.__escGateNear;
     estGateT += ((gOpen ? 1 : 0) - estGateT) * Math.min(1, dt * 3.0);
     var dOpen = Math.hypot(tx, tz - 322) < 5.0;
     estDoorT += ((dOpen ? 1 : 0) - estDoorT) * Math.min(1, dt * 4.0);
-    var gaOpen = Math.hypot(tx + 20, tz - 300) < 8.0;
+    var hgOpen = (tz > estHGZ - 9 && tz < estHGZ + 9 && Math.abs(tx) < 15) || !!window.__escHouseNear;
+    estHouseT += ((hgOpen ? 1 : 0) - estHouseT) * Math.min(1, dt * 3.4);
+    var gaOpen = Math.hypot(tx + 14, tz - 300) < 11.0;
     estGarT += ((gaOpen ? 1 : 0) - estGarT) * Math.min(1, dt * 2.6);
     for (var i = 0; i < estPanels.length; i++) {
       var pn = estPanels[i], mm = pn.mesh;
@@ -8486,6 +8644,7 @@ window.DRACOLoader = DRACOLoader;
       else if (pn.kind === 1) mm.position.x = pn.base + estDoorT * pn.dx;
       else if (pn.kind === 2) mm.position.y = pn.base + estGarT * pn.dy;
       else if (pn.kind === 3) mm.rotation.z = -(estGateT || 0) * 1.12;
+      else if (pn.kind === 4) mm.position.x = pn.base + estHouseT * pn.dx;
     }
     if (estGreet <= 0 && Math.hypot(tx - 6.9, tz - 259.4) < 5.5) {
       estGreet = 12;
@@ -8494,9 +8653,9 @@ window.DRACOLoader = DRACOLoader;
     if (estGreet > 0) estGreet = Math.max(0, estGreet - dt);
   }
   setInterval(updateEstate, 33);
-  window.__est = function () { return { gate: +estGateT.toFixed(2), door: +estDoorT.toFixed(2), gar: +estGarT.toFixed(2) }; };
+  window.__est = function () { return { gate: +estGateT.toFixed(2), door: +estDoorT.toFixed(2), gar: +estGarT.toFixed(2), hgate: +estHouseT.toFixed(2) }; };
   /* v41: mansion lift — stand in the shaft and tap Act to go up a floor */
-  var MANSION_FLOORS = [0.1, 3.93, 7.13];
+  var MANSION_FLOORS = [0.1, 3.93, 7.13, 10.6];
   function mansionFloorNow() {
     if (inside) return -1;
     if (Math.abs(me.x - 13.6) > 1.35 || Math.abs(me.z - 325.2) > 1.6) return -1;
@@ -8509,7 +8668,7 @@ window.DRACOLoader = DRACOLoader;
     riding = true;
     fadeTo(function () {
       me.y = MANSION_FLOORS[nf]; riding = false;
-      toast(nf === 0 ? "Lift \u2014 ground floor." : nf === 1 ? "Lift \u2014 2nd floor." : "Lift \u2014 3rd floor, top suite.");
+      toast(nf === 0 ? "Lift \u2014 ground floor." : nf === 1 ? "Lift \u2014 2nd floor." : nf === 2 ? "Lift \u2014 3rd floor." : "Lift \u2014 4th floor, master suite.");
     });
   }
 
@@ -8713,7 +8872,15 @@ window.DRACOLoader = DRACOLoader;
     cabFloor.position.set(22, 0.06, 271.3); scene.add(cabFloor); addWalk(cabFloor);
     dynWalls.push({ x: 25.2, z: 290, w: 12.2, d: 20.6, isOpen: function () { return swimMode; } });
   })();
+  var _bedSeatsDone = false;
   function updateAnnex() {
+    if (!_bedSeatsDone) {
+      _bedSeatsDone = true;
+      window.SEATS = window.SEATS || [];
+      BEDS.forEach(function (b) {
+        window.SEATS.push({ x: b.x, z: b.z, kind: "lie", top: 0.72, face: b.x > 0 ? Math.PI / 2 : -Math.PI / 2, y: 0.1 });
+      });
+    }
     var px = me.x, pz = me.z;
     var inCab = px > 19.8 && px < 24.2 && pz > 268.8 && pz < 274.0;
     if (inCab && !swimMode) {
@@ -8817,9 +8984,22 @@ window.DRACOLoader = DRACOLoader;
     });
   });
   setInterval(function () {
+    var SL = window.SEATS || [];
+    if (window.__seatActN !== SL.length) {
+      window.__seatActN = SL.length;
+      for (var qi = 0; qi < SL.length; qi++) {
+        (function (s) {
+          if (s._act) return; s._act = true;
+          ACT.push({ x: s.x, z: s.z, y: s.y, label: s.kind === "lie" ? "\ud83d\uded0 Lie down here" : (s.kind === "both" ? "\ud83d\udecb Sit / lie here" : "\ud83e\ude91 Sit here"),
+            fn: function () { setAction(s.kind === "lie" ? "lie" : "sit"); } });
+        })(SL[qi]);
+      }
+    }
     var px = me.x, pz = me.z, best = null, bd = 2.7;
     if (!inCar) for (var i = 0; i < ACT.length; i++) {
-      var a = ACT[i], d = Math.hypot(px - a.x, pz - a.z);
+      var a = ACT[i];
+      if (a.y !== undefined && Math.abs(me.y - a.y) > 1.9) continue;
+      var d = Math.hypot(px - a.x, pz - a.z);
       if (d < bd) { bd = d; best = a; }
     }
     actNow = best;
@@ -9199,21 +9379,97 @@ window.DRACOLoader = DRACOLoader;
     ["taxi", 0xffcb17], ["deliveryVan", 0xe2e4e1],
     ["gtCoupe", 0xb3271f], ["roadster", 0xd9dde2], ["hdSuv", 0x15171c], ["trackCoupe", 0xf2c21a], ["execSedanHD", 0x1c2430]
   ];
+  var ROADX = [0].concat(CITY_AVE), ROADZ = [0].concat(CITY_CROSS);
   for (var ci = 0; ci < TRAFFIC.length; ci++) {
     var tr = TRAFFIC[ci % TRAFFIC.length], kind = tr[0] === "danfo" ? "danfo" : "car";
     var lane = ci % 2 === 0 ? 1 : -1;
     var made = makeCar(kind === "danfo" ? 0xffcb17 : CARCOLORS[ci % CARCOLORS.length], kind === "car" ? "carT" : kind);
     var car = {
       g: made.g, len: made.len, tailM: made.tailM, lane: lane,
-      x: lane > 0 ? -3.8 : 3.8,
-      z: -STREET + ci * (STREET * 2 / 18),
-      speed: 7 + (ci % 4) * 1.6, cur: 0,
+      x: 0, z: 0, speed: 7 + (ci % 4) * 1.6, cur: 0,
+      ax: "z", line: 0, dir: lane, pos: -STREET + ci * (STREET * 2 / 18),
+      turn: null, justTurned: 0,
       fleet: { key: tr[0], paint: tr[1] }, fleetDone: false, tailBase: 0x7a1a12
     };
+    /* v44: spread traffic over its own streets — main street, side avenues and cross streets */
+    if (ci % 3 === 1) { car.ax = "z"; car.line = CITY_AVE[ci % CITY_AVE.length]; car.pos = (ci % 5 - 2) * 95; car.dir = ci % 2 === 0 ? -1 : 1; }
+    else if (ci % 3 === 2) { car.ax = "x"; car.line = CITY_CROSS[ci % CITY_CROSS.length]; car.pos = (ci % 5 - 2) * 85; car.dir = ci % 2 === 0 ? -1 : 1; }
+    /* v47: keep every car out of the walled estate (roads only exist outside it) */
+    if (car.ax === "x" && car.line > 250 && Math.abs(car.pos) < 150) car.pos = car.dir > 0 ? 155 + (ci % 4) * 45 : -(155 + (ci % 4) * 45);
+    if (car.ax === "z" && Math.abs(car.line) < 140 && car.pos > 240 && car.pos < 545) car.pos = -400 + (ci % 4) * 60;  /* v47b: no car spawned inside the estate */
     car.cur = car.speed;
+    if (car.ax === "z") { car.x = car.line - car.dir * 2.6; car.z = car.pos; made.g.rotation.y = car.dir > 0 ? 0 : Math.PI; }
+    else { car.x = car.pos; car.z = car.line + car.dir * 2.6; made.g.rotation.y = car.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
     made.g.position.set(car.x, 0, car.z);
-    made.g.rotation.y = lane > 0 ? 0 : Math.PI;
     cars.push(car);
+  }
+  /* v44: traffic AI — drive along the whole street, turn at junctions with a curve, wrap only far away */
+  function trafficAhead(c, list, axis) {
+    var best = null, bd = 1e9;
+    for (var k = 0; k < list.length; k++) {
+      var d = (list[k] - c.pos) * c.dir;
+      if (d > 6 && d < bd) { bd = d; best = list[k]; }
+    }
+    return best;
+  }
+  function trafficUpdate(c, dt, tt) {
+    if (c.turn) {
+      var tn = c.turn; tn.t += dt;
+      var u = Math.min(1, tn.t / tn.dur), u1 = 1 - u;
+      var bxp = u1 * u1 * tn.x0 + 2 * u1 * u * tn.cx + u * u * tn.x1;
+      var bzp = u1 * u1 * tn.z0 + 2 * u1 * u * tn.cz + u * u * tn.z1;
+      var dxd = 2 * u1 * (tn.cx - tn.x0) + 2 * u * (tn.x1 - tn.cx);
+      var dzd = 2 * u1 * (tn.cz - tn.z0) + 2 * u * (tn.z1 - tn.cz);
+      c.x = bxp; c.z = bzp;
+      c.g.position.set(bxp, 0, bzp);
+      if (Math.abs(dxd) + Math.abs(dzd) > 0.001) c.g.rotation.y = Math.atan2(dxd, dzd);
+      if (u >= 1) {
+        c.ax = tn.ax; c.line = tn.line; c.dir = tn.dir; c.pos = tn.pos;
+        c.turn = null; c.justTurned = 0.7;
+        if (c.ax === "z") { c.x = c.line - c.dir * 2.6; c.z = c.pos; c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; }
+        else { c.x = c.pos; c.z = c.line + c.dir * 2.6; c.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+        c.g.position.set(c.x, 0, c.z);
+      }
+      return;
+    }
+    if (c.justTurned > 0) c.justTurned -= dt;
+    var list = c.ax === "z" ? ROADZ : ROADX;
+    var prev = c.pos;
+    c.pos += c.dir * c.cur * dt;
+    /* crossed an intersection? */
+    if (c.justTurned <= 0) {
+      for (var k2 = 0; k2 < list.length; k2++) {
+        var v2 = list[k2];
+        if ((v2 - prev) * c.dir <= 0 && (v2 - c.pos) * c.dir > 0) {
+          var ahead = trafficAhead(c, list, c.ax);
+          var forced = ahead === null ||
+            (c.ax === "z" && Math.abs(c.line) < 140 && c.dir > 0 && v2 >= 240) ||   /* turn off before the estate wall */
+            (c.ax === "z" && Math.abs(c.line) < 140 && c.dir < 0 && v2 <= 240) ||
+            (c.ax === "x" && c.line > 250 && c.dir > 0 && v2 >= 140) ||
+            (c.ax === "x" && c.line > 250 && c.dir < 0 && v2 <= -140);
+          if (forced || Math.random() < 0.6) {
+            var d2 = Math.random() < 0.5 ? 1 : -1;
+            var tn2 = { t: 0, dur: 0.75 };
+            if (c.ax === "z") {
+              tn2.x0 = c.line - c.dir * 2.6; tn2.z0 = v2; tn2.cx = c.line; tn2.cz = v2;
+              tn2.x1 = c.line; tn2.z1 = v2 + d2 * 2.6;
+              tn2.ax = "x"; tn2.line = v2; tn2.dir = d2; tn2.pos = c.line;
+            } else {
+              tn2.x0 = v2; tn2.z0 = c.line + c.dir * 2.6; tn2.cx = v2; tn2.cz = c.line;
+              tn2.x1 = v2 - d2 * 2.6; tn2.z1 = c.line;
+              tn2.ax = "z"; tn2.line = v2; tn2.dir = d2; tn2.pos = c.line;
+            }
+            c.turn = tn2;
+            break;
+          }
+        }
+      }
+    }
+    if (!c.turn) {
+      if (c.ax === "z") { c.x = c.line - c.dir * 2.6; c.z = c.pos; }
+      else { c.x = c.pos; c.z = c.line + c.dir * 2.6; }
+      c.g.position.set(c.x, 0, c.z);
+    }
   }
 
   /* ---- real GLB traffic fleet ---- */
@@ -9458,28 +9714,36 @@ window.DRACOLoader = DRACOLoader;
     }).catch(function (e) { window.__carGLBErr = "meshopt " + String(e).slice(0, 60); });
   })();
 
-  /* v34: escort convoy — two black SUVs follow your car with flashing lights + siren */
+  /* v48: THREE escort SUVs with their own driving — they follow you everywhere (inside the estate too),
+     steer after you round corners, and when you tap "Drive alone" they drive themselves home and park
+     in their own escort garage */
   var ESCORTS = [], escortOn = false, sirenOsc = null, sirenGain = null, sirenLfo = null;
+  var ESC_BAYS = [303.6, 309.6, 315.6], ESC_PARKX = 27.9;
   try { escortOn = localStorage.getItem("onelife_escort") === "1"; } catch (e) {}
+  function escortModel(e) {
+    if (e.car || !fleetProtos.hdSuv) return;
+    var m = fleetProtos.hdSuv.clone(true);
+    m.traverse(function (o) {
+      if (o.isMesh && o.material && /^paint/i.test(o.material.name || "")) {
+        o.material = o.material.clone(); o.material.color.setHex(0x0c0e12);
+        o.material.metalness = 0.5; o.material.roughness = 0.35;
+      }
+    });
+    e.car = m; e.g.add(m);
+  }
   function buildEscort() {
     if (ESCORTS.length) return;
-    for (var i = 0; i < 2; i++) {
-      var holder = new THREE.Group(); scene.add(holder); holder.visible = false;
+    for (var i = 0; i < 3; i++) {
+      var holder = new THREE.Group(); scene.add(holder);
       var lampA = new THREE.MeshStandardMaterial({ color: 0x2a0000, emissive: 0xff1a1a, emissiveIntensity: 0.15 });
       var lampB = new THREE.MeshStandardMaterial({ color: 0x00061a, emissive: 0x1a6bff, emissiveIntensity: 0.15 });
-      if (fleetProtos.hdSuv) {
-        var m = fleetProtos.hdSuv.clone(true);
-        m.traverse(function (o) {
-          if (o.isMesh && o.material && /^paint/i.test(o.material.name || "")) {
-            o.material = o.material.clone(); o.material.color.setHex(0x0c0e12);
-            o.material.metalness = 0.5; o.material.roughness = 0.35;
-          }
-        });
-        holder.add(m);
-      }
-      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.26), lampA); bar.position.set(0, 1.82, 0.15); holder.add(bar);
-      var bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.26), lampB); bar2.position.set(0, 1.82, -0.15); holder.add(bar2);
-      ESCORTS.push({ g: holder, a: lampA, b: lampB, x: carX, z: carZ + 7 + i * 7, rot: carAng, i: i });
+      var baseBar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.34), new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.5 }));
+      baseBar.position.set(0, 1.8, 0); holder.add(baseBar);
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.26), lampA); bar.position.set(-0.29, 1.87, 0.02); holder.add(bar);
+      var bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.26), lampB); bar2.position.set(0.29, 1.87, -0.02); holder.add(bar2);
+      ESCORTS.push({ g: holder, a: lampA, b: lampB, x: ESC_PARKX, z: ESC_BAYS[i], rot: -Math.PI / 2, spd: 0, i: i,
+        wp: 0, mode: escortOn ? "follow" : "parked", car: null });
+      escortModel(ESCORTS[i]);
     }
   }
   function sirenStart() {
@@ -9502,28 +9766,79 @@ window.DRACOLoader = DRACOLoader;
   function setEscort(on) {
     escortOn = !!on;
     try { localStorage.setItem("onelife_escort", escortOn ? "1" : "0"); } catch (e) {}
-    if (escortOn) { buildEscort(); sirenStart(); } else { sirenStop(); for (var i = 0; i < ESCORTS.length; i++) ESCORTS[i].g.visible = false; }
+    buildEscort();
+    if (escortOn) {
+      sirenStart();
+      for (var i = 0; i < ESCORTS.length; i++) { ESCORTS[i].mode = "follow"; ESCORTS[i].wp = 0; }
+    } else {
+      sirenStop();
+      for (var j = 0; j < ESCORTS.length; j++) if (ESCORTS[j].mode === "follow") { ESCORTS[j].mode = "driveHome"; ESCORTS[j].wp = 0; }
+    }
   }
+  function escClamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function escSteer(e, tx, tz, dt, maxSp, stopR) {
+    var dx = tx - e.x, dz = tz - e.z, d = Math.sqrt(dx * dx + dz * dz);
+    var want = Math.atan2(dx, dz), df = want - e.rot;
+    while (df > Math.PI) df -= Math.PI * 2;
+    while (df < -Math.PI) df += Math.PI * 2;
+    var maxTurn = 3.0 * dt * Math.min(1, 0.7 + Math.abs(e.spd) / 14);
+    e.rot += escClamp(df, -maxTurn, maxTurn);
+    var sp = Math.min(maxSp, Math.max(3.0, d * 1.6));
+    if (d < stopR) sp = 0;
+    sp *= Math.max(0.45, 1 - Math.abs(df) / 3.6);
+    e.spd += (sp - e.spd) * Math.min(1, dt * 4.5);
+    e.x += Math.sin(e.rot) * e.spd * dt; e.z += Math.cos(e.rot) * e.spd * dt;
+    return d;
+  }
+  var escLastT = 0;
   setInterval(function () {
-    if (!escortOn) return;
     if (!ESCORTS.length) buildEscort();
-    var fl = Math.sin(performance.now() / 1000 * 16) > 0;
+    var now = performance.now(), fl = Math.sin(now / 1000 * 16) > 0;
+    var dt = Math.max(0.02, Math.min(0.22, (now - (escLastT || now - 50)) / 1000)); escLastT = now;
+    var nearGate = false, nearHouse = false;
     for (var i = 0; i < ESCORTS.length; i++) {
       var e = ESCORTS[i];
-      var back = 6.5 + i * 7.0, sd = i ? 1.65 : -1.65;
-      var stayOut = (carZ > 252 && Math.abs(carX) < 40);
-      var tx = carX - Math.sin(carAng) * back + Math.cos(carAng) * sd;
-      var tz = carZ - Math.cos(carAng) * back - Math.sin(carAng) * sd;
-      if (tz > 250) tz = 250 - i * 6;
-      e.x += (tx - e.x) * 0.16; e.z += (tz - e.z) * 0.16;
-      e.rot = carAng;
-      e.g.visible = !stayOut;
+      escortModel(e);
+      var lit = 0.08;
+      if (e.mode === "follow") {
+        /* slot behind my car: side slots left/right, middle slot straight behind */
+        var lane = i === 0 ? -1.95 : i === 1 ? 0 : 1.95;
+        var back = i === 0 ? 8.2 : i === 1 ? 14.6 : 21.2;
+        var tx = carX - Math.sin(carAng) * back + Math.cos(carAng) * lane;
+        var tz = carZ - Math.cos(carAng) * back - Math.sin(carAng) * lane;
+        /* keep them on the drive / in the court, never through walls or the mansion */
+        if (carZ > 350) { tx = -9 + i * 9; tz = 314 + (i % 2) * 3; }
+        else if (tz > 312) { tx = escClamp(tx, -13.5, 13.5); tz = Math.min(tz, 321); }
+        else if (tz > 252) { tx = escClamp(tx, -6.6, 6.6); }
+        if (inCar) escSteer(e, tx, tz, dt, 27, 2.2); else e.spd = 0;
+        if (e.z > 238 && e.z < 276 && Math.abs(e.x) < 14) nearGate = true;
+        if (e.z > 298 && e.z < 322 && Math.abs(e.x) < 16) nearHouse = true;
+        lit = fl ? 1.7 : 0.08;
+      } else if (e.mode === "driveHome") {
+        var bay = ESC_BAYS[i];
+        var wps;
+        if (e.z < 240) wps = [[0, 236], [0, 300], [0, 316], [15.5, bay], [ESC_PARKX, bay]];
+        else wps = [[0, 316], [15.5, bay], [ESC_PARKX, bay]];
+        var wp = wps[Math.min(e.wp, wps.length - 1)];
+        var d = escSteer(e, wp[0], wp[1], dt, 24, 3.4);
+        if (e.z > 238 && e.z < 276 && Math.abs(e.x) < 14) nearGate = true;
+        if (e.z > 298 && e.z < 324 && Math.abs(e.x) < 24) nearHouse = true;
+        if (d < 8.5 && e.wp < wps.length - 1) e.wp++;
+        if (e.wp >= wps.length - 1 && d < 2.0) {
+          e.x = ESC_PARKX; e.z = bay; e.rot = -Math.PI / 2; e.spd = 0; e.mode = "parked";
+        }
+      } else { e.spd = 0; }
       e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.rot;
-      e.a.emissiveIntensity = fl ? 1.6 : 0.08;
-      e.b.emissiveIntensity = fl ? 0.08 : 1.6;
+      e.a.emissiveIntensity = (e.mode === "follow" && fl) ? lit : 0.08;
+      e.b.emissiveIntensity = (e.mode === "follow" && !fl) ? lit : 0.08;
     }
+    window.__escGateNear = nearGate; window.__escHouseNear = nearHouse;
   }, 50);
-  window.__escort = function () { return { on: escortOn, n: ESCORTS.length }; };
+  setTimeout(function () { try { buildEscort(); } catch (eE0) {} }, 600);
+  window.__escort = function () {
+    return { on: escortOn, n: ESCORTS.length, modes: ESCORTS.map(function (e) { return e.mode; }).join(","),
+      pos: ESCORTS.map(function (e) { return e.x.toFixed(0) + ":" + e.z.toFixed(0); }).join(" ") };
+  };
 
 
   /* ───────── My Driver: call him and he drives the Ferrari right to you ───────── */
@@ -9687,6 +10002,26 @@ window.DRACOLoader = DRACOLoader;
   }
   window.__v35doors = function () { return { open: Math.round(carDoorOpen * 100) / 100, target: carDoorTarget, busy: carDoorBusy, hasL: !!(heroParts && heroParts.doorL), hasR: !!(heroParts && heroParts.doorR) }; };
   /* ---- real GLB character (readyplayer.me avatar) ---- */
+  function relaxArms(root) {
+    try {
+      var out = {};
+      ["Left", "Right"].forEach(function (sd) {
+        var arm = root.getObjectByName(sd + "Arm"); if (!arm) return;
+        var hand = root.getObjectByName(sd + "Hand") || root.getObjectByName(sd + "ForeArm") || arm;
+        var par = (arm.parent && arm.parent !== root) ? arm.parent : arm;
+        var z0 = par.rotation.z, best = null, wp = new THREE.Vector3();
+        for (var d = -1.3; d <= 1.31; d += 0.2) {
+          par.rotation.z = z0 + d; root.updateMatrixWorld(true);
+          hand.getWorldPosition(wp);
+          if (!best || wp.y < best.y) best = { y: wp.y, d: d };
+        }
+        par.rotation.z = z0 + (best ? best.d : 0); root.updateMatrixWorld(true);
+        out[sd] = best ? best.d : 0;
+      });
+      window.__armRelax = out;
+      return out;
+    } catch (e) { return null; }
+  }
   var avatarG = null, avBones = null;
   (function loadRealPerson() {
     if (!window.GLTFLoader) return;
@@ -9710,6 +10045,7 @@ window.DRACOLoader = DRACOLoader;
       root.position.x -= (box.min.x + box.max.x) / 2;
       root.position.z -= (box.min.z + box.max.z) / 2;
       avatarG = new THREE.Group(); avatarG.add(root); scene.add(avatarG);
+      relaxArms(root);
       var bones = {};
       ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "Spine", "Spine2", "Neck", "Head"].forEach(function (n) {
         var b = root.getObjectByName(n);
@@ -9718,6 +10054,8 @@ window.DRACOLoader = DRACOLoader;
       avBones = bones;
       try { if (window.__tintOutfit && window.__outfitColors) window.__tintOutfit(window.__outfitColors[0], window.__outfitColors[1]); } catch (e3) {}
       window.__avatarReady = true;
+      window.__avatarProto = root;
+      try { if (window.__onAvatarProto) window.__onAvatarProto(root); } catch (e5) {}
     }, undefined, function (e) { window.__avatarErr = String(e && e.message || e); });
   })();
   (function loadRealCar() {
@@ -9943,6 +10281,18 @@ window.DRACOLoader = DRACOLoader;
   // natural walk cycle for the simple characters: hips swing, knees bend, arms counter-swing
   function walkPed(p, tt, amp) {
     var ph = tt * 5.2 + p.phase, s = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
+    if (p.glb && p.glb.LeftUpLeg) {
+      var g = p.glb;
+      g.LeftUpLeg.b.rotation.x = g.LeftUpLeg.rx + s * 0.55 * amp;
+      g.RightUpLeg.b.rotation.x = g.RightUpLeg.rx - s * 0.55 * amp;
+      if (g.LeftLeg) g.LeftLeg.b.rotation.x = g.LeftLeg.rx + Math.max(0, -s) * 0.9 * amp;
+      if (g.RightLeg) g.RightLeg.b.rotation.x = g.RightLeg.rx + Math.max(0, s) * 0.9 * amp;
+      if (g.LeftArm) { g.LeftArm.b.rotation.x = g.LeftArm.rx - s * 0.45 * amp; g.LeftArm.b.rotation.z = g.LeftArm.rz; }
+      if (g.RightArm) { g.RightArm.b.rotation.x = g.RightArm.rx + s * 0.45 * amp; g.RightArm.b.rotation.z = g.RightArm.rz; }
+      if (g.LeftForeArm) g.LeftForeArm.b.rotation.x = g.LeftForeArm.rx - 0.2 - Math.max(0, -s) * 0.3;
+      if (g.RightForeArm) g.RightForeArm.b.rotation.x = g.RightForeArm.rx - 0.2 - Math.max(0, s) * 0.3;
+      return;
+    }
     p.legs[0].rotation.x = -s * 0.5 * amp;
     p.legs[1].rotation.x = -s2 * 0.5 * amp;
     if (p.knees) {
@@ -9966,17 +10316,73 @@ window.DRACOLoader = DRACOLoader;
     [0x5f3a25, 0xf0e6d2, 0x3a3f4a], [0x6b4128, 0x7a3f8f, 0x22262c],
     [0x7a4a2c, 0x3f7a3f, 0x2b3140], [0x5f3a25, 0xe0b040, 0x33383f]
   ];
-  for (var pi = 0; pi < 38; pi++) {
+  for (var pi = 0; pi < 16; pi++) {
     var set = PEDSET[pi % PEDSET.length];
     var ped = makePed(set[0], set[1], set[2]);
     ped.dir = (pi % 4 < 2) ? 1 : -1;
-    ped.x = (pi % 2 === 0 ? -1 : 1) * (7.3 + Math.random() * 1.6);
-    ped.z = -130 + pi * 8.0 + Math.random() * 6;
+    ped.x = (pi % 2 === 0 ? -1 : 1) * (7.9 + Math.random() * 1.6);
+    ped.z = -200 + pi * 26.0 + Math.random() * 8;
     ped.speed = 1.1 + Math.random() * 0.8;
     ped.g.position.set(ped.x, 0, ped.z);
     ped.g.rotation.y = ped.dir > 0 ? 0 : Math.PI;
     peds.push(ped);
   }
+  /* v46: walkers in the far districts too (along the cross streets) */
+  for (var pf = 0; pf < 8; pf++) {
+    var setF = PEDSET[(pf + 4) % PEDSET.length];
+    var fp = makePed(setF[0], setF[1], setF[2]);
+    fp.ax = "x";
+    fp.dir = pf % 2 === 0 ? 1 : -1;
+    fp.x = -380 + pf * 90;
+    fp.z = (pf < 4 ? 1 : -1) * 100 + (pf % 2 === 0 ? 6 : -6);
+    fp.speed = 1.0 + Math.random() * 0.7;
+    fp.g.position.set(fp.x, 0, fp.z);
+    fp.g.rotation.y = fp.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    peds.push(fp);
+  }
+  /* v45: every pedestrian is the same 3D character (skinned GLB clone) with bones */
+  function skinnedClone(source) {
+    function par(a, b, cb) { cb(a, b); for (var i = 0; i < a.children.length; i++) par(a.children[i], b.children[i], cb); }
+    var sourceLookup = new Map(), cloneLookup = new Map();
+    var clone = source.clone(true);
+    par(source, clone, function (s, c) { sourceLookup.set(c, s); cloneLookup.set(s, c); });
+    clone.traverse(function (node) {
+      if (node.isSkinnedMesh) {
+        var srcMesh = sourceLookup.get(node);
+        node.skeleton = srcMesh.skeleton.clone();
+        node.bindMatrix.copy(srcMesh.bindMatrix);
+        node.skeleton.bones = srcMesh.skeleton.bones.map(function (bone) { return cloneLookup.get(bone); });
+        node.bind(node.skeleton, node.bindMatrix);
+      }
+    });
+    return clone;
+  }
+  window.__onAvatarProto = function (proto) {
+    for (var i = 0; i < peds.length; i++) {
+      var ped = peds[i], set2 = PEDSET[i % PEDSET.length], root;
+      try { root = skinnedClone(proto); } catch (e) { return; }
+      root.traverse(function (o) {
+        if (o.isMesh || o.isSkinnedMesh) {
+          o.material = o.material.clone();
+          var nm = (o.material.name || "").toLowerCase();
+          if (nm.indexOf("skin") >= 0) o.material.color.set(set2[0]);
+          else if (nm.indexOf("hair") >= 0) o.material.color.set(0x0e0c0b);
+          else o.material.color.set(set2[1]);
+          o.castShadow = false; o.frustumCulled = false;
+        }
+      });
+      if (ped.g) scene.remove(ped.g);
+      var grp = new THREE.Group(); grp.add(root);
+      grp.position.set(ped.x, 0, ped.z); grp.rotation.y = ped.dir > 0 ? 0 : Math.PI;
+      scene.add(grp);
+      ped.g = grp; ped.glb = {};
+      ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm"].forEach(function (n) {
+        var bn = root.getObjectByName(n);
+        if (bn) ped.glb[n] = { b: bn, rx: bn.rotation.x, rz: bn.rotation.z };
+      });
+    }
+    window.__pedsReady = true;
+  };
 
   /* ═════════ sound + music ═════════ */
   var AC = null, master = null, soundOn = false, musicGain = null, music = null;
@@ -10452,10 +10858,17 @@ window.DRACOLoader = DRACOLoader;
       b.innerHTML = "<p class='dim'>Driver: Musa \u00b7 Ferrari DLAGOS</p>" +
         row("Car", "Ferrari \u2014 " + cityStreetNear(carX, carZ)) +
         row("You", cityStreetNear(me.x, me.z)) +
+        "<p class='dim'>Pick a car \u2014 Musa brings it to you:</p>" +
+        "<div class='map32'>" + MYCARS.map(function (c) {
+          return "<button class='mb' data-drv2='" + c.id + "'>" + c.n + "</button>";
+        }).join("") + "</div>" +
         "<button class='pb' id='drvCall'>📞 Call driver \u2014 bring my car to me</button>" +
         "<button class='pb' id='drvGo'>🚗 Driver, drive me to my mark</button>" +
         "<p class='dim'>Works anywhere around Lagos \u2014 street, beach, airport. He drives it right to your side.</p>";
       document.getElementById("drvCall").addEventListener("click", function () { callDriver(); });
+      Array.prototype.forEach.call(b.querySelectorAll("button[data-drv2]"), function (el) {
+        el.addEventListener("click", function () { driverBringCar(el.getAttribute("data-drv2")); });
+      });
       document.getElementById("drvGo").addEventListener("click", function () {
         if (!window.__dest) { toast("Tap the map first to set your mark."); return; }
         var d0 = window.__dest;
@@ -10559,8 +10972,9 @@ window.DRACOLoader = DRACOLoader;
         }).join("") +
         "<p class='ok'>" + cur.n + " is parked outside \u2014 top speed " + cur.top + " km/h. Walk to it and tap Drive, or call your driver.</p>" +
         "<button class='pb' id='storeDriver'>\ud83d\udcde Call driver \u2014 bring my " + cur.n + "</button>" +
-        "<p class='dim'>\ud83d\udea8 Escort garage \u2014 security convoy</p>" +
-        "<button class='pb' id='escT'>" + (escortOn ? "\u2705 Escort convoy ON \u2014 sirens & lights" : "\ud83d\ude94 Turn escort convoy ON") + "</button>" +
+        "<p class='dim'>\ud83d\udea8 Escort garage \u2014 3 SUVs, sirens & lights</p>" +
+        "<button class='pb' id='escOn'" + (escortOn ? " disabled" : "") + ">\ud83d\udea8 I want escort \u2014 3 SUVs drive with me</button>" +
+        "<button class='pb' id='escT'" + (escortOn ? "" : " disabled") + ">\ud83d\ude98 Drive alone \u2014 my escort parks itself in the garage</button>" +
         "<button class='pb' id='escS'>" + (window.__guardsOn() ? "\ud83d\udc55 Guards following: ON" : "\ud83d\ude9a Guards dismissed \u2014 call them") + "</button>" +
         "<button class='pb' id='bgCmd'>\ud83c\udfa4 Bodyguard commands \u2014 voice / tap</button>" +
         row("Bus Sim", "installed") + row("Danfo Tap", "installed") + row("Snake", "installed");
@@ -10574,7 +10988,8 @@ window.DRACOLoader = DRACOLoader;
         });
       });
       document.getElementById("storeDriver").addEventListener("click", function () { callDriver(); });
-      document.getElementById("escT").addEventListener("click", function () { setEscort(!escortOn); toast(escortOn ? "\ud83d\udea8 Escort convoy rolling \u2014 two SUVs with sirens behind you." : "Escort convoy stood down."); APPVIEW.store(b); });
+      document.getElementById("escOn").addEventListener("click", function () { setEscort(true); toast("\ud83d\udea8 Escort rolling \u2014 three black SUVs with sirens behind you."); APPVIEW.store(b); });
+      document.getElementById("escT").addEventListener("click", function () { setEscort(false); toast("\ud83d\ude98 Driving alone \u2014 my escort is going back to its garage."); APPVIEW.store(b); });
       document.getElementById("escS").addEventListener("click", function () {
         var gon = window.__guardsOn(!window.__guardsOn());
         toast(gon ? "Bodyguards back on \u2014 they clear the way." : "Walking alone now \u2014 guards dismissed.");
@@ -10607,7 +11022,7 @@ window.DRACOLoader = DRACOLoader;
         "<p class='dim'>Money</p>" +
         "<button class='pb' id='sRiche'>\ud83d\udcb0 Make me a Trillionaire (\u20a61T)</button>" +
         "<button class='pb' id='sReset'>Reset game save</button>" +
-        "<p class='dim'>One Life v43 \u00b7 " + district() + ", " + stateName() + " State</p>";
+        "<p class='dim'>One Life v49 \u00b7 " + district() + ", " + stateName() + " State</p>";
       function re() { APPVIEW.settings(b); }
       document.getElementById("sDisp").addEventListener("click", function () {
         SET.display = SET.display === "comfortable" ? "compact" : "comfortable"; saveSet(); applySet(); re();
@@ -10966,6 +11381,27 @@ window.DRACOLoader = DRACOLoader;
   });
   window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
 
+  /* v44: drivable road test — main street, every avenue, every cross street, estate drive */
+  window.__roadOK = function (x, z) {
+    /* v47: inside the walled estate only my own drive, court and garage count as road */
+    if (Math.abs(x) < 134 && z > 254 && z < 544) {
+      return (Math.abs(x) < 8.4 && z < 322) || (Math.abs(x) < 16.5 && z > 306 && z < 323) ||
+        (x > -37 && x < -8 && z > 283 && z < 317);
+    }
+    if (Math.abs(x) < 10.6 && Math.abs(z) < 470) return true;                 // main street (now 22 wide)
+    if (Math.abs(x) < 8.4 && z > 254 && z < 322) return true;                 // estate drive (gate -> house gate)
+    if (Math.abs(x) < 16.5 && z > 306 && z < 323) return true;                // my house court
+    if (x > -37 && x < -8 && z > 283 && z < 317) return true;                 // my garage + its apron
+    if (x < -410 && x > -628 && z > -62 && z < 142) return true;              // beach sand + beach boulevard
+    if (x < -552 && x > -826 && Math.abs(z - 40) < 7) return true;            // Third Mainland Bridge
+    if (Math.hypot(x + 880, z - 40) < 76) return true;                        // Eko Island
+    /* v46: roundabout rings */
+    if (Math.hypot(x - 200, z - 200) < 19 || Math.hypot(x + 200, z - 200) < 19) return true;
+    for (var i = 0; i < CITY_AVE.length; i++) if (Math.abs(x - CITY_AVE[i]) < 6.6 && Math.abs(z) < 480) return true;
+    for (var j = 0; j < CITY_CROSS.length; j++) if (Math.abs(z - CITY_CROSS[j]) < 6.6 && Math.abs(x) < 480) return true;
+    return false;
+  };
+
   /* ═════════ collision ═════════ */
   var R = 0.32;
   function hitsStatic(x, z) {
@@ -10989,7 +11425,8 @@ window.DRACOLoader = DRACOLoader;
     if (inside) return false;
     for (var i = 0; i < cars.length; i++) {
       var c = cars[i];
-      if (Math.abs(x - c.x) < 1.2 && Math.abs(z - c.z) < c.len / 2 + 0.4) return true;
+      if (c.ax === "x") { if (Math.abs(z - c.z) < 1.2 && Math.abs(x - c.x) < c.len / 2 + 0.4) return true; }
+      else if (Math.abs(x - c.x) < 1.2 && Math.abs(z - c.z) < c.len / 2 + 0.4) return true;
     }
     return false;
   }
@@ -11436,19 +11873,16 @@ window.DRACOLoader = DRACOLoader;
       var fxM = mx2 + cfx * 1.9, fzM = mz2 + cfz * 1.9;
       var hitS = hitsStatic(fx2, fz2) || hitsStatic(nx2, nz2) || hitsStatic(fxM, fzM) ||
         hitsCar(fx2, fz2) || hitsCar(nx2, nz2) || hitsCar(fxM, fzM);
-      var onRoad = Math.abs(nx2) < 8.3 && nz2 > -252 && nz2 < 284;
-      if (onRoad && !hitS) { carX = nx2; carZ = nz2; }
-      else if (!onRoad && !hitS) {
-        var cx3 = Math.max(-8.15, Math.min(8.15, nx2)), cz3 = Math.max(-251.9, Math.min(283.9, nz2));
-        if (Math.abs(nx2 - cx3) > 0.001) {
-          carSpd *= Math.max(0.62, 1 - dt * 1.6);
-          carAng += (carX >= 0 ? -1 : 1) * dt * 1.6 * Math.min(1, Math.abs(carSpd) / 6);
-        }
-        carX = cx3; carZ = cz3;
+      var onRoad = window.__roadOK ? window.__roadOK(nx2, nz2) : true;
+      var inBounds = nx2 < 462 && nx2 > -966 && nz2 > -462 && nz2 < 560;
+      if (!hitS && inBounds) {
+        carX = nx2; carZ = nz2;
+        if (!onRoad) carSpd *= Math.max(0.55, 1 - dt * 1.3);   /* off-road drag, never snap back */
       } else {
         carSpd *= Math.max(-0.22, -0.3 - Math.min(0.45, Math.abs(carSpd) * 0.004));
-        carX = Math.max(-8.15, Math.min(8.15, carX + cfx * carSpd * dt * 0.35));
-        carZ = Math.max(-251.9, Math.min(283.9, carZ + cfz * carSpd * dt * 0.35));
+        var cbx = Math.max(-964, Math.min(461, carX + cfx * carSpd * dt * 0.35));
+        var cbz = Math.max(-461, Math.min(559, carZ + cfz * carSpd * dt * 0.35));
+        if (!hitsStatic(cbx, cbz)) { carX = cbx; carZ = cbz; }
       }
       if (myCarG) { myCarG.position.set(carX, 0, carZ); myCarG.rotation.y = carAng; }
       me.x = carX; me.z = carZ; me.y = 0; me.heading = carAng;
@@ -11518,6 +11952,15 @@ window.DRACOLoader = DRACOLoader;
           if (avBones.RightArm) { avBones.RightArm.b.rotation.x = avBones.RightArm.rx + avSw * 0.7; avBones.RightArm.b.rotation.z = avBones.RightArm.rz; }
           if (avBones.Spine2) { avBones.Spine2.b.rotation.y = avBones.Spine2.ry + avSw * 0.14; avBones.Spine2.b.rotation.x = avBones.Spine2.rx; }
           if (avBones.Head) avBones.Head.b.rotation.x = avBones.Head.rx;
+          if (window.__swimNow) {
+            var swc = Math.sin(tt * 4.2);
+            if (avBones.LeftArm) { avBones.LeftArm.b.rotation.x = avBones.LeftArm.rx - 1.9 + swc * 0.8; avBones.LeftArm.b.rotation.z = avBones.LeftArm.rz; }
+            if (avBones.RightArm) { avBones.RightArm.b.rotation.x = avBones.RightArm.rx - 1.9 - swc * 0.8; avBones.RightArm.b.rotation.z = avBones.RightArm.rz; }
+            if (avBones.LeftUpLeg) avBones.LeftUpLeg.b.rotation.x = avBones.LeftUpLeg.rx + Math.sin(tt * 5.4) * 0.3;
+            if (avBones.RightUpLeg) avBones.RightUpLeg.b.rotation.x = avBones.RightUpLeg.rx - Math.sin(tt * 5.4) * 0.3;
+            if (avBones.LeftLeg) avBones.LeftLeg.b.rotation.x = avBones.LeftLeg.rx + 0.2;
+            if (avBones.RightLeg) avBones.RightLeg.b.rotation.x = avBones.RightLeg.rx + 0.2;
+          }
           poseAction(tt, dt, moving);
         }
       }
@@ -11544,6 +11987,8 @@ window.DRACOLoader = DRACOLoader;
     } else {
       camTarget.set(me.x + rX * 0.3, me.y + (inCar ? (camMode === 2 ? 1.15 : 1.55) : 1.34), me.z + rZ * 0.3);
       var cdist = inside ? 3.4 : (window.__inJet ? 2.3 : (inCar ? carCamDist(camMode) : camDist));
+      /* v49: camera zooms out with speed — the faster I drive, the further back it pulls and the wider it looks */
+      if (inCar && (camMode === 0 || camMode === 3)) cdist += Math.min(camMode === 3 ? 4.5 : 5.4, Math.abs(carSpd) * (camMode === 3 ? 0.10 : 0.15));
       var cx = me.x + Math.sin(camYaw) * Math.cos(camPitch) * cdist + rX * 0.45;
       var cz = me.z + Math.cos(camYaw) * Math.cos(camPitch) * cdist + rZ * 0.45;
       var cyy = me.y + 1.34 + Math.sin(camPitch) * cdist;
@@ -11551,6 +11996,8 @@ window.DRACOLoader = DRACOLoader;
       camera.position.lerp(tmpV.set(cx, cyy, cz), Math.min(1, dt * (inCar ? 14 : 9)));
       if (window.__inJet) { camera.position.x = Math.max(CABX - 1.95, Math.min(CABX + 1.95, camera.position.x)); camera.position.z = Math.max(CABZ - 6.45, Math.min(CABZ + 6.6, camera.position.z)); camera.position.y = Math.min(2.28, camera.position.y); }
       camera.lookAt(camTarget);
+      var fovGoal = 62 + (inCar && (camMode === 0 || camMode === 3) ? Math.min(12, Math.abs(carSpd) * 0.26) : 0);
+      if (Math.abs(camera.fov - fovGoal) > 0.04) { camera.fov += (fovGoal - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
     }
     sky.position.copy(camera.position);
     cloudMesh.position.copy(camera.position);
@@ -11563,9 +12010,11 @@ window.DRACOLoader = DRACOLoader;
     for (var pi2 = 0; pi2 < planes.length; pi2++) {
       var pl = planes[pi2];
       pl.z += pl.dir * pl.sp * dt;
-      if (pl.z > 330) pl.z = -330;
-      if (pl.z < -330) pl.z = 330;
+      /* v44: wrap far beyond sight so the plane never vanishes mid-sky */
+      if (pl.z > me.z + 800) pl.z = me.z - 800;
+      if (pl.z < me.z - 800) pl.z = me.z + 800;
       pl.g.position.z = pl.z;
+      pl.g.position.x = pl.x + Math.sin(tt * 0.05 + pi2) * 60;
     }
     if (intLight) {
       intLight.position.set(IX, me.y + 2.8, IZ);
@@ -11579,48 +12028,61 @@ window.DRACOLoader = DRACOLoader;
 
     if (!inside) {
       for (var i = 0; i < cars.length; i++) {
-        var c = cars[i], dir = c.lane > 0 ? 1 : -1;
+        var c = cars[i], dir = c.dir;
         var target = c.speed;
-        var st = lightFor(c.lane);
-        for (var si = 0; si < SIGNAL_Z.length; si++) {
-          var stopZ = SIGNAL_Z[si] - dir * 4.5;
-          var sd = (stopZ - c.z) * dir;
-          if (sd > 0 && sd < 34 && st !== "g") {
-            var lim = Math.max(0, (sd - 1.4) * 0.8);
-            if (lim < target) target = lim;
+        /* traffic lights only on the main street */
+        if (c.ax === "z" && c.line === 0 && !c.turn) {
+          var st = lightFor(c.dir);
+          for (var si = 0; si < SIGNAL_Z.length; si++) {
+            var stopZ = SIGNAL_Z[si] - dir * 4.5;
+            var sd = (stopZ - c.pos) * dir;
+            if (sd > 0 && sd < 34 && st !== "g") {
+              var lim = Math.max(0, (sd - 1.4) * 0.8);
+              if (lim < target) target = lim;
+            }
           }
         }
         for (var j = 0; j < cars.length; j++) {
           if (j === i) continue;
           var o = cars[j];
-          if (o.lane !== c.lane) continue;
-          var gap = (o.z - c.z) * dir - 5.6;
-          if (gap > 0 && gap < 14) {
-            var lim2 = Math.max(0, o.cur + (gap - 3) * 0.7);
+          if (o.turn || c.turn || o.ax !== c.ax || o.line !== c.line || o.dir !== c.dir) continue;
+          var gap = (o.pos - c.pos) * dir - 5.8;
+          if (gap > 0 && gap < 15) {
+            var lim2 = Math.max(0, o.cur + (gap - 3.2) * 0.7);
             if (lim2 < target) target = lim2;
           }
         }
-        if (Math.abs(me.x - c.x) < 2.3) {
-          var pd = (me.z - c.z) * dir;
-          if (pd > 1.5 && pd < 16) {
-            var lim3 = Math.max(0, (pd - 3.2) * 1.1);
-            if (lim3 < target) target = lim3;
+        if (!c.turn) {
+          if (c.ax === "z") {
+            if (Math.abs(me.x - c.x) < 2.4) {
+              var pd = (me.z - c.z) * dir;
+              if (pd > 1.5 && pd < 16) { var lim3 = Math.max(0, (pd - 3.2) * 1.1); if (lim3 < target) target = lim3; }
+            }
+          } else {
+            if (Math.abs(me.z - c.z) < 2.4) {
+              var pd3 = (me.x - c.x) * dir;
+              if (pd3 > 1.5 && pd3 < 16) { var lim4 = Math.max(0, (pd3 - 3.2) * 1.1); if (lim4 < target) target = lim4; }
+            }
           }
         }
         if (target < c.cur) c.cur = Math.max(target, c.cur - 11 * dt);
         else c.cur = Math.min(target, c.cur + 2.4 * dt);
-        c.z += dir * c.cur * dt;
-        if (c.z > STREET) c.z = -STREET;
-        if (c.z < -STREET) c.z = STREET;
-        c.g.position.z = c.z;
-        if (c.fleetDone) c.g.visible = Math.abs(c.z - me.z) < 140;
+        trafficUpdate(c, dt, tt);
+        if (c.fleetDone) c.g.visible = Math.abs(c.x - me.x) < 150 && Math.abs(c.z - me.z) < 150;
         c.tailM.color.setHex(c.cur < c.speed * 0.75 ? 0xff2a1a : (c.tailBase || 0x7a1a12));
       }
       for (var pj = 0; pj < peds.length; pj++) {
         var pd2 = peds[pj];
-        pd2.z += pd2.dir * pd2.speed * dt;
-        if (pd2.z > STREET) pd2.z = -STREET;
-        if (pd2.z < -STREET) pd2.z = STREET;
+        if (pd2.ax === "x") {
+          pd2.x += pd2.dir * pd2.speed * dt;
+          if (pd2.x > 455) pd2.x = -455;
+          if (pd2.x < -455) pd2.x = 455;
+          if (pd2.g) pd2.g.rotation.y = pd2.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+        } else {
+          pd2.z += pd2.dir * pd2.speed * dt;
+          if (pd2.z > STREET) pd2.z = -STREET;
+          if (pd2.z < -STREET) pd2.z = STREET;
+        }
         pd2.g.position.set(pd2.x, Math.abs(Math.sin(tt * 5.2 + pd2.phase)) * 0.035, pd2.z);
         walkPed(pd2, tt, 1);
       }
@@ -11704,7 +12166,7 @@ window.DRACOLoader = DRACOLoader;
     }
     if (cashEl && cashEl._m !== money) { cashEl._m = money; cashEl.textContent = naira(money); }
     whereEl.textContent = inside ? curName : district() + " · street";
-    floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : (me.y > 6.5 ? "mansion 3F" : me.y > 3.3 ? "mansion 2F" : "street");
+    floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : (me.y > 9.6 ? "mansion 4F" : me.y > 6.5 ? "mansion 3F" : me.y > 3.3 ? "mansion 2F" : "street");
 
     renderer.render(scene, camera);
     if (inCar && mirOn) drawMirrors();
@@ -11788,6 +12250,38 @@ window.DRACOLoader = DRACOLoader;
         for (var gi2 = 0; gi2 < 5; gi2++) B4(gdM[(si2 + gi2) % 5], 0.5, 0.34, 0.42, -539.2 + gi2 * 0.6, 1.19, sz2 - 0.15 + (gi2 % 2) * 0.45);
       });
       try { addAct(-534.4, -13, "\ud83e\uddfa Balogun Beach Market", marketOpen); } catch (e) {}
+      /* v45: wide beach boulevard + lane marks so you can drive right to the sand */
+      var bvd = M(MATS.road, new THREE.BoxGeometry(196, 0.05, 20), -500, 0.1, 40); addWalk(bvd);
+      for (var bz5 = -588; bz5 < -412; bz5 += 9) M(new THREE.MeshBasicMaterial({ color: 0xf7f1e3 }), new THREE.BoxGeometry(3.6, 0.02, 0.4), bz5, 0.13, 40);
+      for (var bz6 = -588; bz6 < -412; bz6 += 4.5) { M(new THREE.MeshBasicMaterial({ color: 0xf7f1e3 }), new THREE.BoxGeometry(0.24, 0.02, 8.5), bz6, 0.13, 32); M(new THREE.MeshBasicMaterial({ color: 0xf7f1e3 }), new THREE.BoxGeometry(0.24, 0.02, 8.5), bz6, 0.13, 48); }
+      /* v46: drivable roundabouts on the outer junctions */
+      [[200, 200], [-200, 200]].forEach(function (rc) {
+        var rx2 = rc[0], rz2 = rc[1];
+        var ring = new THREE.Mesh(new THREE.RingGeometry(4.4, 15, 48), MATS.road);
+        ring.rotation.x = -Math.PI / 2; ring.position.set(rx2, 0.066, rz2); scene.add(ring);
+        var kerb = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 5.0, 0.42, 32), new THREE.MeshStandardMaterial({ color: 0xc9c2b5, roughness: 0.9 }));
+        kerb.position.set(rx2, 0.21, rz2); kerb.castShadow = true; scene.add(kerb);
+        var grs = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0x3f7d4a, roughness: 0.95 }));
+        grs.position.set(rx2, 0.47, rz2); scene.add(grs);
+        var ftn = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.85, 0.8, 24), new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.8 }));
+        ftn.position.set(rx2, 0.82, rz2); ftn.castShadow = true; scene.add(ftn);
+        var wtr = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x33b6e0, roughness: 0.08, metalness: 0.3, emissive: 0x0a3f55, emissiveIntensity: 0.5 }));
+        wtr.position.set(rx2, 1.26, rz2); scene.add(wtr);
+        walls.push({ x: rx2, z: rz2, w: 9.6, d: 9.6 });
+      });
+
+      /* v44: beach benches (you can really sit on them) */
+      window.SEATS = window.SEATS || [];
+      function bench44(x, z, ry) {
+        var grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp);
+        var wd = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.8 });
+        var lg = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.6 });
+        var sl = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.7), wd); sl.position.y = 0.5; sl.castShadow = true; grp.add(sl);
+        var sb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.1), wd); sb.position.set(0, 0.85, -0.38); sb.castShadow = true; grp.add(sb);
+        [-1.05, 1.05].forEach(function (lx2) { var l2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.6), lg); l2.position.set(lx2, 0.25, 0); grp.add(l2); });
+        window.SEATS.push({ x: x, z: z, kind: "sit", top: 0.55, face: ry, y: 0.09 });
+      }
+      bench44(-468, 18, -Math.PI / 2); bench44(-468, 62, -Math.PI / 2);
     })();
 
     // palms
@@ -11936,6 +12430,7 @@ window.DRACOLoader = DRACOLoader;
         box.setFromObject(root);
         root.position.y -= box.min.y; root.position.x -= (box.min.x + box.max.x) / 2; root.position.z -= (box.min.z + box.max.z) / 2;
         holder.add(root);
+        relaxArms(root);
         gd.bones = {}; gd.rst = {};
         ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "Spine2", "Spine", "Head", "Hips"].forEach(function (n) {
           var bn = root.getObjectByName(n);
@@ -12455,6 +12950,7 @@ window.DRACOLoader = DRACOLoader;
     });
     addAct(X + 0.35, Z + 5.7, "🛫 Take off — fly to another state", function () { if (typeof openPhone === "function") openPhone("travel"); });
     addAct(X + 0.35, Z + 6.45, "👨‍✈️ Captain Ade", function () { toast("Captain Ade: \"Good day sir — cabin is yours. Where are we flying today?\""); });
+    addAct(X - 1.5, Z + 5.2, "🗺️ Flight desk — choose a state to fly to", function () { if (typeof openPhone === "function") openPhone("travel"); });
 
     // cloud scroll: slow on the ground, racing in flight
     setInterval(function () {
@@ -12863,6 +13359,26 @@ window.DRACOLoader = DRACOLoader;
   function setAction(nm) {
     if (!avatarG) { toast("Avatar still loading…"); return; }
     if (inCar) { toast("Step out of the car first."); return; }
+    HACT.seat = null;
+    if (nm === "sit" || nm === "lie") {
+      var SEl = window.SEATS || [], bestS = null, bdS = 1e9;
+      for (var si4 = 0; si4 < SEl.length; si4++) {
+        var s4 = SEl[si4];
+        if (nm === "sit" && s4.kind === "lie") continue;
+        if (nm === "lie" && s4.kind === "sit") continue;
+        if (Math.abs((me.y || 0) - s4.y) > 1.8) continue;
+        var d4 = Math.hypot(me.x - s4.x, me.z - s4.z);
+        if (d4 < bdS && d4 < 3.4) { bdS = d4; bestS = s4; }
+      }
+      if (!bestS) {
+        HACT.cur = "";
+        toast(nm === "sit" ? "No chair or bench here — walk to a chair, sofa or bench first." : "No bed or long chair here — walk to a bed or lounger first.");
+        var mm0 = document.getElementById("actM"); if (mm0) mm0.remove();
+        return;
+      }
+      HACT.seat = bestS;
+      me.x = bestS.x; me.z = bestS.z; me.y = bestS.y; me.heading = bestS.face;
+    }
     HACT.cur = (nm === "stand" ? "" : nm); HACT.t = 0;
     if (avatarG) { avatarG.rotation.x = 0; avatarG.rotation.z = 0; avatarG.position.set(me.x, me.y, me.z); }
     var lbl = ""; ACT_LIST.forEach(function (a) { if (a[0] === nm) lbl = a[1] + " " + a[2]; });
@@ -12893,14 +13409,20 @@ window.DRACOLoader = DRACOLoader;
       bset2("Spine2", 0, s(f) * 0.10, s(f * 0.5) * 0.12);
       bset2("Head", 0, s(f + 1) * 0.16, s(f) * 0.15);
     } else if (HACT.cur === "sit") {
-      avatarG.position.y = me.y - 0.52;
+      if (HACT.seat) { avatarG.position.set(me.x, HACT.seat.top - 0.52, me.z); avatarG.rotation.y = HACT.seat.face; }
+      else avatarG.position.y = me.y - 0.52;
       bset2("LeftUpLeg", -1.45, null, null); bset2("RightUpLeg", -1.45, null, null);
       bset2("LeftLeg", 1.4, null, null); bset2("RightLeg", 1.4, null, null);
       bset2("LeftArm", -0.6, A("LeftArm", 0.22), null); bset2("RightArm", -0.6, A("RightArm", 0.22), null);
       bset2("LeftForeArm", -0.85, null, null); bset2("RightForeArm", -0.85, null, null);
       bset2("Spine", 0.06, null, null);
     } else if (HACT.cur === "lie") {
-      avatarG.position.set(me.x + Math.sin(me.heading) * 0.85, me.y + 0.2, me.z + Math.cos(me.heading) * 0.85);
+      if (HACT.seat) {
+        avatarG.position.set(HACT.seat.x, HACT.seat.top + 0.16, HACT.seat.z);
+        avatarG.rotation.y = HACT.seat.face;
+      } else {
+        avatarG.position.set(me.x + Math.sin(me.heading) * 0.85, me.y + 0.2, me.z + Math.cos(me.heading) * 0.85);
+      }
       avatarG.rotation.x = -Math.PI / 2;
       bset2("LeftArm", 0, A("LeftArm", -0.06), null); bset2("RightArm", 0, A("RightArm", -0.06), null);
       bset2("LeftUpLeg", 0, null, null); bset2("RightUpLeg", 0, null, null);
@@ -13014,8 +13536,8 @@ window.DRACOLoader = DRACOLoader;
     d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
     var box = document.createElement("div");
     box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:330px;max-height:84vh;overflow:auto";
-    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>✨ What's new — v43</p>" +
-      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v43: real animated sea waves · Third Mainland Bridge + Eko Island lighthouse (drive across) · every street named on the map · tap a state twice to fly · Balogun Beach Market stalls — bodyguards carry your bags · v42: mirrors ON in car, bodyguards swim in the sea, shop names on map, driver drives you to your mark, &quot;Go buy for me&quot;</p>" +
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>✨ What's new — v49</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v49: 3rd-person camera now zooms out and widens with speed (chase + wide) \u00b7 v48: 3 escort SUVs driving themselves in/out of their 3-bay garage \u00b7 v47: big walled estate, two gates, drive-in garage, back garden</p>" +
       "<p style='font-size:12px;color:#9fb0c2;margin:0 0 10px'>Real human actions: 🕺 dance, 🪑 sit down, 🛌 lie down, 👋 wave, 👏 clap, 🤸 jump, 🧎 kneel, 🙇 bow, 🙆 stretch, 💪 flex, 🏃 run, 🧘 meditate, 🤜 push-ups. High-speed steering fixed.</p>" +
       "<p style='font-weight:700;margin:10px 0 6px;font-size:13px'>Tap to see everything I added:</p>" +
       "<button data-j='0,102' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f9d63;color:#fff;font-weight:700'>🛍️ 15 named shops street</button>" +
