@@ -62,6 +62,11 @@
   #miniMap{position:fixed;left:10px;top:calc(66px + env(safe-area-inset-top));width:92px;height:92px;border-radius:16px;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:21;background:#e6dfcd}
   #bigMapWrap{position:fixed;inset:0;z-index:60;background:#0b1220;display:none;flex-direction:column}
   #bigMapWrap.show{display:flex}
+  #bigMapHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(90deg,#0b2540,#3b1257 55%,#b3146e);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.03em;z-index:2;box-shadow:0 3px 14px rgba(0,0,0,.4)}
+  #bmBtns{display:flex;gap:6px}
+  #bmBtns button{border:0;border-radius:999px;min-width:34px;height:30px;padding:0 10px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.16)}
+  #bigMapBar{background:rgba(6,14,28,.9)!important}
+  #bigMapGo{background:#ff2d95!important;border:0!important}
   #bigMapCv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
   #bigMapBar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:rgba(8,16,30,.86);color:#fff;font-size:12.5px;line-height:1.3}
   #bigMapBar span{flex:1;min-width:0}
@@ -69,6 +74,8 @@
   #mapBtn{left:16px;bottom:calc(214px + env(safe-area-inset-bottom))}
   #sleepBtn{left:16px;bottom:calc(262px + env(safe-area-inset-bottom));display:none}
   #sleepBtn.show{display:block}
+  #actPick{right:16px;bottom:calc(146px + env(safe-area-inset-bottom));display:none}
+  #actPick.show{display:block}
   #actBtn{left:16px;bottom:calc(310px + env(safe-area-inset-bottom));display:none}
   #actBtn.show{display:block}
   #cashTxt{font-size:13px;font-weight:750;color:#0B3B2A}
@@ -216,9 +223,10 @@
 <button id="phoneBtn" class="rbtn" type="button">&#128241; Phone</button>
 <button id="mapBtn" class="rbtn" type="button">&#128506; Map</button>
 <button id="sleepBtn" class="rbtn" type="button">&#128716; Sleep</button>
+<button id="actPick" class="rbtn" type="button">&#129330; Actions</button>
 <button id="actBtn" class="rbtn" type="button">Do</button>
 <canvas id="miniMap" width="220" height="220"></canvas>
-<div id="bigMapWrap"><canvas id="bigMapCv"></canvas><div id="bigMapBar"><span id="bigMapInfo">Tap to drop a pin</span><button id="bigMapGo" type="button">&#128663; Go there</button><button id="bigMapClose" type="button">&#10005; Close</button></div></div>
+<div id="bigMapWrap"><div id="bigMapHead"><span id="bigMapTitle">&#127958; LAGOS &#183; VICE COAST MAP</span><span id="bmBtns"><button id="bmZoomIn" type="button">&#65291;</button><button id="bmZoomOut" type="button">&#65293;</button><button id="bmMe" type="button">&#9678; Me</button></span></div><canvas id="bigMapCv"></canvas><div id="bigMapBar"><span id="bigMapInfo">Tap to drop a pin</span><button id="bigMapGo" type="button">&#128663; Go there</button><button id="bigMapClose" type="button">&#10005; Close</button></div></div>
 <div id="steerWheel"><div id="steerSpin"><div class="rim"></div><div class="spoke"></div><div class="spoke a"></div><div class="spoke b"></div><div class="hub">&#128014;</div></div></div>
 <div id="gears"><button type="button" data-g="P">P</button><button type="button" data-g="R">R</button><button type="button" data-g="D">D</button></div>
 <div id="dash"><div class="ds-top"><span>FERRARI &middot; <span id="dashGear">D</span></span><span>LAGOS</span></div><div class="ds-spd"><span id="dashSpd">0</span><small>km/h</small></div><div class="ds-radio" id="dashRadio">&#128251; radio off</div><div class="ds-btns"><button type="button" id="drPrev">&#9198;</button><button type="button" id="drPlay">&#9654;</button><button type="button" id="drNext">&#9197;</button></div></div>
@@ -7019,8 +7027,8 @@ window.DRACOLoader = DRACOLoader;
     wallA: mat(0xd8cdb6, 0.9), wallB: mat(0xc9bda6, 0.9), wallC: mat(0xe2d9c6, 0.9),
     wallD: mat(0xb9ac93, 0.9), wallE: mat(0xcfc6b2, 0.9),
     trim: mat(0xe9e3d6, 0.82),
-    glass: mat(0x24333d, 0.12, 0.7),
-    glassLit: new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.2, metalness: 0.45, emissive: 0xffdca8, emissiveIntensity: 0.3 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x9fd8ee, roughness: 0.05, metalness: 0.25, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
+    glassLit: new THREE.MeshStandardMaterial({ color: 0x9fd8ee, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.5, depthWrite: false, emissive: 0xffdca8, emissiveIntensity: 0.25, side: THREE.DoubleSide }),
     louvre: mat(0x7d8690, 0.6, 0.35),
     metal: mat(0x9aa3ad, 0.4, 0.7),
     dark: mat(0x22262c, 0.85),
@@ -7570,7 +7578,7 @@ window.DRACOLoader = DRACOLoader;
     if (!tier) return;
     homeGroup = new THREE.Group();
     var levels = tier === 1 ? 2 : (tier === 2 ? 3 : 4);
-    var w = 10, d = 9, fh = 3.3, bx = 0, bz2 = 274;
+    var w = 10, d = 9, fh = 3.3, bx = -24, bz2 = 274;
     var wm = mat([0xe6dcc4, 0xd9cfba, 0xcdd6dd, 0xece4d2][tier - 1], 0.88);
     function box(m, bw, bh, bd, x, y, z) {
       var ms = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), m);
@@ -7668,8 +7676,8 @@ window.DRACOLoader = DRACOLoader;
   var CITY_SUF = ["Street", "Road", "Avenue", "Way", "Drive", "Crescent", "Close", "Lane", "Boulevard", "Expressway"];
   var CITY_STREETS = [];
   CITY_NAME_B.forEach(function (b) { CITY_SUF.forEach(function (f) { CITY_STREETS.push(b + " " + f); }); });
-  function aveName(iA, iB) { return CITY_STREETS[(((iA * 23 + iB * 7) % 500) + 500) % 500]; }
-  function crossName(iB, iA) { return CITY_STREETS[(((iB * 19 + iA * 11 + 250) % 500) + 500) % 500]; }
+  function aveName(iA, iB) { return CITY_STREETS[((iA * 3) % 250 + 250) % 250]; }
+  function crossName(iB, iA) { return CITY_STREETS[250 + ((iB * 3) % 250 + 250) % 250]; }
   CITY_AVE._n = 0; CITY_CROSS._n = 0;
   /* ==== hospitals + venues in the city grid ==== */
   var HOSP_CELLS = [], HOSP_LIST = [], HOSP_PANELS = [];
@@ -7916,92 +7924,198 @@ window.DRACOLoader = DRACOLoader;
     if (bz2 < 7) return nmB;
     return nmA + " area";
   }
+  function rrPath(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
   function drawWorldMap(g, W, H, cx, cz, s, detail) {
     var px = function (x) { return W / 2 + (x - cx) * s; }, pz = function (z) { return H / 2 + (z - cz) * s; };
-    // land
-    g.fillStyle = "#e9efe6"; g.fillRect(0, 0, W, H);
-    // sea + beach (west)
-    g.fillStyle = "#9ccbf0"; g.fillRect(px(-620), pz(-240), 90 * s, 480 * s);
-    g.fillStyle = "#f1e2b8"; g.fillRect(px(-552), pz(-60), 46 * s, 200 * s);
-    // green areas
-    g.fillStyle = "#c9e4c1"; g.fillRect(px(-34), pz(256), 68 * s, 156 * s);
-    g.fillStyle = "#d5e9cf"; g.fillRect(px(40), pz(-180), 70 * s, 120 * s);
-    // blocks
-    g.strokeStyle = "#c3cdc0"; g.lineWidth = 1;
+    var lw = Math.max(1, detail * 1.1);
+    /* v39: GTA 6 style map — sunset palette, neon blips, bold italic labels, pink GPS route */
+    var oc = g.createLinearGradient(0, 0, W, H);
+    oc.addColorStop(0, "#062c4a"); oc.addColorStop(0.5, "#0b6a8c"); oc.addColorStop(1, "#19c4bd");
+    g.fillStyle = oc; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
+    for (var wv = 0; wv < H + 20; wv += 16) {
+      g.beginPath(); g.moveTo(0, wv);
+      for (var wx2 = 0; wx2 <= W; wx2 += 20) g.lineTo(wx2, wv + Math.sin((wx2 + wv) * 0.05) * 3);
+      g.stroke();
+    }
+    /* land mass */
+    g.save(); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 22 * detail;
+    g.fillStyle = "#f5c7a0"; rrPath(g, px(-520), pz(-405), 1040 * s, 790 * s, 70 * s); g.fill(); g.restore();
+    g.fillStyle = "#ffe4c0"; rrPath(g, px(-520) + 4 * detail, pz(-405) + 4 * detail, 1040 * s - 8 * detail, 790 * s - 8 * detail, 66 * s); g.fill();
+    /* pastel districts */
+    g.fillStyle = "rgba(255,150,190,.28)"; rrPath(g, px(-160), pz(-250), 320 * s, 520 * s, 26 * s); g.fill();
+    g.fillStyle = "rgba(110,240,230,.24)"; rrPath(g, px(100), pz(-220), 300 * s, 300 * s, 26 * s); g.fill();
+    g.fillStyle = "rgba(255,214,120,.30)"; rrPath(g, px(-500), pz(-90), 250 * s, 330 * s, 26 * s); g.fill();
+    /* sea + beach (west) */
+    g.fillStyle = "#2fd6d0"; g.fillRect(px(-620), pz(-240), 100 * s, 480 * s);
+    g.fillStyle = "#ffe9c4"; g.fillRect(px(-552), pz(-60), 46 * s, 200 * s);
+    /* greens */
+    g.fillStyle = "#9fe3b7"; g.fillRect(px(-34), pz(256), 68 * s, 156 * s);
+    g.fillStyle = "#a9e8c2"; g.fillRect(px(40), pz(-180), 70 * s, 120 * s);
+    /* city blocks */
     for (var i = 0; i < CITY_BLOCKS.length; i++) {
       var b = CITY_BLOCKS[i];
-      g.fillStyle = b.fl > 7 ? "#d6dbd3" : "#dfe3db";
-      g.fillRect(px(b.x - b.w / 2), pz(b.z - b.d / 2), b.w * s, b.d * s);
-      g.strokeRect(px(b.x - b.w / 2), pz(b.z - b.d / 2), b.w * s, b.d * s);
+      var bx = px(b.x - b.w / 2), bz = pz(b.z - b.d / 2);
+      g.fillStyle = b.fl > 7 ? "#ffd2b8" : "#ffe3cf";
+      g.fillRect(bx, bz, b.w * s, b.d * s);
+      g.strokeStyle = "rgba(11,37,64,.55)"; g.lineWidth = lw * 0.8;
+      g.strokeRect(bx, bz, b.w * s, b.d * s);
     }
-    // grid roads (white with casing)
+    /* roads: navy casing + cream fill */
     function road(x, z, w, d, col) {
-      g.fillStyle = "#b9c2b6"; g.fillRect(px(x - w / 2 - 0.7), pz(z - d / 2 - 0.7), (w + 1.4) * s, (d + 1.4) * s);
-      g.fillStyle = col || "#ffffff"; g.fillRect(px(x - w / 2), pz(z - d / 2), w * s, d * s);
+      g.fillStyle = "#0b2540";
+      g.fillRect(px(x - w / 2 - 0.9), pz(z - d / 2 - 0.9), (w + 1.8) * s, (d + 1.8) * s);
+      g.fillStyle = col || "#fff3e2";
+      g.fillRect(px(x - w / 2), pz(z - d / 2), w * s, d * s);
     }
     CITY_AVE.forEach(function (ax) { road(ax, 0, 10, 960); });
     CITY_CROSS.forEach(function (cz2) { road(0, cz2, 960, 10); });
-    // main street (yellow) + junctions
-    road(0, 0, 14.6, STREET * 2, "#ffe7a3");
-    SIGNAL_Z.forEach(function (sz) { g.fillStyle = "#d7c58c"; g.fillRect(px(-9.7), pz(sz - 6), 19.4 * s, 12 * s); });
-    // airport runway + plane
-    g.fillStyle = "#cfd9e2"; g.fillRect(px(-32), pz(-283), 64 * s, 22 * s);
-    g.strokeStyle = "#8a97a6"; g.lineWidth = Math.max(1, 1.2 * detail); g.setLineDash([6, 5]);
+    road(0, 0, 14.6, STREET * 2, "#ffd166");
+    SIGNAL_Z.forEach(function (sz) { g.fillStyle = "rgba(255,90,140,.35)"; g.fillRect(px(-9.7), pz(sz - 6), 19.4 * s, 12 * s); });
+    /* airport runway */
+    g.fillStyle = "#16283c"; g.fillRect(px(-32), pz(-283), 64 * s, 22 * s);
+    g.strokeStyle = "#7ff3ff"; g.lineWidth = Math.max(1, 1.2 * detail); g.setLineDash([6, 5]);
     g.beginPath(); g.moveTo(px(-26), pz(-272)); g.lineTo(px(26), pz(-272)); g.stroke(); g.setLineDash([]);
-    // your land / estate / house
-    g.fillStyle = "#e6dcc0"; g.fillRect(px(-8), pz(264), 16 * s, 18 * s);
-    g.fillStyle = "#d9a24a"; g.fillRect(px(-16), pz(322), 32 * s, 22 * s);
-    // labels with white halo
+    /* your plot + mansion */
+    g.fillStyle = "#ffe6b0"; g.fillRect(px(-8), pz(264), 16 * s, 18 * s);
+    g.fillStyle = "#ffb45e"; g.fillRect(px(-16), pz(322), 32 * s, 22 * s);
+    g.strokeStyle = "#0b2540"; g.lineWidth = lw; g.strokeRect(px(-16), pz(322), 32 * s, 22 * s);
+    /* estate street houses (little blocks along the drive) */
+    if (detail > 0.5) {
+      g.fillStyle = "#ffffff";
+      [267.5, 276.8, 286.1, 295.4, 304.7].forEach(function (hz) {
+        g.fillRect(px(-15.5), pz(hz - 2.6), 5.2 * s, 5.2 * s);
+        g.fillRect(px(10.3), pz(hz - 2.6), 5.2 * s, 5.2 * s);
+      });
+    }
     function lab(t, x, z, size, col, vert) {
       g.save(); g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "800 " + Math.max(9, size * Math.min(1.9, detail + 0.35)) + "px system-ui";
+      g.font = "italic 900 " + Math.max(8, size * Math.min(1.9, detail + 0.35)) + "px system-ui";
       g.translate(px(x), pz(z)); if (vert) g.rotate(-Math.PI / 2);
-      g.lineWidth = 3.5; g.strokeStyle = "rgba(255,255,255,.92)"; g.strokeText(t, 0, 0);
-      g.fillStyle = col; g.fillText(t, 0, 0);
+      g.lineWidth = 4.2; g.lineJoin = "round"; g.strokeStyle = "#081a30"; g.strokeText(t, 0, 0);
+      g.fillStyle = col || "#fff"; g.fillText(t, 0, 0);
       g.restore();
     }
     if (detail > 0.5) {
-      lab("\u2708 Ojuelegba Airport", 0, -272, 11, "#33414f");
-      lab(homeTier ? "\ud83c\udfe0 My house" : "\ud83c\udfe1 My plot", 0, 273, 10, "#6b4a12");
-      lab("One Life Estate", 0, 300, 10, "#1d5b2c");
-      lab("\ud83c\udf34 Mansion", 0, 333, 9, "#6b4a12");
-      lab("\ud83c\udfd6\ufe0f Elegushi Beach", -512, 40, 11, "#1a5f86", true);
-      lab("Ojuelegba", 0, 12, 12, "#333333");
-      lab("Ojuelegba Rd", 0, -120, 9, "#5a5a52");
-      CITY_AVE.forEach(function (ax, a2) {
-        if (a2 % 2) return;
-        lab(aveName(a2, 3), ax, 60 + ((a2 / 2) % 4) * 110, 8, "#6b716a", true);
+      lab("\u2708 OJUELEGBA AIRPORT", 0, -272, 10, "#8ff4ff");
+      lab(homeTier ? "\ud83c\udfe0 MY HOUSE" : "\ud83c\udfe0 MY PLOT", -24, 273, 9, "#fff");
+      lab("ONE LIFE ESTATE", 0, 300, 9, "#b8ffd0");
+      lab("\ud83c\udfdd MANSION", 0, 333, 8, "#ffe08a");
+      lab("ELEGUSHI BEACH", -512, 40, 10, "#e9ffff", true);
+      lab("OJUELEGBA", 0, 12, 12, "#fff");
+      lab("OJUELEGBA RD", 0, -120, 8, "#ffe9c4");
+      CITY_AVE.forEach(function (ax, a2) { if (a2 % 2) return; lab(aveName(a2, 3), ax, 60 + ((a2 / 2) % 4) * 110, 8, "#ffe9c4", true); });
+      CITY_CROSS.forEach(function (cz3, ci) { if (ci % 2) return; lab(crossName(ci, 2), 150 + ((ci / 2) % 3) * 90, cz3, 8, "#ffe9c4"); });
+    }
+    /* glowing blips */
+    function blip(x, z, col, ic, rad) {
+      var bx2 = px(x), bz2 = pz(z), r2 = (rad || 4.2) * Math.max(0.8, detail);
+      g.save(); g.shadowColor = col; g.shadowBlur = 10 * detail;
+      g.fillStyle = col; g.beginPath(); g.arc(bx2, bz2, r2, 0, 6.3); g.fill(); g.restore();
+      g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, 1.4 * detail); g.beginPath(); g.arc(bx2, bz2, r2, 0, 6.3); g.stroke();
+      g.fillStyle = "#ffffff"; g.font = "700 " + Math.max(6, r2 * 1.15) + "px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(ic || "", bx2, bz2 + 0.5);
+    }
+    if (detail > 0.5) {
+      try { if (typeof NAMED_SHOPS !== "undefined" && NAMED_SHOPS) NAMED_SHOPS.forEach(function (sp2) { blip(sp2.x, sp2.z, "#12b5a5", "\ud83d\uded2", 3.2); }); } catch (e) {}
+      blip(0, -264, "#2f8fff", "\u2708", 3.8);
+      blip(0, 270, "#ff2d95", "\ud83c\udfe0", 4.2);
+      blip(-20, 300, "#f59e0b", "\ud83c\udfce", 3.8);
+      blip(-512, 40, "#00d9c0", "\ud83c\udf0a", 4);
+      blip(-7.4, 120.2, "#ffb020", "\ud83c\udf72", 3.4);
+      blip(0, 254.5, "#ff4d4d", "\ud83d\udea7", 3.6);
+    }
+    /* v42: place names on the big map */
+    if (detail > 1.0) {
+      try {
+        if (typeof NAMED_SHOPS !== "undefined" && NAMED_SHOPS) NAMED_SHOPS.forEach(function (sp3) {
+          g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = "700 " + Math.max(7, Math.round(7.5 * detail)) + "px system-ui";
+          g.lineWidth = 2.6; g.strokeStyle = "#081a30";
+          g.strokeText(sp3.n, px(sp3.x), pz(sp3.z) - 10);
+          g.fillStyle = "#ffe9c4"; g.fillText(sp3.n, px(sp3.x), pz(sp3.z) - 10);
+          g.restore();
+        });
+      } catch (eN) {}
+      lab("KAWREX BANK", 110, 90, 8, "#fff2c8");
+      lab("MY GARAGE", -27, 300, 7, "#ffe08a");
+      lab("ESCORT FLEET GARAGE", 28, 312, 7, "#ffb0b0");
+      lab("CHECKPOINT", 0, 251, 7, "#ffb0b0");
+      lab("MY MANSION", 0, 333, 8, "#fff2c8");
+      /* v43: Eko Island + Third Mainland Bridge on the map */
+      g.fillStyle = "#f2dfae"; g.beginPath(); g.arc(px(-880), pz(40), 70 * s, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#0b2540"; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = "#0b2540"; g.lineWidth = Math.max(2, 14 * s); g.beginPath(); g.moveTo(px(-558), pz(40)); g.lineTo(px(-818), pz(40)); g.stroke();
+      g.strokeStyle = "#fff3e2"; g.lineWidth = Math.max(1, 9 * s); g.beginPath(); g.moveTo(px(-558), pz(40)); g.lineTo(px(-818), pz(40)); g.stroke();
+      lab("EKO ISLAND", -880, 78, 9, "#fff2c8");
+      lab("\ud83d\udd7c LIGHTHOUSE", -880, 18, 6, "#ffd0d0");
+      lab("THIRD MAINLAND BRIDGE", -690, 62, 7, "#cfe8ff");
+      /* v43: EVERY street labelled */
+      CITY_AVE.forEach(function (ax2, a3) {
+        var nmA2 = aveName(a3, 0);
+        lab(nmA2, ax2, -90 - (a3 % 3) * 55, 5, "#cfe8ff", true);
+        lab(nmA2, ax2, 235 + (a3 % 3) * 40, 5, "#cfe8ff", true);
       });
-      CITY_CROSS.forEach(function (cz3, ci) {
-        if (ci % 2) return;
-        lab(crossName(ci, 2), 150 + ((ci / 2) % 3) * 90, cz3, 8, "#6b716a");
+      CITY_CROSS.forEach(function (cz4, c3) {
+        var nmC2 = crossName(c3, 0);
+        lab(nmC2, -70 - (c3 % 3) * 45, cz4, 5, "#ffe9c4");
+        lab(nmC2, 150 + (c3 % 3) * 45, cz4, 5, "#ffe9c4");
       });
     }
-    // pins
+    /* saved pins */
     CITY_PINS.forEach(function (pn) {
-      g.fillStyle = "#d92d20"; g.beginPath(); g.arc(px(pn.x), pz(pn.z), Math.max(3, 4.5 * detail), 0, 6.3); g.fill();
+      g.fillStyle = "#ff2d95"; g.beginPath(); g.arc(px(pn.x), pz(pn.z), Math.max(3, 4.5 * detail), 0, 6.3); g.fill();
       g.fillStyle = "#fff"; g.beginPath(); g.arc(px(pn.x), pz(pn.z), Math.max(1.2, 1.8 * detail), 0, 6.3); g.fill();
     });
-    // player / car GPS arrow
-    var gx2 = inCar ? carX : me.x, gz2 = inCar ? carZ : me.z, gh = inCar ? carAng : me.heading;
-    g.save(); g.translate(px(gx2), pz(gz2)); g.rotate(-gh);
-    g.fillStyle = "#1B4DE4"; g.beginPath(); g.moveTo(0, -8 * detail); g.lineTo(6 * detail, 6 * detail); g.lineTo(0, 3 * detail); g.lineTo(-6 * detail, 6 * detail); g.closePath(); g.fill();
-    g.restore();
-    g.fillStyle = "#1B4DE4"; g.beginPath(); g.arc(px(gx2), pz(gz2), Math.max(2, 3 * detail), 0, 6.3); g.fill();
-    // walking trail (a trace line, not a string of dots)
+    /* walking trail */
     var trail = window.__trail || [];
     if (trail.length > 1) {
-      g.save(); g.strokeStyle = "rgba(27,77,228,.45)"; g.lineWidth = Math.max(2, 2.4 * detail); g.lineJoin = "round";
+      g.save(); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = Math.max(2, 3.2 * detail); g.lineJoin = "round"; g.lineCap = "round";
       g.beginPath(); g.moveTo(px(trail[0].x), pz(trail[0].z));
       for (var ti = 1; ti < trail.length; ti++) g.lineTo(px(trail[ti].x), pz(trail[ti].z));
       g.stroke(); g.restore();
     }
-    // route trace from you to the marked destination
+    /* pink GPS route (GTA style) */
     if (window.__dest) {
-      var dtx = px(window.__dest.x), dtz = pz(window.__dest.z);
-      g.save(); g.strokeStyle = "#f59e0b"; g.lineWidth = Math.max(2, 2.6 * detail); g.setLineDash([8 * detail, 6 * detail]);
-      g.beginPath(); g.moveTo(px(gx2), pz(gz2)); g.lineTo(dtx, dtz); g.stroke(); g.restore();
-      g.fillStyle = "#b91c1c"; g.beginPath(); g.arc(dtx, dtz, Math.max(4, 6 * detail), 0, 6.3); g.fill();
+      var dtx = px(window.__dest.x), dtz = pz(window.__dest.z), sx2 = px(inCar ? carX : me.x), sz2 = pz(inCar ? carZ : me.z);
+      g.save(); g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(4, 6 * detail);
+      g.beginPath(); g.moveTo(sx2, sz2); g.lineTo(dtx, dtz); g.stroke();
+      g.strokeStyle = "#ff2d95"; g.lineWidth = Math.max(2.4, 3.6 * detail);
+      g.beginPath(); g.moveTo(sx2, sz2); g.lineTo(dtx, dtz); g.stroke(); g.restore();
+      g.save(); g.shadowColor = "#ff2d95"; g.shadowBlur = 12 * detail;
+      g.fillStyle = "#ff2d95"; g.beginPath(); g.arc(dtx, dtz, Math.max(5, 7 * detail), 0, 6.3); g.fill(); g.restore();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(dtx, dtz, Math.max(2, 2.6 * detail), 0, 6.3); g.fill();
+    }
+    /* player arrow — neon cyan with glow */
+    var gx2 = inCar ? carX : me.x, gz2 = inCar ? carZ : me.z, gh = inCar ? carAng : me.heading;
+    g.save(); g.translate(px(gx2), pz(gz2)); g.rotate(-gh);
+    g.shadowColor = "#19e6ff"; g.shadowBlur = 16 * detail;
+    g.fillStyle = "#19e6ff"; g.beginPath(); g.moveTo(0, -10 * detail); g.lineTo(7 * detail, 7 * detail); g.lineTo(0, 3.5 * detail); g.lineTo(-7 * detail, 7 * detail); g.closePath(); g.fill();
+    g.restore();
+    g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, 1.6 * detail);
+    g.beginPath(); g.arc(px(gx2), pz(gz2), Math.max(3, 5 * detail), 0, 6.3); g.stroke();
+    /* compass + scale on the big map */
+    if (detail > 1.1) {
+      g.save();
+      g.fillStyle = "rgba(8,26,48,.7)"; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(W - 42, 44, 22, 0, 6.3); g.fill(); g.stroke();
+      g.fillStyle = "#ff2d95"; g.beginPath(); g.moveTo(W - 42, 26); g.lineTo(W - 36, 44); g.lineTo(W - 48, 44); g.closePath(); g.fill();
+      g.fillStyle = "#fff"; g.font = "900 11px system-ui"; g.textAlign = "center"; g.fillText("N", W - 42, 62);
+      g.restore();
+      g.save();
+      g.fillStyle = "rgba(8,26,48,.7)"; g.fillRect(14, H - 36, 104, 22);
+      g.fillStyle = "#fff"; g.font = "700 10px system-ui"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("NEON COAST", 20, H - 25);
+      g.fillStyle = "#ff2d95"; g.fillRect(20, H - 18, 92, 2.5);
+      g.restore();
     }
   }
   /* ---- floating minimap + full-screen map ---- */
@@ -8076,6 +8190,16 @@ window.DRACOLoader = DRACOLoader;
       toast("\ud83d\udccd You are at " + d.n + ".");
     });
   });
+  (function bigMapZoomUI() {
+    function z(f) { bigZoom = Math.max(0.55, Math.min(4.5, bigZoom * f)); if (bigOpen) drawBigMap(); }
+    var zi = document.getElementById("bmZoomIn"), zo = document.getElementById("bmZoomOut"), bm = document.getElementById("bmMe");
+    if (zi) zi.addEventListener("click", function (e) { e.stopPropagation(); z(1.3); });
+    if (zo) zo.addEventListener("click", function (e) { e.stopPropagation(); z(0.77); });
+    if (bm) bm.addEventListener("click", function (e) {
+      e.stopPropagation(); bigCx = inCar ? carX : me.x; bigCz = inCar ? carZ : me.z; if (bigOpen) drawBigMap();
+    });
+    if (bigCv) bigCv.addEventListener("wheel", function (e) { e.preventDefault(); z(e.deltaY < 0 ? 1.15 : 0.87); }, { passive: false });
+  })();
   window.addEventListener("resize", function () { if (bigOpen) drawBigMap(); });
   setInterval(function () {
     if (!bigOpen) drawMiniMap();
@@ -8092,13 +8216,13 @@ window.DRACOLoader = DRACOLoader;
   var estGateT = 0, estDoorT = 0, estGarT = 0, estGreet = 0;
   var estPanels = [], dynWalls = [];
   (function oneLifeEstate() {
-    var W = 34, Z0 = 256, Z1 = 368, MZ0 = 322, MZ1 = 344, HW = 16, FH1 = 3.6, FH2 = 3.2;
+    var W = 34, Z0 = 256, Z1 = 412, MZ0 = 322, MZ1 = 344, HW = 16, FH1 = 3.6, FH2 = 3.2;
     MATS.houseC = new THREE.MeshStandardMaterial({ color: 0xc2722a, roughness: 0.72 });
     function B(key, w, h, d, x, y, z) { if (key === "wallC") key = "houseC"; pushBox(key, w, h, d, x, y, z); }
     function C(x, z, w, d) { walls.push({ x: x, z: z, w: w, d: d }); }
     // lawn
-    var lawn = new THREE.Mesh(new THREE.BoxGeometry(70, 0.04, 112), mat(0x3f6d3f, 0.95));
-    lawn.position.set(0, 0.02, 312); lawn.receiveShadow = true; scene.add(lawn); addWalk(lawn);
+    var lawn = new THREE.Mesh(new THREE.BoxGeometry(74, 0.04, 160), mat(0x3f6d3f, 0.95));
+    lawn.position.set(0, 0.02, 334); lawn.receiveShadow = true; scene.add(lawn); addWalk(lawn);
     // perimeter wall
     function wallSeg(x, z, w, d) { B("wallA", w, 2.4, d, x, 1.2, z); B("dark", w + 0.1, 0.16, d + 0.1, x, 2.46, z); C(x, z, w, d); }
     wallSeg(-20.6, Z0, 26.8, 0.5); wallSeg(20.6, Z0, 26.8, 0.5);
@@ -8108,6 +8232,52 @@ window.DRACOLoader = DRACOLoader;
     [-6.6, 6.6].forEach(function (gx) { B("trim", 1.1, 3.6, 1.1, gx, 1.8, Z0); B("dark", 1.35, 0.25, 1.35, gx, 3.7, Z0); C(gx, Z0, 1.1, 1.1); });
     var es = signMesh("ONE LIFE ESTATE", 8.6, 1.5, "#0e1e3a", "#ffd867");
     es.mesh.position.set(0, 4.6, Z0 + 0.12); scene.add(es.mesh);
+    /* v39: long estate street — houses line both sides of the drive before the mansion */
+    [[-12.8, 267.5], [-12.8, 276.8], [-12.8, 286.1], [-12.8, 295.4], [-12.8, 304.7],
+     [12.8, 267.5], [12.8, 276.8], [12.8, 286.1], [12.8, 295.4], [12.8, 304.7]].forEach(function (hp, hi) {
+      var hx = hp[0], hz = hp[1], inward = hx < 0 ? 1 : -1;
+      pushBox("wallB", 7.2, 5.6, 6.6, hx, 2.8, hz);                 // 2-storey body
+      pushBox("trim", 7.8, 0.32, 7.2, hx, 5.76, hz);                 // eave slab
+      pushBox("dark", 7.0, 0.24, 6.4, hx, 6.04, hz);                 // roof cap
+      var fx = hx + inward * 3.62;
+      pushBox("wood", 0.14, 2.25, 1.15, fx, 1.12, hz);               // front door
+      pushBox("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, hz - 1.05); // porch post
+      pushBox("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, hz + 1.05);
+      pushBox("trim", 1.15, 0.2, 2.6, fx + inward * 0.5, 2.72, hz);  // porch canopy
+      [1.7, 4.35].forEach(function (wy) { [-2.25, 2.25].forEach(function (wz) {
+        pushBox("glass", 0.2, 1.35, 1.9, hx + inward * 3.6, wy, hz + wz);  // real transparent glass windows
+      }); });
+      pushBox("glass", 2.4, 1.3, 0.2, hx, 4.35, hz + 3.3);            // side glass facing the street
+      walls.push({ x: hx, z: hz, w: 7.6, d: 6.8 });
+      C(hx, hz, 7.6, 6.8);
+    });
+    /* v39: CHECKPOINT at the first gate — barrier arm, booth, guard */
+    var cpPost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.25, 0.42), mat(0xe9e3d6, 0.6));
+    cpPost.position.set(-6.1, 0.62, Z0 - 2.7); cpPost.castShadow = true; scene.add(cpPost);
+    var cpG = new THREE.Group(); cpG.position.set(-6.1, 1.12, Z0 - 2.7);
+    var armRed = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.15, 0.2), mat(0xd92d20, 0.5));
+    armRed.position.x = 5.6; cpG.add(armRed);
+    for (var cs = 0; cs < 5; cs++) {
+      var stripe = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 0.22), mat(0xf4f4f2, 0.5));
+      stripe.position.x = 1.3 + cs * 2.2; cpG.add(stripe);
+    }
+    scene.add(cpG);
+    estPanels.push({ mesh: cpG, base: 0, kind: 3 });
+    var cps = signMesh("\ud83d\udea7 CHECKPOINT \u00b7 ONE LIFE ESTATE", 5.2, 0.82, "#7a1f1f", "#fff2c8");
+    cps.mesh.position.set(0, 3.35, Z0 - 1.1); cps.mesh.rotation.y = Math.PI; scene.add(cps.mesh);
+    C(-6.1, Z0 - 2.7, 0.5, 0.5); C(2.2, Z0 - 2.7, 0.4, 0.4);
+    pushBox("trim", 0.35, 1.3, 0.35, 4.6, 0.65, Z0 - 2.9);
+    setTimeout(function () {
+      try {
+        if (typeof mkWorker === "function") {
+          var cpGuard = mkWorker(-8.3, Z0 + 1.4, 0x2b5d3a, 0x6b4423, 0x1b2a1f);
+          WORKERS.push(cpGuard);
+          var cpGuard2 = mkWorker(8.3, Z0 + 1.4, 0x2b5d3a, 0x6b4423, 0x1b2a1f);
+          WORKERS.push(cpGuard2);
+        }
+      } catch (e) {}
+    }, 0);
+    /* checkpoint activity registered after ACT is initialised (late block) */
       /* v34: neighbour houses beside the estate */
       [[44, 300, 0xd8d2c6, 0xa6392f], [-44, 300, 0xd6d9de, 0x3d5a80], [44, 340, 0xe0d1b2, 0x8a5a2a], [-44, 340, 0xcfd6c8, 0x2f6b45]].forEach(function (h) {
         var hx = h[0], hz = h[1];
@@ -8179,7 +8349,19 @@ window.DRACOLoader = DRACOLoader;
     B("wallC", 0.5, FH2, 22, HW, FH1 + 0.3 + FH2 / 2, (MZ0 + MZ1) / 2);
     [-10.5, 0, 10.5].forEach(function (wx3) { B("glass", wx3 === 0 ? 5 : 6, 1.9, 0.12, wx3, FH1 + 2.0, MZ0 - 0.28); });
     B("glass", 12, 0.95, 0.1, 0, FH1 + 1.05, MZ0 - 5.0); B("trim", 12.4, 0.14, 5.2, 0.0, FH1 + 0.55, MZ0 - 2.5);
-    B("trim", 35, 0.5, 25.5, 0, FH1 + 0.3 + FH2 + 0.25, (MZ0 + MZ1) / 2 + 0.4);
+    // v41: THIRD storey — the mansion is now 3 floors + roof
+    var Y3 = FH1 + 0.3 + FH2, FH3 = 3.0;
+    B("trim", 32.5, 0.3, 22.5, 0, Y3 - 0.15, (MZ0 + MZ1) / 2);
+    B("wallC", 32, FH3, 0.5, 0, Y3 + FH3 / 2, MZ0);
+    B("wallC", 32, FH3, 0.5, 0, Y3 + FH3 / 2, MZ1);
+    B("wallC", 0.5, FH3, 22, -HW, Y3 + FH3 / 2, (MZ0 + MZ1) / 2);
+    B("wallC", 0.5, FH3, 22, HW, Y3 + FH3 / 2, (MZ0 + MZ1) / 2);
+    [-10.5, 0, 10.5].forEach(function (wx4) { B("glass", wx4 === 0 ? 5.2 : 6.4, 1.9, 0.12, wx4, Y3 + 1.75, MZ0 - 0.28); });
+    [-1, 1].forEach(function (sd4) {
+      B("glass", 0.12, 1.6, 3.4, sd4 * (HW + 0.28), Y3 + 1.75, MZ0 + 5.5);
+      B("glass", 0.12, 1.6, 3.4, sd4 * (HW + 0.28), Y3 + 1.75, MZ1 - 5.5);
+    });
+    B("trim", 35, 0.5, 25.5, 0, Y3 + FH3 + 0.25, (MZ0 + MZ1) / 2 + 0.4);
     // interior light
     var pl = new THREE.PointLight(0xffe6b8, 1.25, 30, 1.5); pl.position.set(0, 3.1, 333); scene.add(pl);
     // ---- living room (left) ----
@@ -8210,9 +8392,37 @@ window.DRACOLoader = DRACOLoader;
     B("metal", 1.1, 2.1, 0.75, 14.9, 1.05, 338.6); C(14.9, 338.6, 1.1, 0.75);  // fridge
     B("trim", 0.7, 2.0, 1.9, 12.2, 1.0, 328.5); C(12.2, 328.5, 0.7, 1.9);      // island
     B("metal", 0.72, 0.07, 1.95, 12.2, 2.02, 328.5);
-    // ---- staircase (left wall) ----
-    for (var st = 0; st < 8; st++) B("stair", 2.2, 0.22, 0.32, -14.2, 0.24 + st * 0.3, 326.5 + st * 0.34);
-    B("dark", 0.08, 1.0, 2.8, -13.05, 1.4, 327.6);
+    // ---- v41: REAL staircase (ground -> 2F -> 3F), walkable floors, and the lift ----
+    function wSlab(x0, x1, z0, z1, top) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), MATS.floorIn);
+      m.position.set((x0 + x1) / 2, top - 0.05, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); addWalk(m);
+    }
+    function wStep(x, z, top, w) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w || 2.4, 0.2, 0.34), MATS.stair);
+      m.position.set(x, top - 0.1, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); addWalk(m);
+    }
+    wSlab(-15.8, 15.8, 322.5, 324.8, 3.93);
+    wSlab(-15.8, -14.0, 324.8, 330.2, 3.93);
+    wSlab(-11.2, 15.8, 324.8, 330.2, 3.93);
+    wSlab(-15.8, 15.8, 330.2, 343.5, 3.93);
+    wSlab(-15.8, 15.8, 322.5, 331.0, 7.13);
+    wSlab(-15.8, -14.0, 331.0, 336.2, 7.13);
+    wSlab(-11.2, 15.8, 331.0, 336.2, 7.13);
+    wSlab(-15.8, 15.8, 336.2, 343.5, 7.13);
+    for (var s1 = 0; s1 < 16; s1++) wStep(-12.6, 325.2 + s1 * 0.32, 0.1 + (s1 + 1) * 0.239, 2.4);
+    for (var s2 = 0; s2 < 13; s2++) wStep(-12.6, 331.4 + s2 * 0.32, 3.93 + (s2 + 1) * 0.246, 2.4);
+    // lift shaft (transparent glass) right-front inside the mansion: stop on ground / 2F / 3F
+    B("dark", 0.2, 10.4, 0.2, 12.2, 5.2, 323.6); B("dark", 0.2, 10.4, 0.2, 15.0, 5.2, 323.6);
+    B("dark", 0.2, 10.4, 0.2, 12.2, 5.2, 326.8); B("dark", 0.2, 10.4, 0.2, 15.0, 5.2, 326.8);
+    B("glass", 2.9, 10.2, 0.1, 13.6, 5.1, 323.6); B("glass", 0.1, 10.2, 3.2, 12.2, 5.1, 325.2);
+    B("glass", 0.1, 10.2, 3.2, 15.0, 5.1, 325.2); B("glass", 2.9, 10.2, 0.1, 13.6, 5.1, 326.8);
+    B("trim", 3.2, 0.25, 3.6, 13.6, 10.45, 325.2);
+    try {
+      var lgs = signMesh("LIFT \u25b2\u25bc", 2.2, 0.55, "#0e1e3a", "#ffd867");
+      lgs.mesh.position.set(13.6, 3.05, 323.5); scene.add(lgs.mesh);
+      var lgs2 = signMesh("LIFT \u25b2\u25bc \u00b7 2F \u00b7 3F", 2.6, 0.5, "#0e1e3a", "#b8ffd0");
+      lgs2.mesh.position.set(13.6, 4.6, 323.5); scene.add(lgs2.mesh);
+    } catch (eL) {}
     // ---- pool (right side of estate) ----
     B("trim", 16, 0.1, 34, 25.2, 0.05, 290);
     B("trim", 12.6, 0.22, 20.6, 25.2, 0.12, 290);
@@ -8231,10 +8441,35 @@ window.DRACOLoader = DRACOLoader;
     dynWalls.push({ x: -20, z: 300, w: 0.4, d: 8.6, isOpen: function () { return estGarT > 0.5; } });
     B("dark", 0.6, 0.95, 3.4, -32.6, 0.48, 306);     // workbench
     B("metal", 0.5, 1.5, 1.2, -32.9, 0.75, 293);     // shelf
-    // own luxury car parked in garage
-    var pg = new THREE.Group(); pg.position.set(-27.4, 0, 302.5); pg.rotation.y = Math.PI / 2; scene.add(pg);
-    parkedCars.push({ g: pg, fleet: { key: "sportsSaloon", paint: 0xb3271f }, fleetDone: false, tailBase: 0x7a1a12 });
-    C(-27.4, 302.5, 4.9, 2.1);
+    // v40: MY 5-car garage — all five of my cars parked in a row
+    [["sportsSaloon", 0xb3271f], ["execSedanHD", 0x11141a], ["execSaloon", 0xf1f3f5], ["gtCoupe", 0xf2c21a], ["trackCoupe", 0xd92d20]].forEach(function (mc, mi) {
+      var mz2 = 291.4 + mi * 4.55;
+      var pg = new THREE.Group(); pg.position.set(-27.6, 0, mz2); pg.rotation.y = Math.PI / 2; scene.add(pg);
+      parkedCars.push({ g: pg, fleet: { key: mc[0], paint: mc[1] }, fleetDone: false, tailBase: 0x7a1a12 });
+      C(-27.6, mz2, 4.9, 2.1);
+    });
+    // v40: ESCORT / SIREN garage — separate building on the right, 2 black SUVs parked inside for good
+    B("walk", 9, 0.06, 12, 17.5, 0.03, 312);                       // apron to the court
+    B("trim", 13, 0.12, 13, 28, 0.06, 312);                        // slab
+    B("wallA", 0.4, 3.3, 12, 34, 1.65, 312);                        // back wall
+    B("wallA", 12, 3.3, 0.4, 28, 1.65, 306);                        // side
+    B("wallA", 12, 3.3, 0.4, 28, 1.65, 318);                        // side
+    B("trim", 13, 0.32, 13, 28, 3.45, 312);                         // roof
+    B("dark", 0.4, 0.6, 11.6, 22, 3.05, 312);                       // header over the opening
+    C(34, 312, 0.4, 12); C(28, 306, 12, 0.4); C(28, 318, 12, 0.4);
+    try {
+      var egs = signMesh("ESCORT FLEET GARAGE", 6.6, 0.9, "#3a0b0b", "#ffd24a");
+      egs.mesh.position.set(22, 3.85, 312); egs.mesh.rotation.y = Math.PI / 2; scene.add(egs.mesh);
+    } catch (eS) {}
+    [309.2, 314.8].forEach(function (ez) {
+      var eg2 = new THREE.Group(); eg2.position.set(27.8, 0, ez); eg2.rotation.y = Math.PI / 2; scene.add(eg2);
+      parkedCars.push({ g: eg2, fleet: { key: "hdSuv", paint: 0x0c0e12 }, fleetDone: false, tailBase: 0x7a1a12 });
+      var lb1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.6), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 1.2, roughness: 0.4 }));
+      lb1.position.set(0.22, 1.86, 0.1); eg2.add(lb1);
+      var lb2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.6), new THREE.MeshStandardMaterial({ color: 0x2266ff, emissive: 0x2266ff, emissiveIntensity: 1.2, roughness: 0.4 }));
+      lb2.position.set(-0.22, 1.86, 0.1); eg2.add(lb2);
+      C(27.8, ez, 4.9, 2.1);
+    });
   })();
   function updateEstate() {
     var now = performance.now(), dt = Math.min(0.05, (now - (updateEstate._t || now - 40)) / 1000); updateEstate._t = now;
@@ -8249,7 +8484,8 @@ window.DRACOLoader = DRACOLoader;
       var pn = estPanels[i], mm = pn.mesh;
       if (pn.kind === 0) mm.position.x = pn.base + (Math.abs(estGateT) > 0.001 ? estGateT : 0) * pn.dx + 0;
       else if (pn.kind === 1) mm.position.x = pn.base + estDoorT * pn.dx;
-      else mm.position.y = pn.base + estGarT * pn.dy;
+      else if (pn.kind === 2) mm.position.y = pn.base + estGarT * pn.dy;
+      else if (pn.kind === 3) mm.rotation.z = -(estGateT || 0) * 1.12;
     }
     if (estGreet <= 0 && Math.hypot(tx - 6.9, tz - 259.4) < 5.5) {
       estGreet = 12;
@@ -8259,6 +8495,23 @@ window.DRACOLoader = DRACOLoader;
   }
   setInterval(updateEstate, 33);
   window.__est = function () { return { gate: +estGateT.toFixed(2), door: +estDoorT.toFixed(2), gar: +estGarT.toFixed(2) }; };
+  /* v41: mansion lift — stand in the shaft and tap Act to go up a floor */
+  var MANSION_FLOORS = [0.1, 3.93, 7.13];
+  function mansionFloorNow() {
+    if (inside) return -1;
+    if (Math.abs(me.x - 13.6) > 1.35 || Math.abs(me.z - 325.2) > 1.6) return -1;
+    for (var i = 0; i < MANSION_FLOORS.length; i++) if (Math.abs(me.y - MANSION_FLOORS[i]) < 0.85) return i;
+    return -1;
+  }
+  function mansionLift() {
+    var f = mansionFloorNow(); if (f < 0) return;
+    var nf = (f + 1) % MANSION_FLOORS.length;
+    riding = true;
+    fadeTo(function () {
+      me.y = MANSION_FLOORS[nf]; riding = false;
+      toast(nf === 0 ? "Lift \u2014 ground floor." : nf === 1 ? "Lift \u2014 2nd floor." : "Lift \u2014 3rd floor, top suite.");
+    });
+  }
 
 
   /* ═════════ Mansion annex: 10 bedrooms · 3 parlors · game lounge · cinema · bath · pool cabana ═════════ */
@@ -8487,7 +8740,68 @@ window.DRACOLoader = DRACOLoader;
   function addAct(x, z, label, fn) { ACT.push({ x: x, z: z, label: label, fn: fn }); }
   function spend(n) { if (n > 0) { money = Math.max(0, money - n); } try { save(); } catch (e) {} }
   // house
-  addAct(13.6, 340.5, "\ud83c\udf73 Cook jollof rice", function () { eatNow(); toast("You cooked jollof rice with fried plantain \u2014 the plate is hot! \ud83c\udf7d\ufe0f"); });
+  /* v41: pantry locker — pick a dish, chop & mix it yourself, or let the chef cook it in 1 min */
+  var DISHES = [
+    ["Jollof rice & fried plantain", 22], ["Egusi soup & pounded yam", 30], ["Beans & dodo", 24],
+    ["Pepper soup", 18], ["Fried rice & chicken", 26], ["Ofada rice & ayamase", 28]
+  ];
+  var COOK = { busy: false, t: 0, total: 0, dish: "", by: "", bonus: 0 };
+  var cookTipEl = document.createElement("div");
+  cookTipEl.id = "cookTip";
+  cookTipEl.style.cssText = "position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;display:none;background:rgba(12,18,26,.88);color:#ffe9b0;font:700 12px system-ui;padding:8px 12px;border-radius:999px;white-space:nowrap";
+  document.body.appendChild(cookTipEl);
+  function pantryOpen() {
+    if (document.getElementById("pantryM")) return;
+    var d = document.createElement("div"); d.id = "pantryM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:90%;max-width:340px;max-height:84vh;overflow:auto";
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>Pantry locker \u2014 pick what to cook</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>Cook = you chop &amp; mix at the counter \u00b7 Chef = 1 min</p>" +
+      DISHES.map(function (it, i) {
+        return "<div style='display:flex;gap:5px;align-items:center;margin:6px 0'><span style='flex:1;font-size:12.5px;font-weight:700'>" + it[0] + "</span>" +
+          "<button class='pb' data-d='" + i + "' data-w='me' style='padding:8px 9px;border:0;border-radius:9px;background:#1f7a4f;color:#fff;font-weight:700;font-size:12px'>Cook</button>" +
+          "<button class='pb' data-d='" + i + "' data-w='chef' style='padding:8px 9px;border:0;border-radius:9px;background:#b7791f;color:#fff;font-weight:700;font-size:12px'>Chef</button></div>";
+      }).join("") +
+      "<button id='pantryClose' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-d]"), function (el) {
+      el.addEventListener("click", function () {
+        var it = DISHES[+el.getAttribute("data-d")];
+        d.remove(); startCooking(it[0], it[1], el.getAttribute("data-w"));
+      });
+    });
+    document.getElementById("pantryClose").onclick = function () { d.remove(); };
+  }
+  function startCooking(name, bonus, who) {
+    if (COOK.busy) { toast("Something is already on the fire."); return; }
+    COOK.busy = true; COOK.dish = name; COOK.by = who; COOK.bonus = bonus;
+    COOK.total = (who === "chef" ? 60 : 14); COOK.t = COOK.total;
+    if (who === "me") {
+      me.x = 12.2; me.z = 340.3; me.y = 0; me.heading = 0; camYaw = camYawGoal = Math.PI;
+      if (typeof setAction === "function") setAction("cook");
+      toast("Cooking " + name + " \u2014 you are chopping & mixing at the counter.");
+    } else {
+      toast("Chef: \u201c" + name + " coming up \u2014 1 minute, sir.\u201d");
+    }
+    cookTipEl.style.display = "block";
+    cookTipEl.textContent = (who === "chef" ? "Chef: " : "Cooking: ") + name + " \u2014 " + COOK.t + "s";
+    if (!startCooking._iv) startCooking._iv = setInterval(function () {
+      if (!COOK.busy) { cookTipEl.style.display = "none"; return; }
+      COOK.t -= 1;
+      cookTipEl.textContent = (COOK.by === "chef" ? "Chef: " : "Cooking: ") + COOK.dish + " \u2014 " + COOK.t + "s";
+      if (COOK.t <= 0) {
+        COOK.busy = false;
+        hunger = Math.min(100, hunger + (COOK.bonus || 20));
+        if (hungerEl) hungerEl.textContent = "\ud83c\udf57 " + Math.round(hunger) + "%";
+        if (COOK.by === "me" && typeof setAction === "function") setAction("stand");
+        toast(COOK.dish + " is ready \u2014 enjoy!");
+        cookTipEl.style.display = "none";
+      }
+    }, 1000);
+  }
+  window.__cookState = function () { return { busy: COOK.busy, t: COOK.t, dish: COOK.dish, by: COOK.by }; };
+  addAct(13.6, 340.5, "Pantry locker \u2014 pick what to cook", function () { pantryOpen(); });
   addAct(14.9, 337.4, "\ud83e\uddca Grab a cold drink", function () { toast("Cold zobo from the fridge \u2014 ah, refreshing. \ud83e\udd64"); });
   addAct(-6.0, 340.6, "\ud83d\udcfa Watch One Life TV", function () { toast("Nollywood film on One Life TV \u2014 you watched 30 minutes."); });
   addAct(-11.0, 396.7, "\ud83c\udfae Play PS5", function () { toast("You scored 3 goals on PS5 \u2014 career mode saved."); });
@@ -8961,6 +9275,32 @@ window.DRACOLoader = DRACOLoader;
   /* ═════════ my car + planes ═════════ */
   var carX = -4.4, carZ = 30, carAng = 0, carSpd = 0, inCar = false, myCarG = null;
   var camMode = 0, CARCAM = [8.6, 5.2, 2.6, 14, 0, 0];
+  /* v39: camera distances come from the actual car size so every model (Benz SUV etc.) is fully visible in 3rd person */
+  var _carDimCache = { t: 0, half: 2.4, hgt: 1.5 };
+  function carCamDim() {
+    var now = performance.now();
+    if (now - _carDimCache.t < 400) return _carDimCache;
+    _carDimCache.t = now;
+    try {
+      if (myCarG) {
+        var bx = new THREE.Box3().setFromObject(myCarG);
+        if (isFinite(bx.max.z) && isFinite(bx.min.x)) {
+          var sz = bx.getSize(new THREE.Vector3());
+          _carDimCache.half = Math.max(sz.x, sz.z) / 2;
+          _carDimCache.hgt = sz.y;
+        }
+      }
+    } catch (e) {}
+    return _carDimCache;
+  }
+  function carCamDist(m) {
+    var d = carCamDim();
+    if (m === 0) return d.half + 5.8 + Math.max(0, d.hgt - 1.35) * 1.1;   // chase — whole car in view
+    if (m === 1) return d.half + 2.6;                                      // close
+    if (m === 2) return d.half + 0.6;                                      // bumper / bonnet
+    if (m === 3) return d.half + 11;                                       // wide
+    return 8.6;
+  }
   var CAMNAMES = ["chase", "close", "bonnet", "wide", "driver's eyes", "inside cabin"];
   var gear = "D", wheelAngle = 0, wheelDrag = null, spinAng = 0, MAXWHEEL = Math.PI * 40, WHEEL_LOCK = Math.PI * 1.25;
   var heroParts = null, heroSwQ = null, heroSwAxis = null, handsG = null, mirOn = false;
@@ -9171,11 +9511,13 @@ window.DRACOLoader = DRACOLoader;
     for (var i = 0; i < ESCORTS.length; i++) {
       var e = ESCORTS[i];
       var back = 6.5 + i * 7.0, sd = i ? 1.65 : -1.65;
+      var stayOut = (carZ > 252 && Math.abs(carX) < 40);
       var tx = carX - Math.sin(carAng) * back + Math.cos(carAng) * sd;
       var tz = carZ - Math.cos(carAng) * back - Math.sin(carAng) * sd;
+      if (tz > 250) tz = 250 - i * 6;
       e.x += (tx - e.x) * 0.16; e.z += (tz - e.z) * 0.16;
       e.rot = carAng;
-      e.g.visible = true;
+      e.g.visible = !stayOut;
       e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.rot;
       e.a.emissiveIntensity = fl ? 1.6 : 0.08;
       e.b.emissiveIntensity = fl ? 0.08 : 1.6;
@@ -9839,7 +10181,8 @@ window.DRACOLoader = DRACOLoader;
     { id: "bus", ic: "🚌", n: "Bus Sim" },
     { id: "settings", ic: "⚙️", n: "Settings" },
     { id: "wardrobe", ic: "👖", n: "Wardrobe" },
-    { id: "bank", ic: "🏦", n: "Bank" }
+    { id: "bank", ic: "🏦", n: "Bank" },
+    { id: "actions", ic: "🕺", n: "Actions" }
   ];
 
   function travelTo(idx) {
@@ -9908,9 +10251,9 @@ window.DRACOLoader = DRACOLoader;
     g.fillText("\u2708 Ojuelegba Airport", mx(0), mz(-272) + 4);
     // plot / home (south)
     g.fillStyle = homeTier ? "#c9dcc2" : "#d8cfa8";
-    g.fillRect(mx(-8), mz(264), 16 * 5.0, 18 * 0.72);
+    g.fillRect(mx(-32), mz(264), 16 * 5.0, 18 * 0.72);
     g.fillStyle = "#33414f";
-    g.fillText(homeTier ? "\ud83c\udfe0 My house" : "\ud83c\udfe1 Your plot", mx(0), mz(276) + 4);
+    g.fillText(homeTier ? "\ud83c\udfe0 My house" : "\ud83c\udfe1 Your plot", mx(-24), mz(276) + 4);
     try {
       g.font = "bold 7px system-ui"; g.textAlign = "center"; g.lineWidth = 2.4;
       NAMED_SHOPS.forEach(function (s2) {
@@ -10036,13 +10379,18 @@ window.DRACOLoader = DRACOLoader;
             return "<button class='mb" + (i === sel ? " on" : "") + "' data-i='" + i + "'>" + s[0] + "</button>";
           }).join("") + "</div>" +
           "<button class='pb' id='fly'>✈️ Travel to " + STATES[sel][1] + ", " + STATES[sel][0] + " State</button>" +
+          "<p class='dim'>Tap a state once to pick it, tap it again to fly there ✈️</p>" +
           "<p class='dim'>" + (atAirport() ? "You are at Ojuelegba Airport — you can board." : "Flights leave from Ojuelegba Airport, north end.") + "</p>" +
           "<p class='dim'>🚗 Driver Musa — pick a car, he brings it to you or comes to pick you up with it:</p>" +
           "<div class='map32'>" + MYCARS.map(function (c) {
             return "<button class='mb' data-drv='" + c.id + "'>" + c.n + "</button>";
           }).join("") + "</div>";
-        Array.prototype.forEach.call(b.querySelectorAll(".mb"), function (el) {
-          el.addEventListener("click", function () { sel = +el.getAttribute("data-i"); paint(); });
+        Array.prototype.forEach.call(b.querySelectorAll(".mb[data-i]"), function (el) {
+          el.addEventListener("click", function () {
+            var i2 = +el.getAttribute("data-i");
+            if (i2 === sel) { travelTo(i2); return; }
+            sel = i2; paint();
+          });
         });
         Array.prototype.forEach.call(b.querySelectorAll("button[data-drv]"), function (el) {
           el.addEventListener("click", function () { driverBringCar(el.getAttribute("data-drv")); });
@@ -10105,8 +10453,20 @@ window.DRACOLoader = DRACOLoader;
         row("Car", "Ferrari \u2014 " + cityStreetNear(carX, carZ)) +
         row("You", cityStreetNear(me.x, me.z)) +
         "<button class='pb' id='drvCall'>📞 Call driver \u2014 bring my car to me</button>" +
+        "<button class='pb' id='drvGo'>🚗 Driver, drive me to my mark</button>" +
         "<p class='dim'>Works anywhere around Lagos \u2014 street, beach, airport. He drives it right to your side.</p>";
       document.getElementById("drvCall").addEventListener("click", function () { callDriver(); });
+      document.getElementById("drvGo").addEventListener("click", function () {
+        if (!window.__dest) { toast("Tap the map first to set your mark."); return; }
+        var d0 = window.__dest;
+        fadeTo(function () {
+          inCar = false; inside = false;
+          me.x = d0.x; me.z = d0.z; me.y = 0; camYaw = camYawGoal = Math.PI;
+          carX = d0.x + 2.4; carZ = d0.z; carAng = 0;
+          if (myCarG) myCarG.position.set(carX, 0, carZ);
+          toast("🚗 Driver Musa drove you to " + d0.n + " and parked.");
+        });
+      });
     },
     developer: function (b) {
       var opts = [
@@ -10222,6 +10582,15 @@ window.DRACOLoader = DRACOLoader;
       });
       document.getElementById("bgCmd").addEventListener("click", function () { guardCmdOpen(); });
     },
+    actions: function (b) {
+      b.innerHTML = "<p class='dim'>Real human actions — tap one, walk to stop</p>" +
+        ACT_LIST.map(function (a) {
+          return "<button class='pb' data-act='" + a[0] + "'>" + a[1] + " " + a[2] + (a[0] === HACT.cur ? " ✅" : "") + "</button>";
+        }).join("");
+      Array.prototype.forEach.call(b.querySelectorAll("button[data-act]"), function (el) {
+        el.addEventListener("click", function () { setAction(el.getAttribute("data-act")); });
+      });
+    },
     settings: function (b) {
       b.innerHTML =
         "<p class='dim'>Display</p>" +
@@ -10238,7 +10607,7 @@ window.DRACOLoader = DRACOLoader;
         "<p class='dim'>Money</p>" +
         "<button class='pb' id='sRiche'>\ud83d\udcb0 Make me a Trillionaire (\u20a61T)</button>" +
         "<button class='pb' id='sReset'>Reset game save</button>" +
-        "<p class='dim'>One Life v37 \u00b7 " + district() + ", " + stateName() + " State</p>";
+        "<p class='dim'>One Life v43 \u00b7 " + district() + ", " + stateName() + " State</p>";
       function re() { APPVIEW.settings(b); }
       document.getElementById("sDisp").addEventListener("click", function () {
         SET.display = SET.display === "comfortable" ? "compact" : "comfortable"; saveSet(); applySet(); re();
@@ -10643,7 +11012,7 @@ window.DRACOLoader = DRACOLoader;
   function refreshDoors() {
     DOORS = BUILDINGS.map(function (b) { return { name: b.name, kind: "tower", x: b.door.x, z: b.door.z }; });
     DOORS.push({ name: "Ojuelegba Airport", kind: "airport", x: AIR.door.x, z: AIR.door.z });
-    if (homeTier > 0) DOORS.push({ name: "My House", kind: "home", x: 0, z: 274 - 4.5 - 1.8 });
+    if (homeTier > 0) DOORS.push({ name: "My House", kind: "home", x: -24, z: 274 - 4.5 - 1.8 });
     else DOORS.push({ name: "Your Plot", kind: "plot", x: 0, z: 267 });
   }
   refreshDoors();
@@ -10777,6 +11146,7 @@ window.DRACOLoader = DRACOLoader;
     if (riding) return;
     if (carDoorBusy) return;
     if (!phoneEl.classList.contains("hide")) return;
+    if (mansionFloorNow() >= 0) { mansionLift(); return; }
     if (inCar) {
       carDoorTarget = 1; carDoorBusy = true;
       setTimeout(function () { carDoorTarget = 0; }, 520);
@@ -10792,7 +11162,7 @@ window.DRACOLoader = DRACOLoader;
       carDoorTarget = 1; carDoorBusy = true;
       setTimeout(function () {
       inCar = true; engineStart(); me.x = carX; me.z = carZ;
-      gear = "D"; wheelAngle = 0; spinAng = 0; camMode = 4; mirOn = false;
+      gear = "D"; wheelAngle = 0; spinAng = 0; camMode = 0; mirOn = true;
       refreshGearUI();
       toast("Driving: drag the steering wheel · ▲ gas · gears P/R/D · Camera cycles views.");
       setTimeout(function () { carDoorTarget = 0; }, 480);
@@ -11053,15 +11423,33 @@ window.DRACOLoader = DRACOLoader;
       var hiV = gear === "R" ? 0.8 : (myCarSpec().top / 3.6), loV = gear === "R" ? -6.5 : -2.2;
       if (gear === "P") { hiV = 0; loV = 0; carSpd = 0; }
       carSpd = Math.max(loV, Math.min(hiV, carSpd));
-      carAng -= str * 1.7 * dt * Math.min(1, Math.abs(carSpd) / 3) * (carSpd < 0 ? -1 : 1);
+      /* v38 speed fix: gentle, speed-sensitive steering so you can actually turn at high speed */
+      var steerK = 1.7 / (1 + Math.abs(carSpd) * 0.06);
+      carAng -= str * steerK * dt * Math.min(1, Math.abs(carSpd) / 3) * (carSpd < 0 ? -1 : 1);
       spinAng += (carSpd / 0.36) * dt;
       carDoorsTick(); if (heroParts) heroCarPose(str);
       var cfx = Math.sin(carAng), cfz = Math.cos(carAng);
       var nx2 = carX + cfx * carSpd * dt, nz2 = carZ + cfz * carSpd * dt;
       var fx2 = nx2 + cfx * 1.9, fz2 = nz2 + cfz * 1.9;
-      var okDrive = Math.abs(nx2) < 8.3 && Math.abs(fx2) < 8.3 && nz2 > -252 && nz2 < 284 && fz2 > -253 && fz2 < 286 &&
-        !hitsStatic(fx2, fz2) && !hitsStatic(nx2, nz2) && !hitsCar(fx2, fz2);
-      if (okDrive) { carX = nx2; carZ = nz2; } else { carSpd *= -0.3; }
+      /* v38 speed fix: slide along the kerb instead of bouncing off it, and check the mid-point too so fast cars don't tunnel through things */
+      var mx2 = (carX + nx2) / 2, mz2 = (carZ + nz2) / 2;
+      var fxM = mx2 + cfx * 1.9, fzM = mz2 + cfz * 1.9;
+      var hitS = hitsStatic(fx2, fz2) || hitsStatic(nx2, nz2) || hitsStatic(fxM, fzM) ||
+        hitsCar(fx2, fz2) || hitsCar(nx2, nz2) || hitsCar(fxM, fzM);
+      var onRoad = Math.abs(nx2) < 8.3 && nz2 > -252 && nz2 < 284;
+      if (onRoad && !hitS) { carX = nx2; carZ = nz2; }
+      else if (!onRoad && !hitS) {
+        var cx3 = Math.max(-8.15, Math.min(8.15, nx2)), cz3 = Math.max(-251.9, Math.min(283.9, nz2));
+        if (Math.abs(nx2 - cx3) > 0.001) {
+          carSpd *= Math.max(0.62, 1 - dt * 1.6);
+          carAng += (carX >= 0 ? -1 : 1) * dt * 1.6 * Math.min(1, Math.abs(carSpd) / 6);
+        }
+        carX = cx3; carZ = cz3;
+      } else {
+        carSpd *= Math.max(-0.22, -0.3 - Math.min(0.45, Math.abs(carSpd) * 0.004));
+        carX = Math.max(-8.15, Math.min(8.15, carX + cfx * carSpd * dt * 0.35));
+        carZ = Math.max(-251.9, Math.min(283.9, carZ + cfz * carSpd * dt * 0.35));
+      }
       if (myCarG) { myCarG.position.set(carX, 0, carZ); myCarG.rotation.y = carAng; }
       me.x = carX; me.z = carZ; me.y = 0; me.heading = carAng;
       camYawGoal = carAng + Math.PI;
@@ -11130,6 +11518,7 @@ window.DRACOLoader = DRACOLoader;
           if (avBones.RightArm) { avBones.RightArm.b.rotation.x = avBones.RightArm.rx + avSw * 0.7; avBones.RightArm.b.rotation.z = avBones.RightArm.rz; }
           if (avBones.Spine2) { avBones.Spine2.b.rotation.y = avBones.Spine2.ry + avSw * 0.14; avBones.Spine2.b.rotation.x = avBones.Spine2.rx; }
           if (avBones.Head) avBones.Head.b.rotation.x = avBones.Head.rx;
+          poseAction(tt, dt, moving);
         }
       }
     }
@@ -11154,7 +11543,7 @@ window.DRACOLoader = DRACOLoader;
       camera.lookAt(camTarget);
     } else {
       camTarget.set(me.x + rX * 0.3, me.y + (inCar ? (camMode === 2 ? 1.15 : 1.55) : 1.34), me.z + rZ * 0.3);
-      var cdist = inside ? 3.4 : (window.__inJet ? 2.3 : (inCar ? CARCAM[camMode] : camDist));
+      var cdist = inside ? 3.4 : (window.__inJet ? 2.3 : (inCar ? carCamDist(camMode) : camDist));
       var cx = me.x + Math.sin(camYaw) * Math.cos(camPitch) * cdist + rX * 0.45;
       var cz = me.z + Math.cos(camYaw) * Math.cos(camPitch) * cdist + rZ * 0.45;
       var cyy = me.y + 1.34 + Math.sin(camPitch) * cdist;
@@ -11256,6 +11645,7 @@ window.DRACOLoader = DRACOLoader;
     }
 
     var nearMyCar = hasCar && !inside && !inCar && Math.sqrt((me.x - carX) * (me.x - carX) + (me.z - carZ) * (me.z - carZ)) < 3.8;
+    if (actPickEl) actPickEl.classList.toggle("show", !inCar && !uiOpen && phoneEl.classList.contains("hide"));
     if (uiOpen || riding) actBtn.classList.remove("show");
     else if (inCar) {
       actBtn.classList.add("show");
@@ -11263,6 +11653,10 @@ window.DRACOLoader = DRACOLoader;
     } else if (nearMyCar) {
       actBtn.classList.add("show");
       actBtn.textContent = "Drive";
+    } else if (!inside && mansionFloorNow() >= 0) {
+      var _mf = mansionFloorNow();
+      actBtn.classList.add("show");
+      actBtn.textContent = "🛗 Lift ▲ " + (_mf === 2 ? "to ground" : (_mf === 0 ? "to 2nd floor" : "to 3rd floor"));
     } else if (!inside && nearDoor) {
       actBtn.classList.add("show");
       actBtn.textContent = nearDoor.kind === "airport" ? "✈️ Airport" :
@@ -11310,7 +11704,7 @@ window.DRACOLoader = DRACOLoader;
     }
     if (cashEl && cashEl._m !== money) { cashEl._m = money; cashEl.textContent = naira(money); }
     whereEl.textContent = inside ? curName : district() + " · street";
-    floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : "street";
+    floorEl.textContent = inside ? (curFloor === 0 ? "lobby" : "floor " + curFloor) : (me.y > 6.5 ? "mansion 3F" : me.y > 3.3 ? "mansion 2F" : "street");
 
     renderer.render(scene, camera);
     if (inCar && mirOn) drawMirrors();
@@ -11343,13 +11737,58 @@ window.DRACOLoader = DRACOLoader;
     addWalk(sand);
     M(new THREE.MeshStandardMaterial({ color: 0xc7ab7b, roughness: 0.82 }), new THREE.PlaneGeometry(16, 202), SHORE + 9, 0.1, BCZ, 0, -Math.PI / 2);
     var seaM = new THREE.MeshStandardMaterial({ color: 0x1a8fc6, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.88, emissive: 0x06334d, emissiveIntensity: 0.35 });
-    var sea = M(seaM, new THREE.PlaneGeometry(760, 900), SHORE - 380, 0.055, BCZ, 0, -Math.PI / 2);
+    var sea = M(seaM, new THREE.PlaneGeometry(760, 900, 48, 48), SHORE - 380, 0.02, BCZ, 0, -Math.PI / 2);
     var shallowM = new THREE.MeshStandardMaterial({ color: 0x49c4d8, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.5 });
     var shallow = M(shallowM, new THREE.PlaneGeometry(36, 208), SHORE - 18, 0.075, BCZ, 0, -Math.PI / 2);
     var bed = M(new THREE.MeshStandardMaterial({ color: 0x2f6d7a, roughness: 1 }), new THREE.PlaneGeometry(420, 900), SHORE - 210, -1.02, BCZ, 0, -Math.PI / 2);
     addWalk(bed);
     var foam = M(new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.85 }), new THREE.PlaneGeometry(3.2, 202), SHORE + 1, 0.125, BCZ, 0, -Math.PI / 2);
     var foam2 = M(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }), new THREE.PlaneGeometry(1.4, 202), SHORE + 4, 0.12, BCZ, 0, -Math.PI / 2);
+
+    /* v43: Third Mainland Bridge + Eko Island lighthouse + Balogun Beach Market */
+    (function bridge43() {
+      var deck = M(MATS.road, new THREE.BoxGeometry(264, 0.2, 12), -690, 0.06, 40);
+      addWalk(deck);
+      var railM = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, roughness: 0.6 });
+      M(railM, new THREE.BoxGeometry(264, 0.9, 0.34), -690, 0.5, 46.1).castShadow = true;
+      M(railM, new THREE.BoxGeometry(264, 0.9, 0.34), -690, 0.5, 33.9).castShadow = true;
+      var lampM = new THREE.MeshStandardMaterial({ color: 0xfff2b0, emissive: 0xffd24a, emissiveIntensity: 1.6 });
+      for (var li = 0; li < 7; li++) {
+        var lx = -570 - li * 42;
+        cy("trim", 0.1, 0.14, 4.2, lx, 2.2, 46.1); cy("trim", 0.1, 0.14, 4.2, lx, 2.2, 33.9);
+        var lg = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), lampM); lg.position.set(lx, 4.4, 46.1); scene.add(lg);
+        var lg2 = lg.clone(); lg2.position.z = 33.9; scene.add(lg2);
+      }
+      var isl = M(new THREE.MeshStandardMaterial({ color: 0xe9d3a1, roughness: 0.95 }), new THREE.CylinderGeometry(72, 78, 1.4, 40), -880, -0.68, 40);
+      addWalk(isl);
+      M(new THREE.MeshStandardMaterial({ color: 0x7fc98b, roughness: 0.9 }), new THREE.CylinderGeometry(42, 46, 0.3, 36), -880, -0.10, 40);
+      var whm = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.7 }), redm = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.7 });
+      for (var bi = 0; bi < 5; bi++) {
+        var cm = M(bi % 2 ? redm : whm, new THREE.CylinderGeometry(3.9 + (4 - bi) * 0.12, 4.1 + (4 - bi) * 0.12, 6.4, 18), -880, 3.35 + bi * 6.2, 40);
+        cm.castShadow = true;
+      }
+      M(whm, new THREE.CylinderGeometry(2.9, 3.2, 0.5, 16), -880, 31.9, 40);
+      var lampGlass = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.6, 16), new THREE.MeshStandardMaterial({ color: 0xfff4c8, emissive: 0xffd75e, emissiveIntensity: 2.2 }));
+      lampGlass.position.set(-880, 33.5, 40); scene.add(lampGlass);
+      M(redm, new THREE.ConeGeometry(3.0, 2.8, 16), -880, 36.2, 40);
+      window.__bridge43 = { top: 0.16, island: [-880, 40] };
+      try { addAct(-700, 40, "\ud83c\udf09 Third Mainland Bridge", function () { toast("\ud83c\udf09 Third Mainland Bridge \u2014 cross west to Eko Island and the lighthouse."); }); } catch (e) {}
+      try { addAct(-880, 46.4, "\ud83d\udd7c Eko Island Lighthouse", function () { toast("\ud83d\udd7c Eko Island Lighthouse \u2014 you can see the whole Lagos coast from here."); }); } catch (e) {}
+      /* Balogun Beach Market stalls on the sand */
+      var wood = new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 0.88 });
+      var postM = new THREE.MeshStandardMaterial({ color: 0x5d4326, roughness: 0.9 });
+      var awnM = [0xd9534f, 0xf0ad4e, 0x5cb85c, 0x5bc0de].map(function (c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }); });
+      var gdM = [0xd9534f, 0x4caf50, 0xffb300, 0x8d6e63, 0xe53935].map(function (c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }); });
+      function B4(ms, w, h, d, x, y, z) { var mm = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ms); mm.position.set(x, y, z); mm.castShadow = true; scene.add(mm); return mm; }
+      [-34, -20, -6, 8].forEach(function (sz2, si2) {
+        B4(wood, 3.6, 0.14, 1.5, -538, 0.95, sz2);
+        B4(postM, 0.12, 0.9, 0.12, -539.6, 0.45, sz2 - 0.6); B4(postM, 0.12, 0.9, 0.12, -536.4, 0.45, sz2 - 0.6);
+        B4(postM, 0.12, 2.5, 0.12, -539.6, 1.25, sz2 + 0.72); B4(postM, 0.12, 2.5, 0.12, -536.4, 1.25, sz2 + 0.72);
+        B4(awnM[si2 % 4], 3.9, 0.09, 2.3, -538, 2.45, sz2 + 0.2).rotation.x = 0.16;
+        for (var gi2 = 0; gi2 < 5; gi2++) B4(gdM[(si2 + gi2) % 5], 0.5, 0.34, 0.42, -539.2 + gi2 * 0.6, 1.19, sz2 - 0.15 + (gi2 % 2) * 0.45);
+      });
+      try { addAct(-534.4, -13, "\ud83e\uddfa Balogun Beach Market", marketOpen); } catch (e) {}
+    })();
 
     // palms
     var trunkM = mat(0x8a6a45, 0.92), leafM = mat(0x2f7d3f, 0.85), cocoM = mat(0x5a3d24, 0.8);
@@ -11524,7 +11963,17 @@ window.DRACOLoader = DRACOLoader;
     var wasInSea = false;
     setInterval(function () {
       var tt = performance.now() / 1000;
-      sea.position.y = 0.055 + Math.sin(tt * 0.9) * 0.035;
+      /* v43: real waves - vertex displacement on the sea surface */
+      var wgeom = sea.geometry, wpos = wgeom.attributes.position;
+      if (!window.__seaBase) window.__seaBase = Float32Array.from(wpos.array);
+      var wbase = window.__seaBase;
+      for (var wi = 0; wi < wpos.count; wi++) {
+        var wx0 = wbase[wi * 3], wy0 = wbase[wi * 3 + 1];
+        wpos.setZ(wi, 0.06 * Math.sin(wx0 * 0.055 + tt * 1.15) + 0.04 * Math.sin(wx0 * 0.11 - wy0 * 0.07 + tt * 1.9) + 0.03 * Math.sin(wy0 * 0.13 + tt * 2.4));
+      }
+      wpos.needsUpdate = true;
+      if (Math.floor(tt * 16) % 3 === 0) wgeom.computeVertexNormals();
+      sea.position.y = 0.02;
       seaM.emissiveIntensity = 0.3 + 0.12 * Math.sin(tt * 1.3);
       foam.position.x = SHORE + 1.6 + Math.sin(tt * 0.7) * 1.9;
       foam2.position.x = SHORE + 5.4 + Math.sin(tt * 0.62 + 1.2) * 2.6;
@@ -11599,7 +12048,7 @@ window.DRACOLoader = DRACOLoader;
         gd.x += (tx - gd.x) * 0.13; gd.z += (tz - gd.z) * 0.13;
         var gmoved = Math.sqrt((gd.x - px0) * (gd.x - px0) + (gd.z - pz0) * (gd.z - pz0)) / 0.06;
         gd.spd = (gd.spd || 0) * 0.72 + gmoved * 0.28;
-        var show = GUARDS_ON && gd.rdy && !inCar && !inside;
+        var show = GUARDS_ON && gd.rdy && !inCar && !inside && !(me.z > 256 && Math.abs(me.x) < 36);
         gd.g.visible = show;
         if (!show) continue;
         var faceY = inCab ? Math.atan2(me.x - gd.x, me.z - gd.z) : hd;
@@ -11627,6 +12076,19 @@ window.DRACOLoader = DRACOLoader;
           setB("LeftForeArm", -(0.15 + Math.max(0, gs) * 0.32) * gamp);
           setB("RightForeArm", -(0.15 + Math.max(0, gs2) * 0.32) * gamp);
         }
+        if (!inCab && gd.x < SHORE - 2) {
+          // v42: bodyguards SWIM when they reach the sea
+          gd.g.rotation.x = -1.05 + Math.sin(tt * 2.6 + gi) * 0.1;
+          gd.g.position.y = -0.58 + Math.sin(tt * 2.4 + gi) * 0.08;
+          if (gd.bones) {
+            var swm = Math.sin(tt * 3.2 + gi) * 0.9;
+            var setS = function (n2, rx2) { var b2 = gd.bones[n2]; if (!b2) return; b2.quaternion.copy(gd.rst[n2]); b2.rotateX(rx2); };
+            setS("LeftArm", -1.25 + swm); setS("RightArm", -1.25 - swm);
+            setS("LeftForeArm", -0.5); setS("RightForeArm", -0.5);
+            setS("LeftUpLeg", -0.2 + swm * 0.25); setS("RightUpLeg", -0.2 - swm * 0.25);
+            setS("LeftLeg", 0.2); setS("RightLeg", 0.2);
+          }
+        }
         if (inCab) continue;
         for (var k = 0; k < BEACH_PEOPLE.length; k++) {
           var bp = BEACH_PEOPLE[k];
@@ -11645,6 +12107,22 @@ window.DRACOLoader = DRACOLoader;
         if (inSea) { try { toast("🌊 You're swimming in the Atlantic — keep swimming or walk back to the sand."); } catch (e) {} }
       }
     }, 60);
+
+    window.__bagsUp = function () {
+      var n = window.__bags || 0;
+      for (var bi2 = 0; bi2 < GUARDS.length; bi2++) {
+        var gd2 = GUARDS[bi2];
+        if (!gd2.rdy || !gd2.g) continue;
+        if (n > 0 && !gd2.bag) {
+          var bg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.2), new THREE.MeshStandardMaterial({ color: 0x2f7d3f, roughness: 0.85 }));
+          bg.position.set(bi2 ? 0.4 : -0.4, 0.82, 0.1); bg.castShadow = true;
+          var hb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.07), new THREE.MeshStandardMaterial({ color: 0xf2e9d0 }));
+          hb.position.set(0, 0.26, 0); bg.add(hb);
+          gd2.g.add(bg); gd2.bag = bg;
+        }
+        if (gd2.bag) gd2.bag.visible = bi2 < n;
+      }
+    };
 
     /* ───────── luxury wardrobe (phone app) ───────── */
     var WARDROBE = [
@@ -11678,10 +12156,18 @@ window.DRACOLoader = DRACOLoader;
     function tintAvatarOutfit(shirtHex, jeansHex) {
       if (!avatarG) return;
       avatarG.traverse(function (o) {
-        if (!o.isMesh || !o.material || !o.material.color) return;
-        var mn = String(o.material.name || "");
-        if (/Outfit_Top/i.test(mn)) o.material.color.setHex(shirtHex);
-        else if (/Outfit_Bottom/i.test(mn)) o.material.color.setHex(jeansHex);
+        if (!o.isMesh && !o.isSkinnedMesh) return;
+        var ms = Array.isArray(o.material) ? o.material : [o.material];
+        var hint = (String(o.name || "") + " " + ms.map(function (m) { return (m && m.name) || ""; }).join(" ")).toLowerCase();
+        var isTop = /outfit[_\s-]?top|shirt|jacket|hoodie|tee|torso|upper/.test(hint);
+        var isBot = /outfit[_\s-]?bottom|bottom|pants|jeans|trouser|legs|short/.test(hint);
+        if (!isTop && !isBot) return;
+        ms.forEach(function (m) {
+          if (!m || !m.color) return;
+          if (m.map) { m.map = null; }
+          m.color.setHex(isTop ? shirtHex : jeansHex);
+          m.needsUpdate = true;
+        });
       });
     }
     window.__tintOutfit = tintAvatarOutfit;
@@ -12114,12 +12600,18 @@ window.DRACOLoader = DRACOLoader;
       "<button data-bc='follow' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f9d63;color:#fff;font-weight:700'>👕 Follow me</button>" +
       "<button data-bc='wait' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#b4532a;color:#fff;font-weight:700'>⏸️ Wait there</button>" +
       "<button data-bc='house' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#2c5aa0;color:#fff;font-weight:700'>🏠 Guard the house</button>" +
+      "<button data-bc='buy' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#7a1f7a;color:#fff;font-weight:700'>🛍️ Go buy for me</button>" +
       "<button data-bc='mic' id='bgMic' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#6b21a8;color:#fff;font-weight:700'>🎙️ Voice command</button>" +
       "<button data-bc='close' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
     d.appendChild(box); document.body.appendChild(d);
     function say(cmd) {
       var h = document.getElementById("bgHear");
-      if (cmd === "follow") { window.__guardsOn(true); if (h) h.textContent = "Musa & Chidi: “Yes sir!” — following you."; toast("👕 Bodyguards: following you."); }
+      if (cmd === "buy") {
+        if (h) h.textContent = "Musa: \u201cI go buy am come, sir.\u201d";
+        toast("\ud83d\uded2 Bodyguard: going to buy your things\u2026");
+        setTimeout(function () { toast("\ud83d\uded2 Bodyguard came back with your shopping."); }, 6000);
+      }
+      else if (cmd === "follow") { window.__guardsOn(true); if (h) h.textContent = "Musa & Chidi: “Yes sir!” — following you."; toast("👕 Bodyguards: following you."); }
       else if (cmd === "wait") { window.__guardsOn(false); if (h) h.textContent = "Musa: “We go wait here sir.”"; toast("⏸️ Bodyguards: standing down."); }
       else if (cmd === "house") { window.__guardsOn(false); if (h) h.textContent = "Musa: “We go guard the house.”"; toast("🏠 Bodyguards: guarding the house."); }
     }
@@ -12178,6 +12670,73 @@ window.DRACOLoader = DRACOLoader;
   window.__driveBring = driverBringCar;
 
   /* ═════ v37: named shops filling the street, shop map labels, 3D chef cooking ═════ */
+  var SHOP_GOODS = {
+    "Mama Chinedu": [["Hot akara & pap", 1200, 14], ["Moi moi", 1500, 12], ["Zobo drink", 800, 6]],
+    "Ebeano": [["Groceries basket", 18000, 20], ["Snacks pack", 4500, 10], ["Cold drinks crate", 9000, 8]],
+    "Chicken Republic": [["Chicken & chips", 5000, 22], ["Spicy wings", 3800, 16]],
+    "Tasty Fried Rice": [["Fried rice & chicken", 3500, 25], ["Pepper soup", 3000, 15]],
+    "Blessed Pure Water": [["Pure water bag", 900, 4], ["Sachet pack", 500, 2]],
+    "Amaka Fashion": [["Ankara cloth", 15000, 0], ["Tailored agbada", 60000, 0]],
+    "Chidi Phone": [["Phone charger", 5000, 0], ["Phone case", 3000, 0], ["Earbuds", 12000, 0]],
+    "Pharmacy": [["Pain relief tablets", 2500, 0], ["Vitamin C", 3000, 0]],
+    "Musa Barbers": [["Clean haircut", 4000, 0], ["Beard trim", 2000, 0]],
+    "Golden Loaf": [["Fresh bread", 1500, 12], ["Meat pie", 1200, 10]],
+    "Adebayo Electronics": [["Blender", 35000, 0], ["Rechargeable fan", 45000, 0], ["Extension box", 6000, 0]],
+    "Grace Hair": [["Hair styling", 8000, 0], ["Spa & facial", 15000, 0]]
+  };
+  function marketOpen() {
+    if (document.getElementById("mktM")) return;
+    var list = [["Bag of tomatoes", 1500, 8], ["Pepper & onions bag", 1200, 5], ["Fresh fish (2)", 3500, 18], ["Plantain bunch", 2000, 14], ["Bag of oranges", 1800, 8], ["Bag of beans", 2600, 20]];
+    var d = document.createElement("div"); d.id = "mktM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:320px";
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 6px'>\ud83e\uddfa Balogun Beach Market</p>" +
+      "<p id='mktCash' style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>Cash: " + naira(money) + " \u00b7 bags carried: " + (window.__bags || 0) + "</p>" +
+      list.map(function (it, i) { return "<button class='pb' data-mi='" + i + "' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f2b3a;color:#fff;font-weight:700'>" + it[0] + " \u2014 " + naira(it[1]) + "</button>"; }).join("") +
+      "<button id='mktClose' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    var cashEl = document.getElementById("mktCash");
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-mi]"), function (el) {
+      el.addEventListener("click", function () {
+        var it = list[+el.getAttribute("data-mi")];
+        if (money < it[1]) { toast("Not enough cash for " + it[0] + "."); return; }
+        money -= it[1]; save();
+        if (it[2]) { hunger = Math.min(100, hunger + it[2]); if (hungerEl) hungerEl.textContent = "\ud83c\udf57 " + Math.round(hunger) + "%"; }
+        window.__bags = (window.__bags || 0) + 1;
+        try { if (window.__bagsUp) window.__bagsUp(); } catch (e) {}
+        if (cashEl) cashEl.textContent = "Cash: " + naira(money) + " \u00b7 bags carried: " + window.__bags;
+        toast("\ud83d\uded2 " + it[0] + " \u2014 bag handed to your bodyguard to carry to the car.");
+      });
+    });
+    document.getElementById("mktClose").addEventListener("click", function () { d.remove(); });
+  }
+  function shopOpen(name) {
+    if (document.getElementById("shopM")) return;
+    var list = null;
+    Object.keys(SHOP_GOODS).forEach(function (k) { if (!list && name.indexOf(k) >= 0) list = SHOP_GOODS[k]; });
+    if (!list) list = [["Store item", 2000, 0]];
+    var d = document.createElement("div"); d.id = "shopM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:320px";
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 6px'>\ud83d\uded2 " + name + "</p>" +
+      "<p id='shopCash' style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>Cash: " + naira(money) + "</p>" +
+      list.map(function (it, i) { return "<button class='pb' data-i='" + i + "' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f2b3a;color:#fff;font-weight:700'>" + it[0] + " \u2014 " + naira(it[1]) + "</button>"; }).join("") +
+      "<button id='shopClose' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-i]"), function (el) {
+      el.addEventListener("click", function () {
+        var it = list[+el.getAttribute("data-i")];
+        if (money < it[1]) { toast("Not enough cash for " + it[0] + "."); return; }
+        money -= it[1]; save();
+        if (it[2]) { hunger = Math.min(100, hunger + it[2]); if (hungerEl) hungerEl.textContent = "\ud83c\udf57 " + Math.round(hunger) + "%"; }
+        toast("\ud83d\uded2 Bought " + it[0] + " \u2014 " + naira(it[1]));
+        document.getElementById("shopCash").textContent = "Cash: " + naira(money);
+      });
+    });
+    document.getElementById("shopClose").onclick = function () { d.remove(); };
+  }
   var NAMED_SHOPS = [];
   (function namedShopsFill() {
     var defs = [
@@ -12207,10 +12766,26 @@ window.DRACOLoader = DRACOLoader;
       var x = sp[0], z = sp[1], side = sp[2], isKiosk = sp[3];
       var d = defs[i % defs.length];
       if (!isKiosk) {
-        pushBox("wallC", 2.2, 2.7, 3.0, x, 1.35, z);
+        /* v41: hollow shop — full transparent shopfront, goods on shelves visible from the street */
+        pushBox("wallC", 0.18, 2.7, 3.0, x + side * 1.0, 1.35, z);
+        pushBox("wallC", 2.2, 2.7, 0.16, x, 1.35, z - 1.42);
+        pushBox("wallC", 2.2, 2.7, 0.16, x, 1.35, z + 1.42);
         pushBox("trim", 2.4, 0.2, 3.3, x, 2.8, z);
-        pushBox("glass", 0.12, 1.5, 2.4, x - side * 1.14, 1.35, z);
-        walls.push({ x: x, z: z, w: 2.4, d: 3.2 });
+        pushBox("trim", 2.2, 0.1, 3.0, x, 0.05, z);
+        pushBox("glass", 0.08, 2.25, 2.84, x - side * 1.02, 1.3, z);
+        pushBox("trim", 0.14, 0.45, 2.9, x - side * 1.04, 2.55, z);
+        pushBox("trim", 0.14, 2.3, 0.14, x - side * 1.04, 1.2, z - 1.32);
+        pushBox("trim", 0.14, 2.3, 0.14, x - side * 1.04, 1.2, z + 1.32);
+        pushBox("trim", 0.55, 0.85, 2.2, x - side * 0.35, 0.48, z);
+        pushBox("trim", 0.66, 0.07, 2.4, x - side * 0.35, 0.93, z);
+        pushBox("wood", 0.42, 0.06, 2.5, x + side * 0.52, 0.95, z);
+        pushBox("wood", 0.42, 0.06, 2.5, x + side * 0.52, 1.55, z);
+        for (var gi = 0; gi < 6; gi++) {
+          pushBox(gi % 3 === 0 ? "rust" : (gi % 3 === 1 ? "yellow" : "green"), 0.26, 0.32, 0.34, x + side * 0.5, 1.15, z - 1.02 + gi * 0.41);
+          pushBox(gi % 2 ? "white" : "yellow", 0.24, 0.28, 0.32, x + side * 0.5, 1.74, z - 0.98 + gi * 0.39);
+        }
+        walls.push({ x: x, z: z, w: 2.3, d: 3.2 });
+        walls.push({ x: x - side * 1.04, z: z, w: 0.2, d: 3.0 });
       }
       var sg = signMesh(d[0], 2.5, 0.58, d[1], d[2]);
       sg.mesh.position.set(x - side * (isKiosk ? 1.22 : 1.22), 2.22, z);
@@ -12219,7 +12794,7 @@ window.DRACOLoader = DRACOLoader;
       var wk = mkWorker(x - side * 1.55, z + 0.6, d[3], 0x6b4423, undefined);
       WORKERS.push(wk);
       NAMED_SHOPS.push({ n: d[0], x: x, z: z });
-      addAct(x - side * 1.9, z + 0.6, "🛍️ Shop at " + d[0], function () { toast("🛍️ " + d[0] + " — we dey open, welcome sir!"); });
+      addAct(x - side * 1.9, z + 0.6, "🛍️ Buy at " + d[0], (function (nm) { return function () { shopOpen(nm); }; })(d[0]));
     });
   })();
 
@@ -12265,6 +12840,234 @@ window.DRACOLoader = DRACOLoader;
     chefKnife.visible = on;
     if (on) chefKnife.rotation.z = 0.5 + Math.sin(performance.now() / 110) * 0.7;
   }, 90);
+
+
+  /* ═════════ v38: real human actions (dance, sit, lie down, wave, clap, jump, kneel, bow, stretch, flex, run, meditate, push-ups) ═════════ */
+  var HACT = { cur: "", t: 0 };
+  try { addAct(0, 246.6, "\ud83d\udea7 Estate checkpoint", function () { toast("\ud83d\udea7 Checkpoint: welcome to One Life Estate, sir."); }); } catch (e) {}
+  var ACT_LIST = [
+    ["dance", "🕺", "Dance"], ["sit", "🪑", "Sit down"], ["lie", "🛌", "Lie down"],
+    ["wave", "👋", "Wave"], ["clap", "👏", "Clap"], ["jump", "🤸", "Jump"],
+    ["kneel", "🧎", "Kneel"], ["bow", "🙇", "Bow"], ["stretch", "🙆", "Stretch"],
+    ["flex", "💪", "Flex"], ["run", "🏃", "Run on the spot"], ["meditate", "🧘", "Meditate"],
+    ["cook", "🍳", "Cook — chop & stir"], ["mix", "🥣", "Mix"], ["pushup", "🤜", "Push-ups"], ["stand", "🧍", "Stand normal"]
+  ];
+  var actPickEl = document.getElementById("actPick");
+  function bset2(n, dx, dz, dy) {
+    var b = avBones && avBones[n]; if (!b) return;
+    if (dx !== null && dx !== undefined) b.b.rotation.x = b.rx + dx;
+    if (dz !== null && dz !== undefined) b.b.rotation.z = b.rz + dz;
+    if (dy !== null && dy !== undefined) b.b.rotation.y = b.ry + dy;
+  }
+  function armRaiseZ(n, amt) { var b = avBones && avBones[n]; return b ? -b.rz * amt : 0; }
+  function setAction(nm) {
+    if (!avatarG) { toast("Avatar still loading…"); return; }
+    if (inCar) { toast("Step out of the car first."); return; }
+    HACT.cur = (nm === "stand" ? "" : nm); HACT.t = 0;
+    if (avatarG) { avatarG.rotation.x = 0; avatarG.rotation.z = 0; avatarG.position.set(me.x, me.y, me.z); }
+    var lbl = ""; ACT_LIST.forEach(function (a) { if (a[0] === nm) lbl = a[1] + " " + a[2]; });
+    toast(lbl ? (lbl + " — walk to stop.") : "🧍 Standing normally.");
+    var m = document.getElementById("actM"); if (m) m.remove();
+  }
+  function poseAction(tt, dt, moving) {
+    if (!avatarG || inCar || window.__inJet || riding) return;
+    if (HACT.cur && moving) { HACT.cur = ""; HACT.t = 0; avatarG.rotation.x = 0; avatarG.rotation.z = 0; toast("🧍 Back to walking."); return; }
+    if (!HACT.cur) return;
+    HACT.t += dt;
+    var t = HACT.t, f = tt * 8, s = Math.sin, c = Math.cos, A = armRaiseZ;
+    avatarG.position.set(me.x, me.y, me.z);
+    avatarG.rotation.y = me.heading; avatarG.rotation.x = 0; avatarG.rotation.z = 0;
+    if (HACT.cur === "dance") {
+      avatarG.rotation.y = me.heading + s(f * 0.5) * 0.5;
+      avatarG.rotation.z = s(f) * 0.09;
+      avatarG.position.y = me.y + Math.abs(s(f)) * 0.13;
+      bset2("LeftArm", -0.5 + s(f) * 0.5, A("LeftArm", 0.55 + 0.45 * s(f)), null);
+      bset2("RightArm", -0.5 - s(f) * 0.5, A("RightArm", 0.55 - 0.45 * s(f)), null);
+      bset2("LeftForeArm", -0.9 + s(f * 2) * 0.5, null, null);
+      bset2("RightForeArm", -0.9 - s(f * 2) * 0.5, null, null);
+      bset2("LeftUpLeg", -0.35 * Math.max(0, s(f)), null, null);
+      bset2("RightUpLeg", -0.35 * Math.max(0, -s(f)), null, null);
+      bset2("LeftLeg", 0.55 * Math.max(0, s(f)), null, null);
+      bset2("RightLeg", 0.55 * Math.max(0, -s(f)), null, null);
+      bset2("Spine", 0, s(f) * 0.12, s(f) * 0.18);
+      bset2("Spine2", 0, s(f) * 0.10, s(f * 0.5) * 0.12);
+      bset2("Head", 0, s(f + 1) * 0.16, s(f) * 0.15);
+    } else if (HACT.cur === "sit") {
+      avatarG.position.y = me.y - 0.52;
+      bset2("LeftUpLeg", -1.45, null, null); bset2("RightUpLeg", -1.45, null, null);
+      bset2("LeftLeg", 1.4, null, null); bset2("RightLeg", 1.4, null, null);
+      bset2("LeftArm", -0.6, A("LeftArm", 0.22), null); bset2("RightArm", -0.6, A("RightArm", 0.22), null);
+      bset2("LeftForeArm", -0.85, null, null); bset2("RightForeArm", -0.85, null, null);
+      bset2("Spine", 0.06, null, null);
+    } else if (HACT.cur === "lie") {
+      avatarG.position.set(me.x + Math.sin(me.heading) * 0.85, me.y + 0.2, me.z + Math.cos(me.heading) * 0.85);
+      avatarG.rotation.x = -Math.PI / 2;
+      bset2("LeftArm", 0, A("LeftArm", -0.06), null); bset2("RightArm", 0, A("RightArm", -0.06), null);
+      bset2("LeftUpLeg", 0, null, null); bset2("RightUpLeg", 0, null, null);
+      bset2("LeftLeg", 0, null, null); bset2("RightLeg", 0, null, null);
+      bset2("Spine", 0.03 + s(tt * 1.6) * 0.02, null, null);
+    } else if (HACT.cur === "wave") {
+      bset2("RightArm", -0.1, A("RightArm", 1.18) + s(tt * 10) * 0.22, null);
+      bset2("RightForeArm", 0, A("RightForeArm", 0.5) + s(tt * 10 + 0.6) * 0.35, null);
+      bset2("Spine2", 0, null, s(tt * 5) * 0.06);
+      bset2("Head", 0, s(tt * 5) * 0.08, null);
+    } else if (HACT.cur === "clap") {
+      bset2("LeftArm", -1.15, A("LeftArm", 0.25), null); bset2("RightArm", -1.15, A("RightArm", 0.25), null);
+      var cl = Math.abs(s(tt * 12));
+      bset2("LeftForeArm", -0.7, A("LeftForeArm", 0.45 + 0.25 * cl), null);
+      bset2("RightForeArm", -0.7, A("RightForeArm", 0.45 + 0.25 * cl), null);
+      avatarG.position.y = me.y + Math.abs(s(tt * 12)) * 0.02;
+    } else if (HACT.cur === "jump") {
+      var p = (HACT.t % 0.9) / 0.9, q = p < 0.75 ? p / 0.75 : 0;
+      var jy = q ? s(q * Math.PI) : 0;
+      avatarG.position.y = me.y + jy * 0.55;
+      bset2("LeftUpLeg", -0.5 * jy, null, null); bset2("RightUpLeg", -0.5 * jy, null, null);
+      bset2("LeftLeg", 0.85 * jy, null, null); bset2("RightLeg", 0.85 * jy, null, null);
+      bset2("LeftArm", 0, A("LeftArm", 1.15 * jy + 0.12), null);
+      bset2("RightArm", 0, A("RightArm", 1.15 * jy + 0.12), null);
+      bset2("Spine", 0.12 * jy, null, null);
+    } else if (HACT.cur === "kneel") {
+      avatarG.position.y = me.y - 0.5;
+      bset2("LeftUpLeg", -0.25, null, null); bset2("LeftLeg", 1.55, null, null);
+      bset2("RightUpLeg", -1.45, null, null); bset2("RightLeg", 1.35, null, null);
+      bset2("LeftArm", -0.25, A("LeftArm", 0.12), null); bset2("RightArm", -0.25, A("RightArm", 0.12), null);
+      bset2("Spine", 0.12, null, null);
+      bset2("Head", 0.1 + s(tt * 1.8) * 0.04, null, null);
+    } else if (HACT.cur === "bow") {
+      var bw = 0.55 + 0.35 * Math.max(0, s(HACT.t * 1.7 - 1.2));
+      bset2("Spine", bw * 0.55, null, null); bset2("Spine2", bw * 0.5, null, null);
+      bset2("Head", bw * 0.28, null, null);
+      bset2("LeftArm", -0.3, A("LeftArm", 0.12), null); bset2("RightArm", -0.3, A("RightArm", 0.12), null);
+    } else if (HACT.cur === "stretch") {
+      var st2 = 0.5 + 0.5 * s(HACT.t * 1.4);
+      bset2("LeftArm", 0, A("LeftArm", 1.0 + 0.35 * st2), null);
+      bset2("RightArm", 0, A("RightArm", 1.0 + 0.35 * st2), null);
+      bset2("Spine", -0.22 * st2, null, null); bset2("Spine2", -0.12 * st2, null, null);
+      bset2("Head", -0.14 * st2, null, null);
+      avatarG.position.y = me.y + 0.03 * st2;
+    } else if (HACT.cur === "flex") {
+      var fx = 0.5 + 0.5 * s(HACT.t * 2.2);
+      bset2("LeftArm", -0.1, A("LeftArm", 0.85), null); bset2("RightArm", -0.1, A("RightArm", 0.85), null);
+      bset2("LeftForeArm", -1.7 - 0.35 * fx, null, null); bset2("RightForeArm", -1.7 - 0.35 * fx, null, null);
+      bset2("Spine2", 0, null, s(HACT.t * 2.2) * 0.08);
+      bset2("Head", 0, s(HACT.t * 2.2) * 0.1, null);
+    } else if (HACT.cur === "run") {
+      var rf = tt * 13;
+      avatarG.position.y = me.y + Math.abs(s(rf)) * 0.09;
+      bset2("LeftUpLeg", -0.85 * s(rf), null, null); bset2("RightUpLeg", 0.85 * s(rf), null, null);
+      bset2("LeftLeg", Math.max(0, -s(rf)) * 1.3, null, null); bset2("RightLeg", Math.max(0, s(rf)) * 1.3, null, null);
+      bset2("LeftArm", 0.85 * s(rf), A("LeftArm", 0.12), null); bset2("RightArm", -0.85 * s(rf), A("RightArm", 0.12), null);
+      bset2("LeftForeArm", -1.25, null, null); bset2("RightForeArm", -1.25, null, null);
+      bset2("Spine", 0.22, null, 0);
+    } else if (HACT.cur === "meditate") {
+      var mb = 0.5 + 0.5 * s(tt * 1.5);
+      avatarG.position.y = me.y - 0.56;
+      bset2("LeftUpLeg", -1.4, null, 0.5); bset2("RightUpLeg", -1.4, null, -0.5);
+      bset2("LeftLeg", 1.5, null, 0.5); bset2("RightLeg", 1.5, null, -0.5);
+      bset2("LeftArm", -0.55, A("LeftArm", 0.3), null); bset2("RightArm", -0.55, A("RightArm", 0.3), null);
+      bset2("LeftForeArm", -0.75, A("LeftForeArm", 0.2), null); bset2("RightForeArm", -0.75, A("RightForeArm", 0.2), null);
+      bset2("Spine", 0.04 - mb * 0.05, null, null); bset2("Spine2", -mb * 0.04, null, null);
+      bset2("Head", 0.08, null, null);
+    } else if (HACT.cur === "cook") {
+      var ch = 0.5 + 0.5 * s(tt * 6.5);
+      bset2("RightArm", 0.62, A("RightArm", 0.55), null);
+      bset2("RightForeArm", -0.85 - 0.55 * ch, null, null);
+      bset2("LeftArm", 0.5, A("LeftArm", 0.55), null);
+      bset2("LeftForeArm", -0.95, null, null);
+      bset2("Spine", 0.16, null, null); bset2("Spine2", 0.12, null, null);
+      bset2("Head", 0.3, null, null);
+    } else if (HACT.cur === "mix") {
+      var mxa = tt * 4.2;
+      bset2("RightArm", 0.5 + s(mxa) * 0.12, A("RightArm", 0.6), null);
+      bset2("RightForeArm", -0.9 + c(mxa) * 0.22, null, null);
+      bset2("LeftArm", 0.45, A("LeftArm", 0.55), null);
+      bset2("LeftForeArm", -0.9, null, null);
+      bset2("Spine", 0.12, null, 0.05 * s(mxa));
+    } else if (HACT.cur === "pushup") {
+      var pu = 0.5 + 0.5 * s(tt * 3.4);
+      avatarG.position.set(me.x + Math.sin(me.heading) * 0.85, me.y + 0.26 + pu * 0.2, me.z + Math.cos(me.heading) * 0.85);
+      avatarG.rotation.x = -Math.PI / 2 + 0.1;
+      bset2("LeftArm", -0.5 - pu * 0.55, A("LeftArm", 0.55), null);
+      bset2("RightArm", -0.5 - pu * 0.55, A("RightArm", 0.55), null);
+      bset2("LeftForeArm", -0.9 * pu, null, null); bset2("RightForeArm", -0.9 * pu, null, null);
+      bset2("LeftUpLeg", 0, null, null); bset2("RightUpLeg", 0, null, null);
+    }
+  }
+  window.__actions = {
+    list: function () { return ACT_LIST.map(function (a) { return a[0]; }); },
+    cur: function () { return HACT.cur; },
+    set: setAction,
+    tips: function () { return { armL: avBones && avBones.LeftArm ? avBones.LeftArm.b.rotation.toArray().slice(0, 3) : null, restL: avBones && avBones.LeftArm ? [avBones.LeftArm.rx, avBones.LeftArm.ry, avBones.LeftArm.rz] : null, restR: avBones && avBones.RightArm ? [avBones.RightArm.rx, avBones.RightArm.ry, avBones.RightArm.rz] : null, ul: avBones && avBones.LeftUpLeg ? [avBones.LeftUpLeg.rx, avBones.LeftUpLeg.rz] : null }; }
+  };
+  function jumpToSpot(x, z, label) {
+    closePhone();
+    var m = document.getElementById("wnM"); if (m) m.remove();
+    fadeTo(function () {
+      me.x = x; me.z = z; me.y = 0; inCar = false; inside = false;
+      camYaw = camYawGoal = Math.PI;
+      if (label) toast(label);
+    });
+  }
+  function whatsNewOpen() {
+    if (document.getElementById("wnM")) return;
+    var d = document.createElement("div"); d.id = "wnM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:330px;max-height:84vh;overflow:auto";
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>✨ What's new — v43</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v43: real animated sea waves · Third Mainland Bridge + Eko Island lighthouse (drive across) · every street named on the map · tap a state twice to fly · Balogun Beach Market stalls — bodyguards carry your bags · v42: mirrors ON in car, bodyguards swim in the sea, shop names on map, driver drives you to your mark, &quot;Go buy for me&quot;</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 10px'>Real human actions: 🕺 dance, 🪑 sit down, 🛌 lie down, 👋 wave, 👏 clap, 🤸 jump, 🧎 kneel, 🙇 bow, 🙆 stretch, 💪 flex, 🏃 run, 🧘 meditate, 🤜 push-ups. High-speed steering fixed.</p>" +
+      "<p style='font-weight:700;margin:10px 0 6px;font-size:13px'>Tap to see everything I added:</p>" +
+      "<button data-j='0,102' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f9d63;color:#fff;font-weight:700'>🛍️ 15 named shops street</button>" +
+      "<button data-j='-6.4,118' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#b7791f;color:#fff;font-weight:700'>🧑‍🍳 Chef cooking set</button>" +
+      "<button data-j='0,258' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#2c5aa0;color:#fff;font-weight:700'>🏠 My house + 🚗 MY GARAGE</button>" +
+      "<button data-j='6.4,260' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#c0392b;color:#fff;font-weight:700'>👷 Constructor</button>" +
+      "<button data-j='0,-246' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#33414f;color:#fff;font-weight:700'>✈️ Airport — watch a plane land</button>" +
+      "<button id='wnCars' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#6b21a8;color:#fff;font-weight:700'>🚘 Pick my car / call driver</button>" +
+      "<button id='wnActs' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#0e7a5f;color:#fff;font-weight:700'>🕺 Human actions menu</button>" +
+      "<button data-j='0,247' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#7a1f1f;color:#fff;font-weight:700'>🚧 Estate checkpoint + street of houses</button>" +
+      "<button id='wnClose' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-j]"), function (el) {
+      el.addEventListener("click", function () {
+        var p = el.getAttribute("data-j").split(",");
+        jumpToSpot(+p[0], +p[1], el.textContent);
+      });
+    });
+    document.getElementById("wnCars").addEventListener("click", function () { d.remove(); openPhone("store"); });
+    document.getElementById("wnActs").addEventListener("click", function () { d.remove(); actionsOpen(); });
+    document.getElementById("wnClose").addEventListener("click", function () { d.remove(); });
+  }
+  function actionsOpen() {
+    if (inCar) { toast("Step out of the car first."); return; }
+    if (document.getElementById("actM")) return;
+    var d = document.createElement("div"); d.id = "actM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:320px;max-height:84vh;overflow:auto";
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>🕺 Human actions</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 10px'>Tap one — your character does it for real. Walk to stop.</p>" +
+      "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>" +
+      ACT_LIST.map(function (a) {
+        var on = (a[0] === HACT.cur) || (a[0] === "stand" && !HACT.cur);
+        return "<button data-act='" + a[0] + "' style='padding:10px 8px;border:0;border-radius:10px;font-weight:700;font-size:13px;background:" + (on ? "#1f9d63" : "#232c37") + ";color:#fff'>" + a[1] + " " + a[2] + "</button>";
+      }).join("") + "</div>" +
+      "<button id='actClose' style='width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-act]"), function (el) {
+      el.addEventListener("click", function () { setAction(el.getAttribute("data-act")); });
+    });
+    document.getElementById("actClose").addEventListener("click", function () { d.remove(); });
+  }
+  window.__whatsNew = whatsNewOpen;
+  window.__actionsOpen = actionsOpen;
+  var phNewEl0 = document.getElementById("phNew");
+  if (phNewEl0) {
+    var phNewClone = phNewEl0.cloneNode(true);
+    phNewEl0.parentNode.replaceChild(phNewClone, phNewEl0);
+    phNewClone.addEventListener("click", function () { whatsNewOpen(); });
+  }
+  var actPickEl0 = document.getElementById("actPick");
+  if (actPickEl0) actPickEl0.addEventListener("click", function () { actionsOpen(); });
 
   applySet();
   if (homeTier > 0) buildHome(homeTier);

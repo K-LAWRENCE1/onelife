@@ -1,31 +1,35 @@
-LAGOS LIFE — v37 (index.html)
-════════════════════════════════════════
+ONE LIFE v43 — COMPLETE PACKAGE (one upload: replace index.html)
+==================================================================
+Everything from v39-v42 plus the rest of the list:
 
-HOW TO PUT IT LIVE
-1. Download + unzip this file → you get index.html
-2. Open github.com/K-LAWRENCE1/onelife
-3. Tap index.html → pencil (edit) → select all → paste the new file → Commit changes
-4. Wait ~1 minute, open https://k-lawrence1.github.io/onelife/?v=37 and hard-refresh
+v43 (items 5-9 finished)
+- Real waves: the sea is now a real animated water surface (moving
+  swells + recomputed shading, foam lines still roll on the shore).
+- Third Mainland Bridge: drive west off Elegushi Beach across a real
+  bridge (rails + lamps) to EKO ISLAND with a 36m red/white lighthouse
+  you can walk up to. On the map too.
+- Every street named on the big map (all avenues + all cross streets,
+  name stays the same along the street, matches the street the game
+  tells you in Driver/phone).
+- Travel: tap a state once to pick it, tap it again (or the fly button)
+  to fly. All 36 states + FCT are on the grid.
+- Balogun Beach Market: 4 stalls on the sand by the beach — tap the
+  market sign, pick items (tomatoes, pepper, fish, plantain, oranges,
+  beans). Each bag is handed to a bodyguard — you SEE the green bag in
+  his hand as he follows you.
+- More places: bridge, island, lighthouse, market fill the empty west.
 
-WHAT'S NEW IN v37
-- NAMED SHOPS FILL THE STREET: 15 named shops now line the street with signs, glass
-  fronts, shopkeepers and tap-to-shop actions: Mama Chinedu Foods, Ebeano Supermarket,
-  Chicken Republic, Tasty Fried Rice, Blessed Pure Water, Amaka Fashion & Ankara,
-  Chidi Phone & Accessories, Ojuelegba Pharmacy, Musa Barbers & Salon, Golden Loaf
-  Bakery, Adebayo Electronics, Grace Hair & Beauty + the old kiosks got names too.
-- SHOP NAMES ON THE MAP: every named shop now shows its name + dot on the Lagos map.
-- 3D CHEF COOKING: when you tap "Cook with the chef" at the market, the chef in the
-  world now has a kitchen table, pot with steaming puffs and a chopping knife swinging.
+v42 (included)
+- Car mirrors (3) reflect the road behind, ON by default in a car.
+- Bodyguards swim in the sea (flat swimming pose, arm strokes, kick).
+- Shop + landmark names on the big map.
+- Phone > Driver: "Driver, drive me to my mark" takes you there.
+- Bodyguard command "Go buy for me".
+v41 and earlier (included): 3-floor mansion + lift + stairs, wardrobe,
+glass shops with buy menus, pantry cooking, estate, 5-car garage,
+escort garage, GTA-6 style map, 36 states, jet, beach, etc.
 
-CARRIED FROM v36
-- Driver picks the car (Maps, 36 states) — Musa brings any of your 5 cars to you
-- Shops with glass cases + 3D workers, chef cook steps (Hunger +45)
-- Bodyguard voice commands, constructor on land (450k / 800k / 1.2M)
-- 5 real-looking car models + door-open animation on every car
-- Escort convoy, market food bag, neighbour houses, airport plane landing
-- House + MY GARAGE 3D detail, 36-state flying, big map, wardrobe, swimming
-
-NOT POSSIBLE (honest)
-- Exact real-brand car bodies/badges (Mercedes GLE 63, Lexus, Lamborghini, Supra):
-  exact brand models are licensed — not free/loadable for a GitHub Pages game.
-  The 5 models are CC0 look-alikes from tevy.dev.
+HONEST LIMITS (cannot be done in a single HTML file)
+- licensed photoreal Ferrari/Lambo/Lexus/Supra models and true 4K art
+- every inch of the city filled — the map is large; more districts can
+  keep being added in future builds.
