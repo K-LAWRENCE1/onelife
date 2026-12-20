@@ -7603,6 +7603,55 @@ window.DRACOLoader = DRACOLoader;
     box(MATS.tank, 1.8, 1.8, 1.8, bx - 2.5, levels * fh + 1.2, bz2 - 2);
     box(MATS.trim, 0.5, 1.9, 0.5, bx - 2.4, 0.95, 264);
     box(MATS.trim, 0.5, 1.9, 0.5, bx + 2.4, 0.95, 264);
+    /* v35 detail: corner columns, window frames, balconies, porch, parapet, solar */
+    [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(function (c) {
+      box(MATS.trim, 0.55, levels * fh, 0.55, bx + c[0], levels * fh / 2, bz2 + c[1]);
+    });
+    for (var l3 = 0; l3 < levels; l3++) {
+      var y3 = l3 * fh;
+      for (var i3 = 0; i3 < 2; i3++) {
+        var wx3 = bx + (i3 === 0 ? -2.6 : 2.6);
+        if (!(l3 === 0 && i3 === 0)) {
+          box(MATS.trim, 2.0, 0.1, 0.2, wx3, y3 + 2.62, bz2 + d / 2 + 0.08);
+          box(MATS.trim, 0.12, 1.45, 0.2, wx3 - 0.96, y3 + 1.9, bz2 + d / 2 + 0.08);
+          box(MATS.trim, 0.12, 1.45, 0.2, wx3 + 0.96, y3 + 1.9, bz2 + d / 2 + 0.08);
+        }
+      }
+      if (l3 > 0) {
+        box(MATS.walk, 4.8, 0.16, 1.5, bx, y3 + 0.02, bz2 - d / 2 - 0.75);
+        box(MATS.glass, 4.6, 0.9, 0.08, bx, y3 + 0.62, bz2 - d / 2 - 1.42);
+        box(MATS.trim, 4.8, 0.09, 0.14, bx, y3 + 1.1, bz2 - d / 2 - 1.42);
+      }
+    }
+    box(MATS.walk, 4.8, 0.22, 2.2, bx, 0.11, bz2 - d / 2 - 1.2);
+    box(MATS.walk, 3.4, 0.14, 0.9, bx, 0.07, bz2 - d / 2 - 2.5);
+    box(MATS.trim, w + 0.9, 0.7, 0.34, bx, levels * fh + 0.65, bz2 + d / 2 + 0.05);
+    box(MATS.trim, 0.34, 0.7, d + 0.9, bx + w / 2 + 0.05, levels * fh + 0.65, bz2);
+    box(MATS.trim, 0.34, 0.7, d + 0.9, bx - w / 2 - 0.05, levels * fh + 0.65, bz2);
+    box(MATS.dark, 3.2, 0.12, 1.9, bx + 1.7, levels * fh + 0.5, bz2 + 1.2);
+    box(MATS.glassLit, 3.0, 0.06, 1.7, bx + 1.7, levels * fh + 0.6, bz2 + 1.2);
+    /* v35: 3D garage beside the house (open front, shutter, workbench, sign) */
+    var gX = 8.9, gZ = bz2, gW = 6.2, gD = 6.8, gH = 3.0;
+    box(MATS.walk, gW + 0.6, 0.16, gD + 0.6, gX, 0.08, gZ);
+    box(MATS.wallB, gW, gH, 0.3, gX, gH / 2, gZ + gD / 2);
+    box(MATS.wallB, 0.3, gH, gD, gX - gW / 2, gH / 2, gZ);
+    box(MATS.wallB, 0.3, gH, gD, gX + gW / 2, gH / 2, gZ);
+    box(MATS.trim, gW + 0.7, 0.26, gD + 0.7, gX, gH + 0.13, gZ);
+    box(MATS.rust, gW + 0.35, 0.12, 1.2, gX, gH + 0.35, gZ - gD / 2 - 0.3);
+    box(MATS.trim, 0.34, gH, 0.34, gX - gW / 2 + 0.2, gH / 2, gZ - gD / 2);
+    box(MATS.trim, 0.34, gH, 0.34, gX + gW / 2 - 0.2, gH / 2, gZ - gD / 2);
+    box(MATS.dark, gW - 0.7, 0.5, 0.12, gX, gH - 0.35, gZ - gD / 2 + 0.05);
+    box(MATS.trim, gW - 0.4, 0.14, 0.16, gX, 2.2, gZ - gD / 2);
+    box(MATS.glass, 2.0, 1.0, 0.1, gX + 0.4, 1.9, gZ + gD / 2 - 0.2);
+    box(MATS.wood || MATS.trim, 2.2, 0.1, 0.8, gX - 1.2, 0.95, gZ + gD / 2 - 0.6);
+    box(MATS.dark, 0.12, 0.95, 0.7, gX - 2.2, 0.48, gZ + gD / 2 - 0.6);
+    box(MATS.dark, 0.12, 0.95, 0.7, gX - 0.2, 0.48, gZ + gD / 2 - 0.6);
+    try {
+      var gs = signMesh("MY GARAGE", 4.6, 0.8, "#101820", "#e8d27a");
+      gs.mesh.position.set(gX, gH + 0.62, gZ - gD / 2 - 0.1);
+      gs.mesh.rotation.y = Math.PI;
+      homeGroup.add(gs.mesh);
+    } catch (eG) {}
     scene.add(homeGroup);
     homeWalls.push({ x: bx, z: bz2, w: w + 0.4, d: d + 0.4 });
   }
@@ -7939,6 +7988,21 @@ window.DRACOLoader = DRACOLoader;
     g.fillStyle = "#1B4DE4"; g.beginPath(); g.moveTo(0, -8 * detail); g.lineTo(6 * detail, 6 * detail); g.lineTo(0, 3 * detail); g.lineTo(-6 * detail, 6 * detail); g.closePath(); g.fill();
     g.restore();
     g.fillStyle = "#1B4DE4"; g.beginPath(); g.arc(px(gx2), pz(gz2), Math.max(2, 3 * detail), 0, 6.3); g.fill();
+    // walking trail (a trace line, not a string of dots)
+    var trail = window.__trail || [];
+    if (trail.length > 1) {
+      g.save(); g.strokeStyle = "rgba(27,77,228,.45)"; g.lineWidth = Math.max(2, 2.4 * detail); g.lineJoin = "round";
+      g.beginPath(); g.moveTo(px(trail[0].x), pz(trail[0].z));
+      for (var ti = 1; ti < trail.length; ti++) g.lineTo(px(trail[ti].x), pz(trail[ti].z));
+      g.stroke(); g.restore();
+    }
+    // route trace from you to the marked destination
+    if (window.__dest) {
+      var dtx = px(window.__dest.x), dtz = pz(window.__dest.z);
+      g.save(); g.strokeStyle = "#f59e0b"; g.lineWidth = Math.max(2, 2.6 * detail); g.setLineDash([8 * detail, 6 * detail]);
+      g.beginPath(); g.moveTo(px(gx2), pz(gz2)); g.lineTo(dtx, dtz); g.stroke(); g.restore();
+      g.fillStyle = "#b91c1c"; g.beginPath(); g.arc(dtx, dtz, Math.max(4, 6 * detail), 0, 6.3); g.fill();
+    }
   }
   /* ---- floating minimap + full-screen map ---- */
   var miniCv = document.getElementById("miniMap"), bigWrap = document.getElementById("bigMapWrap"), bigCv = document.getElementById("bigMapCv"), bigOpen = false;
@@ -7948,14 +8012,15 @@ window.DRACOLoader = DRACOLoader;
     var wx = inCar ? carX : me.x, wz = inCar ? carZ : me.z;
     drawWorldMap(g, Wm, Hm, wx, wz, 2.1, 0.9);
   }
+  var bigCx = 0, bigCz = 0, bigZoom = 1;
   function drawBigMap() {
     if (!bigCv) return;
     var Wm = bigCv.width = bigCv.clientWidth || window.innerWidth, Hm = bigCv.height = bigCv.clientHeight || window.innerHeight;
     var g = bigCv.getContext("2d");
-    var bsc = Math.max(Wm, Hm) / 1000;
-    drawWorldMap(g, Wm, Hm, 0, 0, bsc, 1.4);
+    var bsc = Math.max(Wm, Hm) / 1000 * bigZoom;
+    drawWorldMap(g, Wm, Hm, bigCx, bigCz, bsc, 1.4);
     var inf = document.getElementById("bigMapInfo");
-    if (inf) inf.textContent = "You are on " + cityStreetNear(inCar ? carX : me.x, inCar ? carZ : me.z) + " \u00b7 tap the map to set a destination";
+    if (inf) inf.textContent = "Drag to move the map \u00b7 tap to set a destination \u00b7 " + (window.__dest ? "Target: " + window.__dest.n : "no destination yet");
   }
   function openBigMap() {
     if (!bigWrap) return;
@@ -7967,17 +8032,39 @@ window.DRACOLoader = DRACOLoader;
   if (mapBtn2) mapBtn2.addEventListener("click", function (e) { e.stopPropagation(); openBigMap(); });
   var bigClose = document.getElementById("bigMapClose");
   if (bigClose) bigClose.addEventListener("click", function (e) { e.stopPropagation(); closeBigMap(); });
-  if (bigCv) bigCv.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation();
-    var r = bigCv.getBoundingClientRect(), Wm = bigCv.width, Hm = bigCv.height;
-    var s = Math.max(Wm, Hm) / 1000;
-    var wxp = (e.clientX - r.left - Wm / 2) / s, wzp = (e.clientY - r.top - Hm / 2) / s;
-    var nm = cityStreetNear(wxp, wzp);
-    CITY_PINS.push({ x: +wxp.toFixed(1), z: +wzp.toFixed(1), n: nm });
-    saveCityPins(); drawBigMap();
-    window.__dest = { x: wxp, z: wzp, n: nm };
-    if (typeof toast === "function") toast("\ud83d\udccd " + nm + " \u2014 tap Go there");
-  });
+  if (bigCv) {
+    var bPan = null;
+    bigCv.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      bPan = { x: e.clientX, y: e.clientY, cx: bigCx, cz: bigCz, moved: false };
+    });
+    bigCv.addEventListener("pointermove", function (e) {
+      if (!bPan) return;
+      var dx = e.clientX - bPan.x, dy = e.clientY - bPan.y;
+      if (!bPan.moved && Math.abs(dx) + Math.abs(dy) > 8) bPan.moved = true;
+      if (bPan.moved) {
+        var Wm = bigCv.width, Hm = bigCv.height, sc = Math.max(Wm, Hm) / 1000 * bigZoom;
+        bigCx = bPan.cx - dx / sc; bigCz = bPan.cz - dy / sc;
+        drawBigMap();
+      }
+    });
+    function bigMapTap(e) {
+      if (!bPan) return;
+      var wasTap = !bPan.moved; bPan = null;
+      if (!wasTap) return;
+      var r = bigCv.getBoundingClientRect(), Wm = bigCv.width, Hm = bigCv.height;
+      var sc = Math.max(Wm, Hm) / 1000 * bigZoom;
+      var wxp = bigCx + (e.clientX - r.left - Wm / 2) / sc, wzp = bigCz + (e.clientY - r.top - Hm / 2) / sc;
+      var nm = cityStreetNear(wxp, wzp);
+      CITY_PINS.push({ x: +wxp.toFixed(1), z: +wzp.toFixed(1), n: nm });
+      if (CITY_PINS.length > 40) CITY_PINS.splice(0, CITY_PINS.length - 40);
+      saveCityPins(); drawBigMap();
+      window.__dest = { x: wxp, z: wzp, n: nm };
+      if (typeof toast === "function") toast("\ud83d\udccd " + nm + " \u2014 tap Go there");
+    }
+    bigCv.addEventListener("pointerup", bigMapTap);
+    bigCv.addEventListener("pointercancel", function () { bPan = null; });
+  }
   var bigGo = document.getElementById("bigMapGo");
   if (bigGo) bigGo.addEventListener("click", function (e) {
     e.stopPropagation();
@@ -7990,7 +8077,16 @@ window.DRACOLoader = DRACOLoader;
     });
   });
   window.addEventListener("resize", function () { if (bigOpen) drawBigMap(); });
-  setInterval(function () { if (!bigOpen) drawMiniMap(); }, 260);
+  setInterval(function () {
+    if (!bigOpen) drawMiniMap();
+    var tp = window.__trail || (window.__trail = []);
+    var tpx = inCar ? carX : me.x, tpz = inCar ? carZ : me.z, tl = tp[tp.length - 1];
+    if (!tl || Math.abs(tpx - tl.x) + Math.abs(tpz - tl.z) > 2.4) {
+      tp.push({ x: tpx, z: tpz });
+      if (tp.length > 420) tp.shift();
+      if (bigOpen) drawBigMap();
+    }
+  }, 260);
 
   /* ═════════ One Life Estate + Mansion (south end) ═════════ */
   var estGateT = 0, estDoorT = 0, estGarT = 0, estGreet = 0;
@@ -8012,6 +8108,23 @@ window.DRACOLoader = DRACOLoader;
     [-6.6, 6.6].forEach(function (gx) { B("trim", 1.1, 3.6, 1.1, gx, 1.8, Z0); B("dark", 1.35, 0.25, 1.35, gx, 3.7, Z0); C(gx, Z0, 1.1, 1.1); });
     var es = signMesh("ONE LIFE ESTATE", 8.6, 1.5, "#0e1e3a", "#ffd867");
     es.mesh.position.set(0, 4.6, Z0 + 0.12); scene.add(es.mesh);
+      /* v34: neighbour houses beside the estate */
+      [[44, 300, 0xd8d2c6, 0xa6392f], [-44, 300, 0xd6d9de, 0x3d5a80], [44, 340, 0xe0d1b2, 0x8a5a2a], [-44, 340, 0xcfd6c8, 0x2f6b45]].forEach(function (h) {
+        var hx = h[0], hz = h[1];
+        var body = new THREE.Mesh(new THREE.BoxGeometry(12, 6.4, 14), mat(h[2], 0.85));
+        body.position.set(hx, 3.2, hz); body.castShadow = true; body.receiveShadow = true; scene.add(body);
+        var roof = new THREE.Mesh(new THREE.ConeGeometry(10.4, 2.2, 4), mat(h[3], 0.8));
+        roof.position.set(hx, 7.5, hz); roof.rotation.y = Math.PI / 4; roof.castShadow = true; scene.add(roof);
+        var gate = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 0.18), mat(0x2a2018, 0.6));
+        gate.position.set(hx, 1.3, hz - 7.05); scene.add(gate);
+        [[-4.2, -7.02], [4.2, -7.02]].forEach(function (w) {
+          var win = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 0.12), mat(0x1f3448, 0.2, 0.4));
+          win.position.set(hx + w[0], 4.4, hz + w[1]); scene.add(win);
+        });
+        walls.push({ x: hx, z: hz, w: 12, d: 14 });
+        var hs = signMesh("Neighbour \u00b7 One Life Estate", 4.2, 0.7, "#20303f", "#fff2c8");
+        hs.mesh.position.set(hx, 5.4, hz - 7.15); hs.mesh.rotation.y = Math.PI; scene.add(hs.mesh);
+      });
     // automatic sliding gate leaves
     var gm = mat(0x1d232b, 0.45, 0.75), gold = mat(0xc79a2e, 0.35, 0.85);
     [-1, 1].forEach(function (sd) {
@@ -8839,6 +8952,7 @@ window.DRACOLoader = DRACOLoader;
         fleetDims[f.key] = { w: box.max.x - box.min.x, h: box.max.y - box.min.y, l: box.max.z - box.min.z };
         for (var i = 0; i < cars.length; i++) applyFleetModel(cars[i]);
         for (var pi = 0; pi < parkedCars.length; pi++) applyFleetModel(parkedCars[pi]);
+        try { refreshMyCarModel(); } catch (e4) {}
         window.__fleetLoaded = (window.__fleetLoaded || 0) + 1;
       }, undefined, function (e) { window.__fleetErr = (window.__fleetErr || "") + f.key + " "; });
     });
@@ -8850,6 +8964,7 @@ window.DRACOLoader = DRACOLoader;
   var CAMNAMES = ["chase", "close", "bonnet", "wide", "driver's eyes", "inside cabin"];
   var gear = "D", wheelAngle = 0, wheelDrag = null, spinAng = 0, MAXWHEEL = Math.PI * 40, WHEEL_LOCK = Math.PI * 1.25;
   var heroParts = null, heroSwQ = null, heroSwAxis = null, handsG = null, mirOn = false;
+  var carDoorOpen = 0, carDoorTarget = 0, carDoorBusy = false;
   var mirCams = [new THREE.PerspectiveCamera(58, 1.6, 0.1, 450), new THREE.PerspectiveCamera(58, 1.6, 0.1, 450), new THREE.PerspectiveCamera(58, 1.6, 0.1, 450)];
   function spawnMyCar() {
     if (myCarG) return;
@@ -8857,10 +8972,217 @@ window.DRACOLoader = DRACOLoader;
     myCarG = made.g;
     myCarG.position.set(carX, 0, carZ);
     myCarG.rotation.y = carAng;
-    if (realCarProto) putRealCar(myCarG);
+    refreshMyCarModel();
     bindHeroParts();
   }
+  /* v33: my garage — 5 cars, own top speed + own engine note */
+  var MYCARS = [
+    { id: "ferrari", n: "Ferrari", top: 230, eng: 96, key: "", len: 4.5 },
+    { id: "benz", n: "Mercedes-Benz", top: 190, eng: 62, key: "execSedanHD", paint: 0x11141a, len: 4.65, glb: "https://tevy.dev/models/suv/v1/lod1.glb" },
+    { id: "lexus", n: "Lexus", top: 180, eng: 58, key: "execSaloon", paint: 0xf1f3f5, len: 4.8, glb: "https://tevy.dev/models/electric-gt/v1/lod1.glb" },
+    { id: "lambo", n: "Lamborghini", top: 230, eng: 118, key: "gtCoupe", paint: 0xf2c21a, len: 4.6, glb: "https://tevy.dev/models/supercar/v2/lod1.glb" },
+    { id: "supra", n: "Toyota Supra", top: 200, eng: 92, key: "trackCoupe", paint: 0xd92d20, len: 4.7, glb: "https://tevy.dev/models/classic-coupe/v1/lod1.glb" }
+  ];
+  function myCarSpec() {
+    var id = "ferrari";
+    try { id = localStorage.getItem("onelife_carmodel") || "ferrari"; } catch (e) {}
+    for (var i = 0; i < MYCARS.length; i++) if (MYCARS[i].id === id) return MYCARS[i];
+    return MYCARS[0];
+  }
+  function refreshMyCarModel() {
+    if (!myCarG) return;
+    var sp = myCarSpec();
+    if (carGLBProtos && carGLBProtos[sp.id]) {
+      while (myCarG.children.length) myCarG.remove(myCarG.children[0]);
+      myCarG.add(carGLBProtos[sp.id].clone(true));
+      bindHeroParts();
+      return;
+    }
+    if (sp.key && fleetProtos[sp.key]) {
+      var root = fleetProtos[sp.key].clone(true);
+      root.traverse(function (o) {
+        if (o.isMesh && o.material && /^paint/i.test(o.material.name || "")) {
+          o.material = o.material.clone(); o.material.color.setHex(sp.paint || 0xdddddd);
+          o.material.metalness = 0.55; o.material.roughness = 0.3;
+        }
+      });
+      while (myCarG.children.length) myCarG.remove(myCarG.children[0]);
+      myCarG.add(root);
+      bindHeroParts();
+    } else if (!sp.key && realCarProto) {
+      putRealCar(myCarG);
+      bindHeroParts();
+    }
+  }
+  var engOsc = null, engOsc2 = null, engGain = null, engOn = false;
+  function engineStart() {
+    try {
+      if (!AC) initSound();
+      if (!AC) return;
+      if (AC.state === "suspended") AC.resume();
+      if (engOn) return;
+      var sp = myCarSpec();
+      engOsc = AC.createOscillator(); engOsc.type = "sawtooth";
+      engOsc2 = AC.createOscillator(); engOsc2.type = "square";
+      engGain = AC.createGain(); engGain.gain.value = 0.035;
+      engOsc.frequency.value = sp.eng; engOsc2.frequency.value = sp.eng * 0.5;
+      engOsc.connect(engGain); engOsc2.connect(engGain); engGain.connect(AC.destination);
+      engOsc.start(); engOsc2.start(); engOn = true;
+    } catch (e) {}
+  }
+  function engineStop() {
+    try { if (engOsc) engOsc.stop(); if (engOsc2) engOsc2.stop(); if (engGain) engGain.disconnect(); } catch (e) {}
+    engOsc = engOsc2 = engGain = null; engOn = false;
+  }
+  function engineUpdate() {
+    if (!engOn || !engOsc) return;
+    var sp = myCarSpec(), f = sp.eng + Math.abs(carSpd) * 1.8;
+    engOsc.frequency.value = f; engOsc2.frequency.value = f * 0.5;
+    engGain.gain.value = 0.025 + Math.min(0.06, Math.abs(carSpd) * 0.0012);
+  }
+
   if (hasCar) spawnMyCar();
+
+  /* v34: real GLB models for the Benz / Lexus / Lamborghini / Supra (CC0, tevy.dev — real-life car shapes) */
+  var carGLBProtos = {};
+  (function loadGarageGLB() {
+    if (!window.GLTFLoader) return;
+    window.__carGLBInfo = "";
+    /* tevy GLBs are meshopt-compressed + KTX2 textures: add MeshoptDecoder, and drop the
+       KTX2 textures in memory (the paint/trim base colors are all plain factors anyway). */
+    function stripAndPack(buf) {
+      var dv = new DataView(buf), jl = dv.getUint32(12, true);
+      var j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+      function clean(o) {
+        if (!o || typeof o !== "object") return;
+        Object.keys(o).forEach(function (k) {
+          if (/Texture$/.test(k) || k === "texture") { delete o[k]; return; }
+          clean(o[k]);
+        });
+      }
+      delete j.images; delete j.textures; delete j.samplers;
+      (j.materials || []).forEach(clean);
+      j.extensionsRequired = (j.extensionsRequired || []).filter(function (e) { return e !== "KHR_texture_basisu" && e !== "KHR_texture_transform"; });
+      j.extensionsUsed = (j.extensionsUsed || []).filter(function (e) { return e !== "KHR_texture_basisu" && e !== "KHR_texture_transform"; });
+      var jb = new TextEncoder().encode(JSON.stringify(j));
+      var pad = (4 - (jb.length % 4)) % 4;
+      var jlen = jb.length + pad;
+      var binStart = 20 + jl, bl = dv.getUint32(binStart, true);
+      var out = new ArrayBuffer(12 + 8 + jlen + 8 + bl);
+      var odv = new DataView(out);
+      odv.setUint32(0, 0x46546C67, true); odv.setUint32(4, 2, true); odv.setUint32(8, out.byteLength, true);
+      odv.setUint32(12, jlen, true); odv.setUint32(16, 0x4E4F534A, true);
+      new Uint8Array(out, 20, jb.length).set(jb);
+      new Uint8Array(out, 20 + jb.length, pad).fill(0x20);
+      odv.setUint32(20 + jlen, bl, true); odv.setUint32(24 + jlen, 0x004E4942, true);
+      new Uint8Array(out, 28 + jlen, bl).set(new Uint8Array(buf, binStart + 8, bl));
+      return out;
+    }
+    import("https://unpkg.com/three@0.155.0/examples/jsm/libs/meshopt_decoder.module.js").then(function (m) {
+      window.__github_info = m.GITHUB_INFO || "";
+      return m.MeshoptDecoder;
+    }).then(function (MO) {
+      MYCARS.forEach(function (sp) {
+        if (!sp.glb) return;
+        fetch(sp.glb).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); }).then(function (ab) {
+          var ldr = new window.GLTFLoader();
+          if (ldr.setMeshoptDecoder) ldr.setMeshoptDecoder(MO);
+          ldr.parse(stripAndPack(ab), "", function (g) {
+            var root = g.scene;
+            root.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+            var box = new THREE.Box3().setFromObject(root);
+            var size = box.getSize(new THREE.Vector3());
+            if (size.x > size.z) root.rotation.y = Math.PI / 2;
+            box.setFromObject(root); size = box.getSize(new THREE.Vector3());
+            root.scale.setScalar((sp.len || 4.6) / Math.max(0.001, size.z));
+            box.setFromObject(root);
+            var ctr = box.getCenter(new THREE.Vector3());
+            root.position.x -= ctr.x; root.position.z -= ctr.z; root.position.y -= box.min.y;
+            root.traverse(function (o) {
+              if (!o.isMesh || !o.material) return;
+              var mn = (o.material.name || "");
+              if (/^paint($|_body)/i.test(mn)) {
+                o.material = o.material.clone(); o.material.color.setHex(sp.paint || 0xdddddd);
+                o.material.metalness = 0.6; o.material.roughness = 0.28;
+              } else if (/^(mesh|carbon|grille)/i.test(mn) && o.material.color && o.material.color.getHex() === 0xffffff) {
+                o.material = o.material.clone(); o.material.color.setHex(/^grille/i.test(mn) ? 0x101012 : 0x0c0c0d);
+              }
+            });
+            var wrap = new THREE.Group(); wrap.add(root);
+            carGLBProtos[sp.id] = wrap;
+            window.__carGLB = (window.__carGLB || 0) + 1;
+            refreshMyCarModel();
+          }, function (e) { window.__carGLBErr = (window.__carGLBErr || "") + sp.id + " "; });
+        }).catch(function (e) { window.__carGLBErr = (window.__carGLBErr || "") + sp.id + " "; });
+      });
+    }).catch(function (e) { window.__carGLBErr = "meshopt " + String(e).slice(0, 60); });
+  })();
+
+  /* v34: escort convoy — two black SUVs follow your car with flashing lights + siren */
+  var ESCORTS = [], escortOn = false, sirenOsc = null, sirenGain = null, sirenLfo = null;
+  try { escortOn = localStorage.getItem("onelife_escort") === "1"; } catch (e) {}
+  function buildEscort() {
+    if (ESCORTS.length) return;
+    for (var i = 0; i < 2; i++) {
+      var holder = new THREE.Group(); scene.add(holder); holder.visible = false;
+      var lampA = new THREE.MeshStandardMaterial({ color: 0x2a0000, emissive: 0xff1a1a, emissiveIntensity: 0.15 });
+      var lampB = new THREE.MeshStandardMaterial({ color: 0x00061a, emissive: 0x1a6bff, emissiveIntensity: 0.15 });
+      if (fleetProtos.hdSuv) {
+        var m = fleetProtos.hdSuv.clone(true);
+        m.traverse(function (o) {
+          if (o.isMesh && o.material && /^paint/i.test(o.material.name || "")) {
+            o.material = o.material.clone(); o.material.color.setHex(0x0c0e12);
+            o.material.metalness = 0.5; o.material.roughness = 0.35;
+          }
+        });
+        holder.add(m);
+      }
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.26), lampA); bar.position.set(0, 1.82, 0.15); holder.add(bar);
+      var bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.26), lampB); bar2.position.set(0, 1.82, -0.15); holder.add(bar2);
+      ESCORTS.push({ g: holder, a: lampA, b: lampB, x: carX, z: carZ + 7 + i * 7, rot: carAng, i: i });
+    }
+  }
+  function sirenStart() {
+    try {
+      if (!AC) initSound();
+      if (!AC || sirenOsc) return;
+      if (AC.state === "suspended") AC.resume();
+      sirenOsc = AC.createOscillator(); sirenOsc.type = "triangle"; sirenOsc.frequency.value = 760;
+      sirenLfo = AC.createOscillator(); sirenLfo.type = "sine"; sirenLfo.frequency.value = 1.6;
+      sirenGain = AC.createGain(); sirenGain.gain.value = 0.028;
+      sirenLfo.connect(sirenGain.gain);
+      sirenOsc.connect(sirenGain); sirenGain.connect(AC.destination);
+      sirenOsc.start(); sirenLfo.start();
+    } catch (e) {}
+  }
+  function sirenStop() {
+    try { if (sirenOsc) sirenOsc.stop(); if (sirenLfo) sirenLfo.stop(); if (sirenGain) sirenGain.disconnect(); } catch (e) {}
+    sirenOsc = sirenLfo = sirenGain = null;
+  }
+  function setEscort(on) {
+    escortOn = !!on;
+    try { localStorage.setItem("onelife_escort", escortOn ? "1" : "0"); } catch (e) {}
+    if (escortOn) { buildEscort(); sirenStart(); } else { sirenStop(); for (var i = 0; i < ESCORTS.length; i++) ESCORTS[i].g.visible = false; }
+  }
+  setInterval(function () {
+    if (!escortOn) return;
+    if (!ESCORTS.length) buildEscort();
+    var fl = Math.sin(performance.now() / 1000 * 16) > 0;
+    for (var i = 0; i < ESCORTS.length; i++) {
+      var e = ESCORTS[i];
+      var back = 6.5 + i * 7.0, sd = i ? 1.65 : -1.65;
+      var tx = carX - Math.sin(carAng) * back + Math.cos(carAng) * sd;
+      var tz = carZ - Math.cos(carAng) * back - Math.sin(carAng) * sd;
+      e.x += (tx - e.x) * 0.16; e.z += (tz - e.z) * 0.16;
+      e.rot = carAng;
+      e.g.visible = true;
+      e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.rot;
+      e.a.emissiveIntensity = fl ? 1.6 : 0.08;
+      e.b.emissiveIntensity = fl ? 0.08 : 1.6;
+    }
+  }, 50);
+  window.__escort = function () { return { on: escortOn, n: ESCORTS.length }; };
+
 
   /* ───────── My Driver: call him and he drives the Ferrari right to you ───────── */
   var driverAnim = null;
@@ -8909,7 +9231,7 @@ window.DRACOLoader = DRACOLoader;
   }
   function onRealCarReady() {
     // only the player's own car uses the real GLB model (keeps the frame rate smooth)
-    if (myCarG) putRealCar(myCarG);
+    refreshMyCarModel();
     bindHeroParts();
   }
   var AXv = new THREE.Vector3(1, 0, 0), AYv = new THREE.Vector3(0, 1, 0);
@@ -8917,7 +9239,50 @@ window.DRACOLoader = DRACOLoader;
   function bindHeroParts() {
     heroParts = null; handsG = null;
     if (!myCarG) return;
-    heroParts = { sw: myCarG.getObjectByName("steering_wheel"), fl: myCarG.getObjectByName("wheel_fl"), fr: myCarG.getObjectByName("wheel_fr"), rl: myCarG.getObjectByName("wheel_rl"), rr: myCarG.getObjectByName("wheel_rr") };
+    function findPart(names) {
+      for (var i = 0; i < names.length; i++) { var o = myCarG.getObjectByName(names[i]); if (o) return o; }
+      var hit = null;
+      myCarG.traverse(function (n) {
+        if (hit) return;
+        var nm = (n.name || "").toLowerCase();
+        for (var i = 0; i < names.length; i++) if (nm === names[i].toLowerCase()) { hit = n; return; }
+      });
+      return hit;
+    }
+    heroParts = { sw: findPart(["steering_wheel", "steeringWheel"]), fl: findPart(["wheel_fl"]), fr: findPart(["wheel_fr"]), rl: findPart(["wheel_rl"]), rr: findPart(["wheel_rr"]) };
+    heroParts.doorL = findPart(["door_FL", "door_L"]);
+    heroParts.doorR = findPart(["door_FR", "door_R"]);
+    /* v35: any car model without real door nodes gets proper hinged doors added on its body */
+    function synthDoor(side) {
+      var box = new THREE.Box3().setFromObject(myCarG);
+      var sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+      var halfW = sz.x / 2, dl = Math.min(1.32, sz.z * 0.27), dh = Math.min(0.95, sz.y * 0.52);
+      var hingeZ = ctr.z + sz.z * 0.14;
+      var g = new THREE.Group();
+      g.position.set(side * (halfW - 0.03), box.min.y + sz.y * 0.4, hingeZ);
+      var pm = null;
+      myCarG.traverse(function (o) { if (!pm && o.isMesh && o.material && /^paint($|_body)/i.test(o.material.name || "")) pm = o.material; });
+      var dm = pm ? pm.clone() : new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.6, roughness: 0.3 });
+      var panel = new THREE.Mesh(new THREE.BoxGeometry(0.07, dh, dl), dm);
+      panel.position.set(0, 0, -dl / 2); g.add(panel);
+      var gm = new THREE.MeshStandardMaterial({ color: 0x0d1218, transparent: true, opacity: 0.6, roughness: 0.06, metalness: 0.3 });
+      var gl = new THREE.Mesh(new THREE.BoxGeometry(0.075, dh * 0.42, dl * 0.8), gm);
+      gl.position.set(0, dh * 0.28, -dl / 2); g.add(gl);
+      var hd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.26), new THREE.MeshStandardMaterial({ color: 0x18181a, metalness: 0.8, roughness: 0.3 }));
+      hd.position.set(0, dh * 0.12, -dl * 0.8); g.add(hd);
+      g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+      g.userData.synthDoor = 1;
+      myCarG.add(g);
+      return g;
+    }
+    for (var dsi = myCarG.children.length - 1; dsi >= 0; dsi--) {
+      var dch = myCarG.children[dsi];
+      if (dch.userData && dch.userData.synthDoor) myCarG.remove(dch);
+    }
+    if (!heroParts.doorL) heroParts.doorL = synthDoor(1);
+    if (!heroParts.doorR) heroParts.doorR = synthDoor(-1);
+    heroParts.doorLQ = heroParts.doorL.quaternion.clone();
+    heroParts.doorRQ = heroParts.doorR.quaternion.clone();
     ["fl", "fr", "rl", "rr"].forEach(function (k) { if (heroParts[k]) heroParts[k + "Q"] = heroParts[k].quaternion.clone(); });
     myCarG.traverse(function (o) {
       if (o.isMesh && o.material && /glass/i.test(o.material.name || "") && !o.material.userData.openGlass) {
@@ -8965,7 +9330,20 @@ window.DRACOLoader = DRACOLoader;
       tmpQA.setFromAxisAngle(handsG.userData.axis, wheelAngle);
       handsG.quaternion.copy(tmpQA);
     }
+    if (heroParts.doorL) {
+      tmpQA.setFromAxisAngle(AYv, -carDoorOpen * 1.0);
+      heroParts.doorL.quaternion.copy(heroParts.doorLQ).multiply(tmpQA);
+    }
+    if (heroParts.doorR) {
+      tmpQA.setFromAxisAngle(AYv, carDoorOpen * 1.0);
+      heroParts.doorR.quaternion.copy(heroParts.doorRQ).multiply(tmpQA);
+    }
   }
+  function carDoorsTick() {
+    carDoorOpen += (carDoorTarget - carDoorOpen) * 0.2;
+    if (Math.abs(carDoorTarget - carDoorOpen) < 0.01) carDoorOpen = carDoorTarget;
+  }
+  window.__v35doors = function () { return { open: Math.round(carDoorOpen * 100) / 100, target: carDoorTarget, busy: carDoorBusy, hasL: !!(heroParts && heroParts.doorL), hasR: !!(heroParts && heroParts.doorR) }; };
   /* ---- real GLB character (readyplayer.me avatar) ---- */
   var avatarG = null, avBones = null;
   (function loadRealPerson() {
@@ -8996,6 +9374,7 @@ window.DRACOLoader = DRACOLoader;
         if (b) bones[n] = { b: b, rx: b.rotation.x, ry: b.rotation.y, rz: b.rotation.z };
       });
       avBones = bones;
+      try { if (window.__tintOutfit && window.__outfitColors) window.__tintOutfit(window.__outfitColors[0], window.__outfitColors[1]); } catch (e3) {}
       window.__avatarReady = true;
     }, undefined, function (e) { window.__avatarErr = String(e && e.message || e); });
   })();
@@ -9464,7 +9843,6 @@ window.DRACOLoader = DRACOLoader;
   ];
 
   function travelTo(idx) {
-    if (!atAirport()) { toast("Go to Ojuelegba Airport first — north end of the street."); return; }
     if (idx === stateIdx) { toast("You are already in " + stateName() + " State."); return; }
     stateIdx = idx; save();
     closePhone();
@@ -9477,8 +9855,9 @@ window.DRACOLoader = DRACOLoader;
         toast("\u2708\ufe0f Landed at " + district() + " Airport \u00b7 " + stateName() + " State.");
         setTimeout(function () { flying = false; toast("Touchdown \u2014 open the rear door to step out into " + district() + "."); }, 7000);
       } else {
-        me.x = 0; me.z = 8; me.y = 0; inside = false; camYaw = camYawGoal = Math.PI;
-        toast("Welcome to " + district() + ", " + stateName() + " State.");
+        me.x = 0; me.z = -249; me.y = 0; inside = false; inJet = false; window.__inJet = false; camYaw = camYawGoal = Math.PI;
+        toast("\u2708\ufe0f Landed at " + district() + " Airport \u00b7 " + stateName() + " State \u2014 pick another state on Maps to fly again.");
+        setTimeout(function () { if (window.__landPlane) window.__landPlane(); }, 650);
       }
     });
   }
@@ -9491,6 +9870,7 @@ window.DRACOLoader = DRACOLoader;
     towerSigns.forEach(function (s, i) { s.set(towerName(i)); });
     BUILDINGS.forEach(function (b) { b.name = towerName(b.ti); });
     refreshDoors();
+    try { placeStateSign(); } catch (e) {}
     var ow = document.getElementById("phOwner");
     if (ow) ow.textContent = "Alex · " + district();
     save();
@@ -9531,6 +9911,16 @@ window.DRACOLoader = DRACOLoader;
     g.fillRect(mx(-8), mz(264), 16 * 5.0, 18 * 0.72);
     g.fillStyle = "#33414f";
     g.fillText(homeTier ? "\ud83c\udfe0 My house" : "\ud83c\udfe1 Your plot", mx(0), mz(276) + 4);
+    try {
+      g.font = "bold 7px system-ui"; g.textAlign = "center"; g.lineWidth = 2.4;
+      NAMED_SHOPS.forEach(function (s2) {
+        var xx = mx(s2.x), zz = mz(s2.z);
+        if (xx < 12 || xx > Wm - 12 || zz < 14 || zz > Hm - 40) return;
+        g.fillStyle = "#7a2e1e"; g.beginPath(); g.arc(xx, zz, 2.4, 0, 6.3); g.fill();
+        g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(s2.n, xx, zz - 5);
+        g.fillStyle = "#3c2f1e"; g.fillText(s2.n, xx, zz - 5);
+      });
+    } catch (e) {}
     // traffic lights
     SIGNAL_Z.forEach(function (sz) {
       [-1, 1].forEach(function (sd) {
@@ -9646,19 +10036,18 @@ window.DRACOLoader = DRACOLoader;
             return "<button class='mb" + (i === sel ? " on" : "") + "' data-i='" + i + "'>" + s[0] + "</button>";
           }).join("") + "</div>" +
           "<button class='pb' id='fly'>✈️ Travel to " + STATES[sel][1] + ", " + STATES[sel][0] + " State</button>" +
-          "<p class='dim'>" + (atAirport() ? "You are at Ojuelegba Airport — you can board." : "Flights leave from Ojuelegba Airport, north end.") + "</p>";
+          "<p class='dim'>" + (atAirport() ? "You are at Ojuelegba Airport — you can board." : "Flights leave from Ojuelegba Airport, north end.") + "</p>" +
+          "<p class='dim'>🚗 Driver Musa — pick a car, he brings it to you or comes to pick you up with it:</p>" +
+          "<div class='map32'>" + MYCARS.map(function (c) {
+            return "<button class='mb' data-drv='" + c.id + "'>" + c.n + "</button>";
+          }).join("") + "</div>";
         Array.prototype.forEach.call(b.querySelectorAll(".mb"), function (el) {
           el.addEventListener("click", function () { sel = +el.getAttribute("data-i"); paint(); });
         });
+        Array.prototype.forEach.call(b.querySelectorAll("button[data-drv]"), function (el) {
+          el.addEventListener("click", function () { driverBringCar(el.getAttribute("data-drv")); });
+        });
         document.getElementById("fly").addEventListener("click", function () {
-          if (!atAirport()) {
-            closePhone();
-            fadeTo(function () {
-              inside = false; me.x = 0; me.z = -249; me.y = 0; camYaw = camYawGoal = Math.PI;
-              toast("At Ojuelegba Airport \u2014 board your jet, then open Maps to fly.");
-            });
-            return;
-          }
           travelTo(sel);
         });
         try { drawCityMap(); } catch (e) {}
@@ -9803,12 +10192,35 @@ window.DRACOLoader = DRACOLoader;
       b.innerHTML = row("index.html", "this game") + row("saves", "on this device") + row("photos", PHOTOS.length + " shots");
     },
     store: function (b) {
-      b.innerHTML = "<p class='dim'>\ud83d\ude97 My garage</p>" +
-        row("Ferrari \u00b7 DLAGOS", "yours") +
-        "<p class='ok'>Your Ferrari is out on the street. Walk to it and tap Enter to drive \u2014 or call your driver to bring it to you.</p>" +
-        "<button class='pb' id='storeDriver'>📞 Call driver \u2014 bring my Ferrari</button>" +
+      var cur = myCarSpec();
+      b.innerHTML = "<p class='dim'>\ud83d\ude97 My garage \u2014 pick a car to drive</p>" +
+        MYCARS.map(function (c) {
+          return "<button class='pb' data-mc='" + c.id + "'>" + (c.id === cur.id ? "\u2705 " : "\ud83d\ude97 ") + c.n + " \u00b7 " + c.top + " km/h</button>";
+        }).join("") +
+        "<p class='ok'>" + cur.n + " is parked outside \u2014 top speed " + cur.top + " km/h. Walk to it and tap Drive, or call your driver.</p>" +
+        "<button class='pb' id='storeDriver'>\ud83d\udcde Call driver \u2014 bring my " + cur.n + "</button>" +
+        "<p class='dim'>\ud83d\udea8 Escort garage \u2014 security convoy</p>" +
+        "<button class='pb' id='escT'>" + (escortOn ? "\u2705 Escort convoy ON \u2014 sirens & lights" : "\ud83d\ude94 Turn escort convoy ON") + "</button>" +
+        "<button class='pb' id='escS'>" + (window.__guardsOn() ? "\ud83d\udc55 Guards following: ON" : "\ud83d\ude9a Guards dismissed \u2014 call them") + "</button>" +
+        "<button class='pb' id='bgCmd'>\ud83c\udfa4 Bodyguard commands \u2014 voice / tap</button>" +
         row("Bus Sim", "installed") + row("Danfo Tap", "installed") + row("Snake", "installed");
+      Array.prototype.forEach.call(b.querySelectorAll("button[data-mc]"), function (el) {
+        el.addEventListener("click", function () {
+          try { localStorage.setItem("onelife_carmodel", el.getAttribute("data-mc")); } catch (e) {}
+          refreshMyCarModel();
+          var sp2 = myCarSpec();
+          toast("\ud83d\ude97 " + sp2.n + " ready \u2014 top speed " + sp2.top + " km/h");
+          APPVIEW.store(b);
+        });
+      });
       document.getElementById("storeDriver").addEventListener("click", function () { callDriver(); });
+      document.getElementById("escT").addEventListener("click", function () { setEscort(!escortOn); toast(escortOn ? "\ud83d\udea8 Escort convoy rolling \u2014 two SUVs with sirens behind you." : "Escort convoy stood down."); APPVIEW.store(b); });
+      document.getElementById("escS").addEventListener("click", function () {
+        var gon = window.__guardsOn(!window.__guardsOn());
+        toast(gon ? "Bodyguards back on \u2014 they clear the way." : "Walking alone now \u2014 guards dismissed.");
+        APPVIEW.store(b);
+      });
+      document.getElementById("bgCmd").addEventListener("click", function () { guardCmdOpen(); });
     },
     settings: function (b) {
       b.innerHTML =
@@ -9826,7 +10238,7 @@ window.DRACOLoader = DRACOLoader;
         "<p class='dim'>Money</p>" +
         "<button class='pb' id='sRiche'>\ud83d\udcb0 Make me a Trillionaire (\u20a61T)</button>" +
         "<button class='pb' id='sReset'>Reset game save</button>" +
-        "<p class='dim'>One Life v12 \u00b7 " + district() + ", " + stateName() + " State</p>";
+        "<p class='dim'>One Life v37 \u00b7 " + district() + ", " + stateName() + " State</p>";
       function re() { APPVIEW.settings(b); }
       document.getElementById("sDisp").addEventListener("click", function () {
         SET.display = SET.display === "comfortable" ? "compact" : "comfortable"; saveSet(); applySet(); re();
@@ -10313,13 +10725,16 @@ window.DRACOLoader = DRACOLoader;
     var mw = Math.round(Math.min(190, W * 0.30)), mh = Math.round(mw * 0.44), mg = 6, mtop = 78;
     var cc = Math.cos(carAng), ss = Math.sin(carAng);
     var defs = [
-      [1.02, 0.98, 0.42, 2.6, 0.78, -9],
-      [0.0, 1.16, -0.30, 0.0, 0.88, -12],
-      [-1.02, 0.98, 0.42, -2.6, 0.78, -9]
+      [1.55, 1.15, -0.40, 2.9, 0.80, -11],
+      [0.0, 1.36, -1.50, 0.0, 0.90, -14],
+      [-1.55, 1.15, -0.40, -2.9, 0.80, -11]
     ];
     var lv = new THREE.Vector3();
     var sa = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
+    var mCarV = myCarG ? myCarG.visible : false, mAvV = avatarG ? avatarG.visible : false;
+    if (myCarG) myCarG.visible = false;
+    if (avatarG) avatarG.visible = false;
     renderer.setScissorTest(true);
     for (var i = 0; i < 3; i++) {
       var d = defs[i], mc = mirCams[i];
@@ -10334,6 +10749,8 @@ window.DRACOLoader = DRACOLoader;
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, W, H);
     renderer.shadowMap.autoUpdate = sa;
+    if (myCarG) myCarG.visible = mCarV;
+    if (avatarG) avatarG.visible = mAvV;
   }
   var toastEl = document.getElementById("toast");
   var whereEl = document.getElementById("where"), cashEl = document.getElementById("cashTxt");
@@ -10358,9 +10775,13 @@ window.DRACOLoader = DRACOLoader;
   var nearDoor = null, nearLift = false, nearExit = false;
   function tryAct() {
     if (riding) return;
+    if (carDoorBusy) return;
     if (!phoneEl.classList.contains("hide")) return;
     if (inCar) {
-      inCar = false; carSpd = 0; person.visible = true; gear = "P"; wheelAngle = 0; wheelDrag = null; mirOn = false;
+      carDoorTarget = 1; carDoorBusy = true;
+      setTimeout(function () { carDoorTarget = 0; }, 520);
+      setTimeout(function () { carDoorBusy = false; }, 900);
+      inCar = false; carSpd = 0; person.visible = true; gear = "P"; wheelAngle = 0; wheelDrag = null; mirOn = false; engineStop();
       me.x = Math.max(-8, Math.min(8, carX + Math.cos(carAng) * 2.0));
       me.z = carZ - Math.sin(carAng) * 2.0; me.y = 0;
       camYawGoal = carAng + Math.PI;
@@ -10368,10 +10789,15 @@ window.DRACOLoader = DRACOLoader;
       return;
     }
     if (hasCar && !inside && Math.sqrt((me.x - carX) * (me.x - carX) + (me.z - carZ) * (me.z - carZ)) < 3.8) {
-      inCar = true; me.x = carX; me.z = carZ;
+      carDoorTarget = 1; carDoorBusy = true;
+      setTimeout(function () {
+      inCar = true; engineStart(); me.x = carX; me.z = carZ;
       gear = "D"; wheelAngle = 0; spinAng = 0; camMode = 4; mirOn = false;
       refreshGearUI();
       toast("Driving: drag the steering wheel · ▲ gas · gears P/R/D · Camera cycles views.");
+      setTimeout(function () { carDoorTarget = 0; }, 480);
+      setTimeout(function () { carDoorBusy = false; }, 850);
+      }, 420);
       return;
     }
     if (!inside && nearDoor) {
@@ -10500,6 +10926,22 @@ window.DRACOLoader = DRACOLoader;
   }, 80);
   /* hunger */
   var hunger = 100, hungerEl = null, hungerWarn = 0;
+  var FOOD = { beans: 0, plantain: 0, garri: 0 };
+  try { var _fd = JSON.parse(localStorage.getItem("onelife_food") || "null"); if (_fd) FOOD = { beans: _fd.beans || 0, plantain: _fd.plantain || 0, garri: _fd.garri || 0 }; } catch (e) {}
+  function saveFood() { try { localStorage.setItem("onelife_food", JSON.stringify(FOOD)); } catch (e) {} }
+  function bagText() { return "\ud83d\udce6 " + (FOOD.beans + FOOD.plantain + FOOD.garri); }
+  var bagEl = null;
+  (function () {
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:12px;top:calc(84px + env(safe-area-inset-top));z-index:41;font:600 12px system-ui;background:rgba(11,27,58,.72);color:#fff;padding:5px 9px;border-radius:10px;pointer-events:none";
+    d.textContent = bagText(); document.body.appendChild(d); bagEl = d;
+  })();
+  function refreshBag() { if (bagEl) bagEl.textContent = bagText(); }
+  function buyFood(k, n, price) {
+    if (money < price) { toast("Not enough money for " + n + "."); return; }
+    money -= price; FOOD[k]++; saveFood(); refreshBag();
+    toast("\ud83d\udcd6\ud83d\udede Bought " + n + " \u2014 " + price.toLocaleString() + " naira. In your bag: " + FOOD[k] + ".");
+  }
   (function () {
     var d = document.createElement("div");
     d.style.cssText = "position:fixed;left:12px;top:calc(58px + env(safe-area-inset-top));z-index:41;font:600 12px system-ui;background:rgba(11,27,58,.72);color:#fff;padding:5px 9px;border-radius:10px;pointer-events:none";
@@ -10511,7 +10953,49 @@ window.DRACOLoader = DRACOLoader;
     if (hunger < 25 && performance.now() - hungerWarn > 45000) { hungerWarn = performance.now(); try { toast("You are hungry \u2014 cook at home or eat at Mama Chidi Kitchen."); } catch (e) {} }
   }, 1000);
   function eatNow() { hunger = 100; if (hungerEl) hungerEl.textContent = "\ud83c\udf57 100%"; }
-  window.__v25 = function () { try { return { night: nightOn, hunger: Math.round(hunger) }; } catch (e) { return null; } };
+  function eatFromBag() {
+    if (FOOD.beans + FOOD.plantain + FOOD.garri <= 0) { toast("Your food bag is empty \u2014 buy something at Ojuelegba Market."); return; }
+    if (FOOD.beans > 0) FOOD.beans--; else if (FOOD.plantain > 0) FOOD.plantain--; else FOOD.garri--;
+    saveFood(); refreshBag(); hunger = Math.min(100, hunger + 60);
+    if (hungerEl) hungerEl.textContent = "\ud83c\udf57 " + Math.round(hunger) + "%";
+    toast("You chop from your market bag \u2014 hunger " + Math.round(hunger) + "%. \ud83d\ude0b");
+  }
+  window.__v25 = function () { try { return { night: nightOn, hunger: Math.round(hunger), food: FOOD }; } catch (e) { return null; } };
+
+  /* ═════ v34: Ojuelegba Market (food stalls you can buy from) ═════════ */
+  (function buildMarket() {
+    var stalls = [
+      { x: -8.5, z: 96, n: "Ojuelegba Market \u00b7 Beans", w: 2.0, d: 3.2, flag: 0xd9a441 },
+      { x: -8.5, z: 106, n: "Ojuelegba Market \u00b7 Plantain", w: 2.0, d: 3.2, flag: 0x2f7d3f },
+      { x: -8.5, z: 116, n: "Ojuelegba Market \u00b7 Garri", w: 2.0, d: 3.2, flag: 0xdfd7c0 }
+    ];
+    stalls.forEach(function (st) {
+      var g = new THREE.Group(); g.position.set(st.x, 0, st.z); scene.add(g);
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.12, st.d), mat(0x6b4a2c, 0.9));
+      frame.position.y = 0.95; frame.castShadow = true; g.add(frame);
+      [[-0.8, -1.4], [0.8, -1.4], [-0.8, 1.4], [0.8, 1.4]].forEach(function (o) {
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 6), mat(0x4a3320, 0.9));
+        leg.position.set(o[0], 0.48, o[1]); g.add(leg);
+      });
+      var aw = new THREE.Mesh(new THREE.BoxGeometry(st.w + 1.0, 0.08, st.d + 0.6), mat(st.flag, 0.85));
+      aw.position.set(0.3, 2.45, 0); aw.rotation.z = -0.12; aw.castShadow = true; g.add(aw);
+      [[-1.15, -1.5], [-1.15, 1.5]].forEach(function (o) {
+        var p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), mat(0x8a7a5a, 0.8));
+        p.position.set(o[0], 1.2, o[1]); g.add(p);
+      });
+      for (var b = 0; b < 3; b++) {
+        var sack = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.55, 9), mat(0xb99a6a, 0.95));
+        sack.position.set(-0.45 + b * 0.45, 1.25, -0.4 + (b % 2) * 0.9); sack.castShadow = true; g.add(sack);
+      }
+      var sg = signMesh(st.n, 3.4, 0.6, "#3a2410", "#ffe9a8");
+      sg.mesh.position.set(st.x + 0.1, 2.72, st.z); sg.mesh.rotation.y = -Math.PI / 2; sg.mesh.position.x = st.x + 0.15; sg.mesh.rotation.y = 0; scene.add(sg.mesh);
+      walls.push({ x: st.x, z: st.z, w: st.w, d: st.d });
+    });
+    addAct(-6.6, 96, "\ud83c\udfad Buy beans \u20a61,200", function () { buyFood("beans", "a bag of beans", 1200); });
+    addAct(-6.6, 106, "\ud83c\udf4c Buy plantain \u20a6500", function () { buyFood("plantain", "a bunch of plantain", 500); });
+    addAct(-6.6, 116, "\ud83c\udf5a Buy garri \u20a6300", function () { buyFood("garri", "a bag of garri", 300); });
+    addAct(-7.4, 122, "\ud83c\udf5b Eat from my food bag", function () { eatFromBag(); });
+  })();
 
   /* ═════════ traffic signal logic ═════════ */
   var sigT = 0, lastLight = "";
@@ -10562,15 +11046,16 @@ window.DRACOLoader = DRACOLoader;
       var str = Math.max(-1, Math.min(1, wheelAngle / WHEEL_LOCK));
       var thr = gear === "P" ? 0 : (gear === "R" ? my : -my);
       if (gear === "P") carSpd *= Math.pow(0.02, dt);
-      carSpd += thr * (carSpd >= 0 ? 9 : 6) * dt;
+      var accA = (myCarSpec().top / 3.6) * 0.78;
+      carSpd += thr * (carSpd >= 0 ? accA : 6) * dt;
       carSpd *= Math.pow(0.5, dt);
       if (Math.abs(carSpd) < 0.06 && Math.abs(thr) < 0.1) carSpd = 0;
-      var hiV = gear === "R" ? 0.8 : 17, loV = gear === "R" ? -6.5 : -2.2;
+      var hiV = gear === "R" ? 0.8 : (myCarSpec().top / 3.6), loV = gear === "R" ? -6.5 : -2.2;
       if (gear === "P") { hiV = 0; loV = 0; carSpd = 0; }
       carSpd = Math.max(loV, Math.min(hiV, carSpd));
       carAng -= str * 1.7 * dt * Math.min(1, Math.abs(carSpd) / 3) * (carSpd < 0 ? -1 : 1);
       spinAng += (carSpd / 0.36) * dt;
-      if (heroParts) heroCarPose(str);
+      carDoorsTick(); if (heroParts) heroCarPose(str);
       var cfx = Math.sin(carAng), cfz = Math.cos(carAng);
       var nx2 = carX + cfx * carSpd * dt, nz2 = carZ + cfz * carSpd * dt;
       var fx2 = nx2 + cfx * 1.9, fz2 = nz2 + cfz * 1.9;
@@ -10600,6 +11085,7 @@ window.DRACOLoader = DRACOLoader;
     if (!riding && !inCar) {
       var gy = groundY(me.x, me.z, me.y);
       me.y += (gy - me.y) * Math.min(1, dt * 15);
+      if (window.__swimNow) me.y += (-0.58 + Math.sin(tt * 2.4) * 0.08 - me.y) * Math.min(1, dt * 7);
     }
 
     person.visible = !inCar;
@@ -10632,6 +11118,8 @@ window.DRACOLoader = DRACOLoader;
       } else {
         avatarG.position.set(me.x, me.y, me.z);
         avatarG.rotation.y = me.heading;
+        if (window.__swimNow) { avatarG.rotation.x = -0.95 + Math.sin(tt * 2.2) * 0.12; avatarG.rotation.z = Math.sin(tt * 1.7) * 0.12; }
+        else if (avatarG.rotation.x !== 0 || avatarG.rotation.z !== 0) { avatarG.rotation.x = 0; avatarG.rotation.z = 0; }
         if (avBones) {
           var avMv = moving ? 1 : 0, avSw = Math.sin(me.walk) * 0.55 * avMv;
           if (avBones.LeftUpLeg) avBones.LeftUpLeg.b.rotation.x = avBones.LeftUpLeg.rx + avSw;
@@ -10815,6 +11303,7 @@ window.DRACOLoader = DRACOLoader;
     hornBtn.classList.toggle("show", inCar);
     if (inCar) {
       steerSpin.style.transform = "rotate(" + (wheelAngle * 180 / Math.PI) + "deg)";
+      engineUpdate();
       dashSpdEl.textContent = Math.round(Math.abs(carSpd) * 3.6);
       dashGearEl.textContent = gear;
       dashRadioEl.textContent = music ? "\u266a " + music.name : "\ud83d\udce3 radio off";
@@ -10975,6 +11464,14 @@ window.DRACOLoader = DRACOLoader;
 
     /* ───────── two detailed bodyguards (real GLB characters, black suits) ───────── */
     var GUARDS_ON = true, GUARDS = [];
+    window.__guardsOn = function (v) {
+      if (v !== undefined) {
+        GUARDS_ON = !!v;
+        var gb0 = document.getElementById("guardBtn");
+        if (gb0) gb0.textContent = GUARDS_ON ? "\ud83d\udd74\ufe0f Guards: ON" : "\ud83d\ude80 Walk alone";
+      }
+      return GUARDS_ON;
+    };
     function loadGuard(i) {
       var holder = new THREE.Group(); holder.visible = false; scene.add(holder);
       var gd = { g: holder, rdy: false, x: me.x + (i ? 1.1 : -1.1), z: me.z + 0.6 };
@@ -11108,7 +11605,7 @@ window.DRACOLoader = DRACOLoader;
         var faceY = inCab ? Math.atan2(me.x - gd.x, me.z - gd.z) : hd;
         gd.ry = (gd.ry === undefined) ? faceY : gd.ry + ((((faceY - gd.ry) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI) * 0.14;
         gd.g.rotation.y = gd.ry;
-        var gy = inCab ? 0.09 : 0;
+        var gy = inCab ? 0.09 : (gd.x < SHORE - 2 ? -0.50 + Math.sin(tt * 2.2 + gi) * 0.06 : 0);
         gd.g.position.set(gd.x, gy, gd.z);
         // real walk cycle on the GLB skeleton: thighs swing, knees bend, arms counter-swing
         var gamp = Math.max(0, Math.min(1, gd.spd / 0.8));
@@ -11142,9 +11639,10 @@ window.DRACOLoader = DRACOLoader;
         }
       }
       var inSea = !inside && !inCar && me.x < SHORE - 2;
+      window.__swimNow = inSea;
       if (inSea !== wasInSea) {
         wasInSea = inSea;
-        if (inSea) { try { toast("🌊 You're swimming in the Atlantic — walk deeper or back to the sand."); } catch (e) {} }
+        if (inSea) { try { toast("🌊 You're swimming in the Atlantic — keep swimming or walk back to the sand."); } catch (e) {} }
       }
     }, 60);
 
@@ -11167,12 +11665,34 @@ window.DRACOLoader = DRACOLoader;
       { n: "Chanel Tweed Set", price: 4200000, shirt: 0xe9dfd0, jeans: 0x3a3550 },
       { n: "Kawrex Billionaire Fit", price: 9000000, shirt: 0x0d0d10, jeans: 0x1b1206 }
     ];
+    (function moreStyles() {
+      var pal = [0xff3b30, 0x34c759, 0x007aff, 0xffcc00, 0xaf52de, 0xff9500, 0x5ac8fa, 0xff2d55, 0x2c2c2e, 0xf5f5dc, 0x27364b, 0x7a1f3d, 0x0f5132, 0x3b2f2f, 0x1b3a6b, 0x6a0dad, 0x8b0000, 0x0b0b0b];
+      var names = ["Street Tee", "Ankara Print", "Agbada Silk", "Linen Set", "Denim Jacket", "Polo Fit", "Hoodie Set", "Kaftan", "Track Suit", "Senator Suit", "Varsity Jacket", "Oversized Tee", "Cargo Set", "Silk Shirt"];
+      for (var a = 0; a < names.length; a++) for (var b = 0; b < 7; b++) {
+        WARDROBE.push({ n: names[a] + " " + (b + 1), price: 250000 + a * 90000 + b * 35000, shirt: pal[(a * 3 + b) % pal.length], jeans: pal[(a * 5 + b * 2 + 7) % pal.length] });
+      }
+    })();
     var FIT_KEY = "onelife_fit";
     function readFit() { try { return JSON.parse(localStorage.getItem(FIT_KEY) || "{}") || {}; } catch (e) { return {}; } }
     function writeFit(o) { try { localStorage.setItem(FIT_KEY, JSON.stringify(o)); } catch (e) {} }
+    function tintAvatarOutfit(shirtHex, jeansHex) {
+      if (!avatarG) return;
+      avatarG.traverse(function (o) {
+        if (!o.isMesh || !o.material || !o.material.color) return;
+        var mn = String(o.material.name || "");
+        if (/Outfit_Top/i.test(mn)) o.material.color.setHex(shirtHex);
+        else if (/Outfit_Bottom/i.test(mn)) o.material.color.setHex(jeansHex);
+      });
+    }
+    window.__tintOutfit = tintAvatarOutfit;
     function wearOutfit(i) {
-      if (i < 0 || i >= WARDROBE.length) { shirtMat.color.setHex(0x1B4DE4); jeansMat.color.setHex(0x3f5170); return; }
+      if (i < 0 || i >= WARDROBE.length) {
+        shirtMat.color.setHex(0x1B4DE4); jeansMat.color.setHex(0x3f5170);
+        window.__outfitColors = [0x1B4DE4, 0x3f5170]; tintAvatarOutfit(0x1B4DE4, 0x3f5170); return;
+      }
       shirtMat.color.setHex(WARDROBE[i].shirt); jeansMat.color.setHex(WARDROBE[i].jeans);
+      window.__outfitColors = [WARDROBE[i].shirt, WARDROBE[i].jeans];
+      tintAvatarOutfit(WARDROBE[i].shirt, WARDROBE[i].jeans);
     }
     var _fit0 = readFit(); if (typeof _fit0.worn === "number" && _fit0.worn >= 0) wearOutfit(_fit0.worn);
     APPVIEW.wardrobe = function (b) {
@@ -11462,6 +11982,289 @@ window.DRACOLoader = DRACOLoader;
       return { inJet: inJet, guards: window.__gInfo ? window.__gInfo() : null };
     };
   })();
+
+  var stateSignMesh = null;
+  function placeStateSign() {
+    try {
+      if (stateSignMesh) scene.remove(stateSignMesh);
+      var sm = signMesh(stateName().toUpperCase() + " AIRPORT", 16, 2.2, "#0b1220", "#ffe08a");
+      sm.mesh.position.set(-22, 5.0, AIR.z + 12.3);
+      scene.add(sm.mesh); stateSignMesh = sm.mesh;
+    } catch (e) {}
+  }
+  window.__landPlane = function (touchdownCb) {
+    try {
+      var pl = makePlane(1.55, 0xf2f5f9);
+      pl.position.set(44, 30, -358); scene.add(pl);
+      var t0 = performance.now(), dur = 5400;
+      var anim = function () {
+        var t = Math.min(1, (performance.now() - t0) / dur);
+        var ease = t * t * (3 - 2 * t);
+        pl.position.z = -358 + 80 * ease;
+        pl.position.y = 30 * Math.pow(1 - ease, 1.25) + 0.85;
+        pl.rotation.x = -0.14 * (1 - ease);
+        pl.rotation.z = 0.05 * Math.sin(ease * 6.28 * 2) * (1 - ease);
+        if (t < 1) requestAnimationFrame(anim);
+        else {
+          pl.rotation.x = 0; pl.rotation.z = 0;
+          toast("✈️ A flight just landed at " + stateName() + " Airport.");
+          if (typeof touchdownCb === "function") touchdownCb();
+          setTimeout(function () { scene.remove(pl); }, 10000);
+        }
+      };
+      requestAnimationFrame(anim);
+    } catch (e) {}
+  };
+
+  /* ═════ v36: shops with workers, chef cooking, constructor, guard voice commands, driver bring ═════ */
+  var WORKERS = [];
+  function mkWorker(x, z, coatHex, skinHex, hatHex) {
+    var g = new THREE.Group();
+    var skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.8, metalness: 0 });
+    var coat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.75, metalness: 0.02 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.85 });
+    var legs = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.82, 0.26), dark); legs.position.y = 0.41; g.add(legs);
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.62, 0.3), coat); torso.position.y = 1.1; g.add(torso);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), skin); head.position.y = 1.58; g.add(head);
+    if (hatHex !== undefined) {
+      var hat = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.13, 14), new THREE.MeshStandardMaterial({ color: hatHex, roughness: 0.9 }));
+      hat.position.y = 1.72; g.add(hat);
+    }
+    [-0.33, 0.33].forEach(function (ax) {
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.56, 0.14), coat);
+      arm.position.set(ax, 1.1, 0); g.add(arm);
+    });
+    g.position.set(x, 0, z);
+    g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+    scene.add(g);
+    return g;
+  }
+  /* 3 glass shop stalls at the market with a shopkeeper standing inside each */
+  [[-8.5, 96], [-8.5, 106], [-8.5, 116]].forEach(function (pt, i) {
+    var gx = pt[0], gz = pt[1];
+    var frame = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.45, metalness: 0.55 });
+    var glassM = new THREE.MeshStandardMaterial({ color: 0xbfe4f2, transparent: true, opacity: 0.32, roughness: 0.06, metalness: 0.25, depthWrite: false });
+    var counter = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.85, 1.6), frame); counter.position.set(gx, 0.42, gz); counter.castShadow = true; scene.add(counter);
+    var top = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.09, 1.75), frame); top.position.set(gx, 0.9, gz); scene.add(top);
+    var cse = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 1.3), glassM); cse.position.set(gx, 1.37, gz); scene.add(cse);
+    for (var k = -1; k <= 1; k += 2) {
+      var tray = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.5), new THREE.MeshStandardMaterial({ color: [0xc0392b, 0xe0b02a, 0x2e8b57][i], roughness: 0.6 }));
+      tray.position.set(gx + k * 0.36, 1.06, gz); scene.add(tray);
+    }
+    var wk = mkWorker(gx + 0.55, gz - 1.25, [0x0e7a5f, 0xb03a2e, 0x2c3e81][i], 0x6b4423, 0xf2f2f2);
+    WORKERS.push(wk);
+  });
+  /* chef at the market + cooking scene */
+  var chefW = mkWorker(-7.4, 120.2, 0xf4f4f2, 0x6b4423, 0xf7f7f7); WORKERS.push(chefW);
+  addAct(-7.4, 121.3, "🧑‍🍳 Cook with the chef", function () { cookOpen(); });
+  function cookOpen() {
+    if (document.getElementById("cookM")) return;
+    var d = document.createElement("div"); d.id = "cookM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff8e6;color:#2a2416;border-radius:18px;padding:18px;width:86%;max-width:300px;text-align:center";
+    box.innerHTML = "<div id='ckEmoji' style='font-size:46px'>🔪</div>" +
+      "<p id='ckStep' style='font-weight:700;margin:8px 0'>1/4 Chop beans &amp; plantain</p>" +
+      "<div style='height:10px;background:#e8dfc4;border-radius:6px;overflow:hidden'><div id='ckFill' style='height:100%;width:0%;background:#f0a422'></div></div>" +
+      "<p id='ckTip' style='margin:8px 0 0;font-size:13px;color:#6b5a3a'>Chef dey cook…</p>" +
+      "<button id='ckDone' style='margin-top:14px;width:100%;padding:10px;border:0;border-radius:10px;background:#1f2937;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    var steps = [["🔪", "1/4 Chop beans &amp; plantain"], ["🧂", "2/4 Season with pepper &amp; oil"], ["🍲", "3/4 Cook on the fire"], ["🍽️", "4/4 Serve hot — enjoy!"]];
+    var k = 0;
+    var iv = setInterval(function () {
+      if (!document.getElementById("cookM")) { clearInterval(iv); return; }
+      k++;
+      var f = document.getElementById("ckFill");
+      if (k < steps.length) {
+        document.getElementById("ckEmoji").textContent = steps[k][0];
+        document.getElementById("ckStep").innerHTML = steps[k][1];
+        if (f) f.style.width = Math.round((k + 1) / steps.length * 100) + "%";
+      } else {
+        clearInterval(iv);
+        if (f) f.style.width = "100%";
+        document.getElementById("ckTip").textContent = "Served! Hunger +45";
+        hunger = Math.min(100, hunger + 45);
+        if (hungerEl) hungerEl.textContent = "🍗 " + Math.round(hunger) + "%";
+        toast("🍲 Chef cooked for you — hunger " + Math.round(hunger) + "%.");
+      }
+    }, 1400);
+    document.getElementById("ckDone").onclick = function () { clearInterval(iv); d.remove(); };
+  }
+  /* constructor on land */
+  var conW = mkWorker(6.4, 262, 0xf5a623, 0x6b4423, 0xf5a623); WORKERS.push(conW);
+  addAct(6.4, 263.2, "👷 Constructor — build my house", function () { constructorBuild(); });
+  function constructorBuild() {
+    var costs = [450000, 800000, 1200000], names = ["2-floor, 2-bed", "3-floor, 3-bed", "4-floor duplex"];
+    if (homeTier >= 3) { toast("Constructor: “Your house is already the biggest, sir.”"); return; }
+    var p = costs[homeTier];
+    if (money < p) { toast("Constructor: need " + naira(p) + " for the " + names[homeTier] + "."); return; }
+    money -= p; homeTier += 1; save();
+    buildHome(homeTier);
+    toast("👷 Constructor built your " + names[homeTier - 1] + " — done ✅");
+  }
+  /* bodyguard voice commands */
+  function guardCmdOpen() {
+    if (document.getElementById("guardM")) return;
+    var d = document.createElement("div"); d.id = "guardM";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:system-ui";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:18px;width:86%;max-width:300px;text-align:center";
+    box.innerHTML = "<div style='font-size:40px'>🎤</div><p style='font-weight:700;margin:6px 0'>Bodyguard commands</p>" +
+      "<p id='bgHear' style='font-size:13px;color:#9fb0c2;margin:0 0 10px'>Say or tap: “Follow me”, “Wait there”, “Guard the house”</p>" +
+      "<button data-bc='follow' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#1f9d63;color:#fff;font-weight:700'>👕 Follow me</button>" +
+      "<button data-bc='wait' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#b4532a;color:#fff;font-weight:700'>⏸️ Wait there</button>" +
+      "<button data-bc='house' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#2c5aa0;color:#fff;font-weight:700'>🏠 Guard the house</button>" +
+      "<button data-bc='mic' id='bgMic' style='display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#6b21a8;color:#fff;font-weight:700'>🎙️ Voice command</button>" +
+      "<button data-bc='close' style='display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#2a323d;color:#fff;font-weight:700'>Close</button>";
+    d.appendChild(box); document.body.appendChild(d);
+    function say(cmd) {
+      var h = document.getElementById("bgHear");
+      if (cmd === "follow") { window.__guardsOn(true); if (h) h.textContent = "Musa & Chidi: “Yes sir!” — following you."; toast("👕 Bodyguards: following you."); }
+      else if (cmd === "wait") { window.__guardsOn(false); if (h) h.textContent = "Musa: “We go wait here sir.”"; toast("⏸️ Bodyguards: standing down."); }
+      else if (cmd === "house") { window.__guardsOn(false); if (h) h.textContent = "Musa: “We go guard the house.”"; toast("🏠 Bodyguards: guarding the house."); }
+    }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function micOn() {
+      var h = document.getElementById("bgHear");
+      if (!SR) { if (h) h.textContent = "Voice no dey supported for this browser — use the buttons."; return; }
+      var rec = new SR(); rec.lang = "en-NG"; rec.interimResults = false; rec.maxAlternatives = 1;
+      if (h) h.textContent = "Listening… say “follow me” / “wait” / “guard the house”";
+      rec.onresult = function (e) {
+        var t = ((e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "").toLowerCase();
+        if (h) h.textContent = "Heard: “" + t + "”";
+        if (/follow|come|with me/.test(t)) say("follow");
+        else if (/wait|stop|stay/.test(t)) say("wait");
+        else if (/house|home|guard/.test(t)) say("house");
+        else toast("Command no understand: " + t);
+      };
+      rec.onerror = function () { if (h) h.textContent = "Mic error — use the buttons."; };
+      try { rec.start(); } catch (e) {}
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-bc]"), function (el) {
+      el.addEventListener("click", function () {
+        var c = el.getAttribute("data-bc");
+        if (c === "close") d.remove(); else if (c === "mic") micOn(); else say(c);
+      });
+    });
+  }
+  /* driver bring: choose any of the 5 cars, Musa drives it to you */
+  function driverBringCar(id) {
+    try { localStorage.setItem("onelife_carmodel", id); } catch (e) {}
+    refreshMyCarModel();
+    var sp = myCarSpec();
+    closePhone();
+    if (inCar) { toast("You're driving right now — park first."); return; }
+    if (window.__inJet || inside) { toast("Step outside first — driver can't come in here."); return; }
+    var tx = me.x + 2.4, tz = me.z + 1.6;
+    if (Math.abs(tx) > 7.4) tx = (me.x >= 0 ? 1 : -1) * 6.2;
+    if (tz < -251) tz = -248; if (tz > 282) tz = 278;
+    var sx = Math.max(-6.8, Math.min(6.8, tx + 26 * (me.z < 0 ? 1 : -1))), sz = tz;
+    carSpd = 0;
+    driverAnim = { sx: sx, sz: sz, tx: tx, tz: tz, t: 0, dur: Math.max(1.4, Math.min(4.5, Math.hypot(tx - sx, tz - sz) / 15)) };
+    carX = sx; carZ = sz; carAng = Math.atan2(tx - sx, tz - sz);
+    if (!myCarG) spawnMyCar();
+    if (myCarG) { myCarG.position.set(carX, 0, carZ); myCarG.rotation.y = carAng; myCarG.visible = true; }
+    toast("📞 Calling driver Musa for your " + sp.n + "…");
+    setTimeout(function () { toast("🚗 Driver Musa is coming with your " + sp.n + " to pick you up."); }, 900);
+  }
+  setInterval(function () {
+    var t = performance.now() / 600;
+    for (var i = 0; i < WORKERS.length; i++) {
+      WORKERS[i].rotation.y = Math.sin(t + i) * 0.3;
+      WORKERS[i].position.y = Math.abs(Math.sin(t * 2 + i)) * 0.02;
+    }
+  }, 60);
+  window.__v36 = function () { return { workers: WORKERS.length, homeTier: homeTier, cookOpen: !!document.getElementById("cookM"), guardOpen: !!document.getElementById("guardM") }; };
+  window.__driveBring = driverBringCar;
+
+  /* ═════ v37: named shops filling the street, shop map labels, 3D chef cooking ═════ */
+  var NAMED_SHOPS = [];
+  (function namedShopsFill() {
+    var defs = [
+      ["Mama Chinedu Foods", "#7a2e1e", "#ffe9c9", 0x8a3a24],
+      ["Ebeano Supermarket", "#0e7a5f", "#f4fff9", 0x0e7a5f],
+      ["Chicken Republic", "#c0392b", "#fff6e8", 0xb03a2e],
+      ["Tasty Fried Rice", "#b7791f", "#fffbe8", 0xb7791f],
+      ["Blessed Pure Water", "#1f5fa8", "#eaf4ff", 0x1f5fa8],
+      ["Amaka Fashion & Ankara", "#6b21a8", "#f6ecff", 0x6b21a8],
+      ["Chidi Phone & Accessories", "#1f2937", "#e8eef7", 0x1f2937],
+      ["Ojuelegba Pharmacy", "#0e9aa6", "#f0fdff", 0x0e9aa6],
+      ["Musa Barbers & Salon", "#374151", "#f4f4f5", 0x374151],
+      ["Golden Loaf Bakery", "#b45309", "#fff7e6", 0xb45309],
+      ["Adebayo Electronics", "#2c3e81", "#eef2ff", 0x2c3e81],
+      ["Grace Hair & Beauty", "#9d174d", "#fff0f7", 0x9d174d]
+    ];
+    var spots = [
+      [-9.4, -221, -1], [-9.4, -169, -1], [-9.4, -117, -1], [-9.4, -13, -1], [-9.4, 143, -1],
+      [9.4, -208, 1], [9.4, -52, 1], [9.4, 0, 1], [9.4, 104, 1], [9.4, 208, 1]
+    ];
+    /* the 5 old plain kiosks get names too */
+    [[-9.2, 40], [9.2, -70], [-9.2, 120], [9.2, 190], [-9.2, -150]].forEach(function (sp) {
+      var side = sp[0] > 0 ? 1 : -1;
+      spots.push([sp[0], sp[1], side, 1]);
+    });
+    spots.forEach(function (sp, i) {
+      var x = sp[0], z = sp[1], side = sp[2], isKiosk = sp[3];
+      var d = defs[i % defs.length];
+      if (!isKiosk) {
+        pushBox("wallC", 2.2, 2.7, 3.0, x, 1.35, z);
+        pushBox("trim", 2.4, 0.2, 3.3, x, 2.8, z);
+        pushBox("glass", 0.12, 1.5, 2.4, x - side * 1.14, 1.35, z);
+        walls.push({ x: x, z: z, w: 2.4, d: 3.2 });
+      }
+      var sg = signMesh(d[0], 2.5, 0.58, d[1], d[2]);
+      sg.mesh.position.set(x - side * (isKiosk ? 1.22 : 1.22), 2.22, z);
+      sg.mesh.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      scene.add(sg.mesh);
+      var wk = mkWorker(x - side * 1.55, z + 0.6, d[3], 0x6b4423, undefined);
+      WORKERS.push(wk);
+      NAMED_SHOPS.push({ n: d[0], x: x, z: z });
+      addAct(x - side * 1.9, z + 0.6, "🛍️ Shop at " + d[0], function () { toast("🛍️ " + d[0] + " — we dey open, welcome sir!"); });
+    });
+  })();
+
+  /* 3D chef cooking in the world while the cook scene is on */
+  var cookSet = new THREE.Group();
+  (function chefKitchen() {
+    var cx = -8.4, cz = 121.9;
+    var steel = new THREE.MeshStandardMaterial({ color: 0x8a939c, roughness: 0.3, metalness: 0.75 });
+    var wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.8 });
+    var table = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.9, 1.0), wood); table.position.set(cx, 0.45, cz); cookSet.add(table);
+    var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.42, 18), steel); pot.position.set(cx - 0.3, 1.11, cz); cookSet.add(pot);
+    var lid = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 18), steel); lid.position.set(cx - 0.3, 1.35, cz); cookSet.add(lid);
+    var board = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.42), new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.9 }));
+    board.position.set(cx + 0.45, 0.93, cz); cookSet.add(board);
+    var puffs = [];
+    for (var i = 0; i < 5; i++) {
+      var pm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
+      var pf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), pm);
+      pf.position.set(cx - 0.3, 1.5 + i * 0.22, cz);
+      pf.userData.y0 = 0.45 + i * 0.22; pf.userData.t = i * 0.2;
+      cookSet.add(pf); puffs.push(pf);
+    }
+    scene.add(cookSet);
+    cookSet.visible = false;
+    window.__cookSet = { g: cookSet, puffs: puffs, cx: cx, cz: cz };
+  })();
+  /* knife in the chef's hand */
+  var chefKnife = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.09), new THREE.MeshStandardMaterial({ color: 0xdfe4e8, roughness: 0.2, metalness: 0.9 }));
+  chefKnife.position.set(0.33, 0.92, 0.2); chefW.add(chefKnife);
+  chefKnife.visible = false;
+  setInterval(function () {
+    var on = !!document.getElementById("cookM");
+    if (window.__cookSet) {
+      window.__cookSet.g.visible = on;
+      window.__cookSet.puffs.forEach(function (pf) {
+        if (!on) return;
+        pf.userData.t += 0.08; if (pf.userData.t > 1.6) pf.userData.t = 0;
+        pf.position.y = 1.45 + pf.userData.t * 0.85;
+        pf.material.opacity = Math.max(0, 0.5 - pf.userData.t * 0.32);
+        pf.position.x = window.__cookSet.cx - 0.3 + Math.sin(pf.userData.t * 3 + pf.userData.y0) * 0.08;
+      });
+    }
+    chefKnife.visible = on;
+    if (on) chefKnife.rotation.z = 0.5 + Math.sin(performance.now() / 110) * 0.7;
+  }, 90);
 
   applySet();
   if (homeTier > 0) buildHome(homeTier);
