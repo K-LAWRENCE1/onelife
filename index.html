@@ -7173,8 +7173,13 @@ window.DRACOLoader = DRACOLoader;
     }
     return false;
   };
+  /* v68: home shift — the mansion + annex block is pushed 50 m deeper into the estate */
+  var HOME_DZ = 50;
+  function __homeZone(x, z) { return Math.abs(x) <= 19 && z >= 318 && z <= 428; }
+  window.__homeShiftOff = false;
   function pushBox(key, w, h, d, x, y, z, ry) {
     if (window.__v61skip && window.__v61skip(key, w, h, d, x, y, z)) return;
+    if (!window.__homeShiftOff && __homeZone(x, z)) z += HOME_DZ;
     var g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
     _m4.makeRotationY(ry || 0);
     _m4.setPosition(x, y, z);
@@ -7232,16 +7237,17 @@ window.DRACOLoader = DRACOLoader;
   var pwR = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, STREET * 2), MATS.walk);
   pwR.position.set(9.0, 0.11, 0); pwR.receiveShadow = true; scene.add(pwR); addWalk(pwR);
 
-  function signMesh(text, w, h, bg, fg) {
-    var c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  function signMesh(text, w, h, bg, fg, big) {
+    var c = document.createElement("canvas"); c.width = 1024; c.height = 256;   /* v67: double-res sign canvas */
     var g = c.getContext("2d");
     function draw(t) {
-      g.fillStyle = bg || "#0f2440"; g.fillRect(0, 0, 512, 128);
+      g.fillStyle = bg || "#0f2440"; g.fillRect(0, 0, 1024, 256);
       g.fillStyle = fg || "#f6ecd0";
-      var size = Math.min(54, Math.floor(900 / Math.max(1, t.length)));
+      var size = Math.min(108, Math.floor(1800 / Math.max(1, t.length)));
+      if (big) size = Math.min(150, Math.round(size * big));
       g.font = "bold " + size + "px system-ui,-apple-system,Segoe UI,sans-serif";
       g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(t, 256, 68);
+      g.fillText(t, 512, 136);
     }
     draw(text);
     var tex = new THREE.CanvasTexture(c);
@@ -8024,18 +8030,25 @@ window.DRACOLoader = DRACOLoader;
     g.beginPath(); g.moveTo(px(-26), pz(-272)); g.lineTo(px(26), pz(-272)); g.stroke(); g.setLineDash([]);
     /* your plot + mansion */
     g.fillStyle = "#ffe6b0"; g.fillRect(px(-8), pz(264), 16 * s, 18 * s);
-    g.fillStyle = "#ffb45e"; g.fillRect(px(-16), pz(322), 32 * s, 22 * s);
-    g.strokeStyle = "#0b2540"; g.lineWidth = lw; g.strokeRect(px(-16), pz(322), 32 * s, 22 * s);
+    g.fillStyle = "#ffb45e"; g.fillRect(px(-16), pz(372), 32 * s, 22 * s);
+    g.strokeStyle = "#0b2540"; g.lineWidth = lw; g.strokeRect(px(-16), pz(372), 32 * s, 22 * s);
     /* estate street houses (little blocks along the drive) */
     if (detail > 0.5) {
       g.fillStyle = "#ffffff";
       g.strokeStyle = "#b8ffd0"; g.lineWidth = lw;
       g.strokeRect(px(-130), pz(256), 260 * s, 284 * s);        /* v47: the big estate */
       g.fillStyle = "#ffffff";
-      [276, 330, 386, 442].forEach(function (hz) {
-        g.fillRect(px(-84), pz(hz - 4), 12 * s, 12 * s);
-        g.fillRect(px(72), pz(hz - 4), 12 * s, 12 * s);
+      [278, 337, 395, 449].forEach(function (hz) {
+        g.fillRect(px(-90), pz(hz - 4.5), 10 * s, 9 * s);
+        g.fillRect(px(78), pz(hz - 4.5), 10 * s, 9 * s);
       });
+      /* v67: the curved estate loop on the map */
+      g.strokeStyle = "#8fa0b5"; g.lineWidth = Math.max(2, 4 * s); g.beginPath();
+      g.moveTo(px(-36), pz(264.5)); g.lineTo(px(36), pz(264.5)); g.arcTo(px(52), pz(264.5), px(52), pz(280.5), 16 * s);
+      g.lineTo(px(52), pz(454)); g.arcTo(px(52), pz(470), px(36), pz(470), 16 * s);
+      g.lineTo(px(-36), pz(470)); g.arcTo(px(-52), pz(470), px(-52), pz(454), 16 * s);
+      g.lineTo(px(-52), pz(280.5)); g.arcTo(px(-52), pz(264.5), px(-36), pz(264.5), 16 * s);
+      g.closePath(); g.stroke();
     }
     function lab(t, x, z, size, col, vert) {
       g.save(); g.textAlign = "center"; g.textBaseline = "middle";
@@ -8049,7 +8062,7 @@ window.DRACOLoader = DRACOLoader;
       lab("\u2708 OJUELEGBA AIRPORT", 0, -272, 10, "#8ff4ff");
       lab(homeTier ? "\ud83c\udfe0 MY HOUSE" : "\ud83c\udfe0 MY PLOT", -24, 273, 9, "#fff");
       lab("ONE LIFE ESTATE", 0, 300, 9, "#b8ffd0");
-      lab("\ud83c\udfdd MANSION", 0, 333, 8, "#ffe08a");
+      lab("\ud83c\udfdd MANSION", 0, 383, 8, "#ffe08a");
       lab("ELEGUSHI BEACH", -512, 40, 10, "#e9ffff", true);
       lab("OJUELEGBA", 0, 12, 12, "#fff");
       lab("OJUELEGBA RD", 0, -120, 8, "#ffe9c4");
@@ -8090,7 +8103,7 @@ window.DRACOLoader = DRACOLoader;
       lab("MY GARAGE", -27, 300, 7, "#ffe08a");
       lab("ESCORT FLEET GARAGE", 28, 312, 7, "#ffb0b0");
       lab("CHECKPOINT", 0, 251, 7, "#ffb0b0");
-      lab("MY MANSION", 0, 333, 8, "#fff2c8");
+      lab("MY MANSION", 0, 383, 8, "#fff2c8");
       /* v43: Eko Island + Third Mainland Bridge on the map */
       g.fillStyle = "#f2dfae"; g.beginPath(); g.arc(px(-880), pz(40), 70 * s, 0, Math.PI * 2); g.fill();
       g.strokeStyle = "#0b2540"; g.lineWidth = lw; g.stroke();
@@ -8300,23 +8313,27 @@ window.DRACOLoader = DRACOLoader;
     var es = signMesh("ONE LIFE ESTATE", 8.6, 1.5, "#0e1e3a", "#ffd867");
     es.mesh.position.set(0, 4.6, Z0 + 0.12); scene.add(es.mesh);
     /* v39: long estate street — houses line both sides of the drive before the mansion */
-    [[-78, 276], [-78, 330], [-78, 386], [-78, 442],
-     [78, 276], [78, 330], [78, 386], [78, 442]].forEach(function (hp, hi) {
-      var hx = hp[0], hz = hp[1], inward = hx < 0 ? 1 : -1;
-      pushBox("wallB", 7.2, 5.6, 6.6, hx, 2.8, hz);                 // 2-storey body
-      pushBox("trim", 7.8, 0.32, 7.2, hx, 5.76, hz);                 // eave slab
-      pushBox("dark", 7.0, 0.24, 6.4, hx, 6.04, hz);                 // roof cap
-      var fx = hx + inward * 3.62;
-      pushBox("wood", 0.14, 2.25, 1.15, fx, 1.12, hz);               // front door
-      pushBox("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, hz - 1.05); // porch post
-      pushBox("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, hz + 1.05);
-      pushBox("trim", 1.15, 0.2, 2.6, fx + inward * 0.5, 2.72, hz);  // porch canopy
+    /* v67: houses pulled apart (clear of the shops) and angled so the row bends with the curved loop */
+    [[-85, 278, -0.40], [-86, 337, -0.10], [-85, 395, 0.10], [-84, 449, 0.40],
+     [85, 278, 0.40], [86, 337, 0.10], [85, 395, -0.10], [84, 449, -0.40]].forEach(function (hp) {
+      var hx = hp[0], hz = hp[1], ry = hp[2], inward = hx < 0 ? 1 : -1;
+      var hc = Math.cos(ry), hs = Math.sin(ry);
+      function HP(key, w, h, d, lx, y, lz) {
+        pushBox(key, w, h, d, hx + lx * hc + lz * hs, y, hz - lx * hs + lz * hc, ry);
+      }
+      HP("wallB", 7.2, 5.6, 6.6, 0, 2.8, 0);                          // 2-storey body
+      HP("trim", 7.8, 0.32, 7.2, 0, 5.76, 0);                         // eave slab
+      HP("dark", 7.0, 0.24, 6.4, 0, 6.04, 0);                         // roof cap
+      var fx = inward * 3.62;
+      HP("wood", 0.14, 2.25, 1.15, fx, 1.12, 0);                      // front door
+      HP("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, -1.05);    // porch post
+      HP("trim", 0.25, 2.7, 0.25, fx + inward * 0.5, 1.35, 1.05);
+      HP("trim", 1.15, 0.2, 2.6, fx + inward * 0.5, 2.72, 0);         // porch canopy
       [1.7, 4.35].forEach(function (wy) { [-2.25, 2.25].forEach(function (wz) {
-        pushBox("glass", 0.2, 1.35, 1.9, hx + inward * 3.6, wy, hz + wz);  // real transparent glass windows
+        HP("glass", 0.2, 1.35, 1.9, inward * 3.6, wy, wz);            // real transparent glass windows
       }); });
-      pushBox("glass", 2.4, 1.3, 0.2, hx, 4.35, hz + 3.3);            // side glass facing the street
-      walls.push({ x: hx, z: hz, w: 7.6, d: 6.8 });
-      C(hx, hz, 7.6, 6.8);
+      HP("glass", 2.4, 1.3, 0.2, 0, 4.35, 3.3);                       // side glass facing the street
+      walls.push({ x: hx, z: hz, w: 10.2, d: 10.2 });
     });
     /* v39: CHECKPOINT at the first gate — barrier arm, booth, guard */
     var cpPost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.25, 0.42), mat(0xe9e3d6, 0.6));
@@ -8422,6 +8439,148 @@ window.DRACOLoader = DRACOLoader;
     for (var dz4 = 262; dz4 < 306; dz4 += 7) B("white", 0.32, 0.02, 2.6, 0, 0.062, dz4);
     [-7.6, 7.6].forEach(function (kx4) { for (var kz4 = 262; kz4 < 306; kz4 += 8) B("trim", 0.3, 0.12, 4.2, kx4, 0.07, kz4); });
     B("trim", 11, 0.1, 1.4, 0, 0.05, 320.9);
+
+    /* ═════════ v65: estate street network (loop + junctions) + 4 walk-in shops ═════════ */
+    (function estateStreets65() {
+      var SX = 52, ZT = 264.5, ZB = 470, CR = 16;   /* v67: rounded corners — the loop curves around */
+      function strip(w, d, x, z) { pushBox("road", w, 0.06, d, x, 0.03, z); }
+      strip(10, (ZB - CR) - (ZT + CR), -SX, (ZT + ZB) / 2);   // west side street (between the curves)
+      strip(10, (ZB - CR) - (ZT + CR), SX, (ZT + ZB) / 2);    // east side street
+      strip(240, 7, 0, ZT);                        // north cross street (right behind the gate)
+      strip(240, 10, 0, ZB);                       // south cross street (behind the annex)
+      /* v67: four curved corners — arc road, curved kerbs and dashes */
+      var LOOP_CORNERS = [[SX - CR, ZT + CR, Math.PI * 1.5, Math.PI * 2], [SX - CR, ZB - CR, 0, Math.PI * 0.5],
+                          [-SX + CR, ZB - CR, Math.PI * 0.5, Math.PI], [-SX + CR, ZT + CR, Math.PI, Math.PI * 1.5]];
+      LOOP_CORNERS.forEach(function (cc) {
+        var steps = 14;
+        for (var k = 0; k < steps; k++) {
+          var th = cc[2] + (cc[3] - cc[2]) * (k + 0.5) / steps;
+          var ax2 = cc[0] + CR * Math.cos(th), az2 = cc[1] + CR * Math.sin(th);
+          pushBox("road", 10, 0.06, 2.0, ax2, 0.03, az2, -th);
+          [CR - 5.15, CR + 5.15].forEach(function (rr) {
+            pushBox("trim", 0.38, 0.17, 1.85, cc[0] + rr * Math.cos(th), 0.1, cc[1] + rr * Math.sin(th), -th);
+          });
+          if (k % 2 === 1) pushBox("white", 0.24, 0.02, 2.4, ax2, 0.066, az2, -th);
+        }
+      });
+      // lane dashes
+      for (var lx = -116; lx <= 116; lx += 8) {
+        if (Math.abs(Math.abs(lx) - SX) < 8 || Math.abs(lx) < 9) continue;
+        pushBox("white", 2.4, 0.02, 0.24, lx, 0.066, ZT);
+        pushBox("white", 2.4, 0.02, 0.24, lx, 0.066, ZB);
+      }
+      for (var lz = 282; lz <= 456; lz += 8) {
+        if (Math.abs(lz - 330) < 9 || Math.abs(lz - 415) < 9) continue;
+        pushBox("white", 0.24, 0.02, 2.4, -SX, 0.066, lz);
+        pushBox("white", 0.24, 0.02, 2.4, SX, 0.066, lz);
+      }
+      // kerbs with gaps at junctions / drive
+      [-1, 1].forEach(function (sd) {
+        [[-120, -58], [-46, -8], [8, 46], [58, 120]].forEach(function (sg) {
+          var w = sg[1] - sg[0], mx = (sg[0] + sg[1]) / 2;
+          pushBox("trim", w, 0.17, 0.38, mx, 0.1, ZT + sd * 3.6);
+          pushBox("trim", w, 0.17, 0.38, mx, 0.1, ZB + sd * 5.1);
+        });
+        pushBox("trim", 0.38, 0.17, 168, -SX + sd * 5.1, 0.1, (ZT + ZB) / 2);
+        pushBox("trim", 0.38, 0.17, 168, SX + sd * 5.1, 0.1, (ZT + ZB) / 2);
+      });
+      // street-name boards at the junctions
+      /* v67: street-name boards are BIG and double-sided, standing clear of the buildings */
+      [[-52, 257.0, 0, "GARDEN AVENUE"], [52, 257.0, 0, "PALM AVENUE"], [-52, 477.6, Math.PI, "ANNEX ROAD"], [52, 477.6, Math.PI, "POOL CLOSE"]].forEach(function (jg) {
+        var nm = signMesh(jg[3], 10.4, 1.7, "#0f2a1e", "#ffe9a8");
+        nm.mesh.position.set(jg[0], 5.55, jg[1]); nm.mesh.rotation.y = jg[2];
+        scene.add(nm.mesh);
+        var nb = signMesh(jg[3], 10.4, 1.7, "#0f2a1e", "#ffe9a8");
+        nb.mesh.position.set(jg[0], 5.55, jg[1] + (jg[2] ? 0.12 : -0.12)); nb.mesh.rotation.y = jg[2] + Math.PI;
+        scene.add(nb.mesh);
+        [[-4.3, jg[2] ? 0.26 : -0.26], [4.3, jg[2] ? 0.26 : -0.26]].forEach(function (pp) {
+          pushBox("metal", 0.18, 5.6, 0.18, jg[0] + pp[0], 2.8, jg[1] + pp[1]);
+        });
+      });
+      // street lamps
+      [[-110, 257], [-70, 257], [70, 257], [110, 257], [-110, 478], [-70, 478], [70, 478], [110, 478],
+       [-44, 300], [-60, 300], [44, 300], [60, 300], [-44, 415], [-60, 415], [44, 415], [60, 415]].forEach(function (p) {
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.3, 8), mat(0x323a41, 0.5));
+        pole.position.set(p[0], 2.15, p[1]); pole.castShadow = true; scene.add(pole);
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.34), MATS.lampglow);
+        head.position.set(p[0], 4.32, p[1]); scene.add(head);
+      });
+
+      /* four walk-in shops along the new streets */
+      var ROOMS = [];
+      function shop(name, cx, cz, face, ix, bg, actLabel, actMsg) {
+        var fx = cx + face * 5.05;
+        pushBox("wallB", 10, 3.6, 8, cx, 1.8, cz);
+        pushBox("trim", 10.8, 0.3, 8.8, cx, 3.75, cz);
+        pushBox("dark", 9.4, 0.12, 7.4, cx, 3.92, cz);
+        pushBox("glass", 0.16, 1.9, 5.0, fx, 1.55, cz - 0.95);
+        pushBox("wood", 0.18, 2.4, 1.5, fx, 1.2, cz + 2.3);
+        pushBox("glass", 0.2, 0.55, 1.5, fx, 2.75, cz + 2.3);
+        pushBox("walk", 4.6, 0.05, 7, fx + face * 1.4, 0.03, cz + 2.3);
+        C(cx, cz, 10, 8);
+        /* v67: big shop sign lifted off the wall on its own posts so the words show clear of the building */
+        var sg = signMesh(name.toUpperCase(), 11.8, 1.75, bg, "#fff6da", 1.22);
+        sg.mesh.position.set(fx + face * 0.66, 5.0, cz);
+        sg.mesh.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2;
+        scene.add(sg.mesh);
+        [-5.0, 5.0].forEach(function (bz3) {
+          pushBox("metal", 0.18, 1.5, 0.18, fx + face * 0.46, 4.12, cz + bz3);
+          pushBox("metal", 0.66, 0.14, 0.14, fx + face * 0.24, 4.82, cz + bz3);
+        });
+        ROOMS.push({ name: name, dx: fx + face * 0.55, dz: cz + 2.3, ix: ix, iz: -700, actLabel: actLabel, actMsg: actMsg });
+        /* far-away interior room */
+        var RX = ix, RZ = -700;
+        var fl = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 9), MATS.floorIn);
+        fl.position.set(RX, -0.1, RZ); fl.receiveShadow = true; scene.add(fl); addWalk(fl);
+        function rw(x, z, w, d, m) {
+          var s2 = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), m || MATS.wallIn);
+          s2.position.set(x, 1.6, z); s2.castShadow = true; s2.receiveShadow = true;
+          scene.add(s2); walls.push({ x: x, z: z, w: w + 0.3, d: d + 0.3 });
+        }
+        rw(RX, RZ - 4.5, 12, 0.25);
+        rw(RX - 6, RZ, 0.25, 9);
+        rw(RX + 6, RZ, 0.25, 9);
+        rw(RX - 3.55, RZ + 4.5, 4.9, 0.25);
+        rw(RX + 3.55, RZ + 4.5, 4.9, 0.25);
+        var ceil2 = new THREE.Mesh(new THREE.BoxGeometry(12, 0.16, 9), MATS.trim);
+        ceil2.position.set(RX, 3.3, RZ); scene.add(ceil2);
+        var lamp2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 1.0), MATS.lampglow);
+        lamp2.position.set(RX, 3.18, RZ); scene.add(lamp2);
+        /* counter */
+        var ctr = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.0, 1.0), MATS.wood);
+        ctr.position.set(RX - 1.2, 0.5, RZ - 3.1); ctr.castShadow = true; scene.add(ctr);
+        walls.push({ x: RX - 1.2, z: RZ - 3.1, w: 5.2, d: 1.0 });
+        var ctrT = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.1, 1.3), MATS.trim);
+        ctrT.position.set(RX - 1.2, 1.05, RZ - 3.1); scene.add(ctrT);
+        /* stocked shelves on the right wall */
+        var shelf = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.4, 7.4), MATS.wood);
+        shelf.position.set(RX + 5.6, 1.2, RZ); scene.add(shelf);
+        var goods = [0xe8c547, 0xd94f48, 0x4f8fd9, 0x57b36a, 0xf0f0e6, 0xe08b3a];
+        for (var gy = 0; gy < 4; gy++) for (var gz = 0; gz < 9; gz++) {
+          var gm2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.52), mat(goods[(gy * 5 + gz) % goods.length], 0.7));
+          gm2.position.set(RX + 5.3, 0.45 + gy * 0.58, RZ - 3.5 + gz * 0.86); scene.add(gm2);
+        }
+        var rug2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.03, 2.4), MATS.rug);
+        rug2.position.set(RX + 1.4, 0.035, RZ + 2.0); scene.add(rug2);
+        var pot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.55, 10), MATS.rust);
+        pot2.position.set(RX - 5.2, 0.28, RZ + 3.8); scene.add(pot2);
+        var lf2 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), MATS.green);
+        lf2.position.set(RX - 5.2, 0.95, RZ + 3.8); lf2.castShadow = true; scene.add(lf2);
+        var bd2 = signMesh(name.toUpperCase() + " \u00b7 OPEN", 6.4, 1.05, bg, "#fff6da");
+        bd2.mesh.position.set(RX - 1.2, 2.55, RZ - 4.28); scene.add(bd2.mesh);
+      }
+      shop("One Life Pharmacy", -66, 300, 1, 200, "#0e7a5f", "\ud83d\udc8a Ask the pharmacist", "Pharmacist: \\u201cMalaria test is negative, rest and drink water.\\u201d");
+      shop("Mama Nkechi Buka", 66, 300, -1, 240, "#a83a1e", "\ud83c\udf5b Order jollof rice", "Mama Nkechi: \\u201cHot jollof with chicken, \\u20a61,200 \\u2014 enjoy!\\u201d");
+      shop("Lawrence Barbershop", -66, 415, 1, 280, "#1f4f8f", "\ud83d\udc87 Get a fresh cut", "Barber: \\u201cClean fade, you look sharp \\u2014 \\u20a61,000.\\u201d");
+      shop("Corner Mini-Mart", 66, 415, -1, 320, "#5a2a7a", "\ud83d\uded2 Grab provisions", "Mini-Mart: \\u201cGarri, milk and sugar \\u2014 \\u20a6900.\\u201d");
+      window.__ROOMS65 = ROOMS;
+      setTimeout(function () {
+        ROOMS.forEach(function (r) {
+          try { addAct(r.ix - 1.2, r.iz - 2.2, r.actLabel, (function (msg) { return function () { toast(msg); }; })(r.actMsg)); } catch (e) {}
+        });
+      }, 1500);
+    })();
+
     // porch columns + canopy + parapet
     [-13.8, -8.6, 8.6, 13.8].forEach(function (cx3) { B("trim", 0.8, 5.0, 0.8, cx3, 2.5, MZ0 - 2.6); C(cx3, MZ0 - 2.6, 0.8, 0.8); });
     B("trim", 31.5, 0.35, 5.8, 0, 5.05, MZ0 - 2.5);
@@ -8630,7 +8789,7 @@ window.DRACOLoader = DRACOLoader;
         crown.position.set(tx3, 5.4, tz3); crown.castShadow = true; scene.add(crown);
         walls.push({ x: tx3, z: tz3, w: 0.9, d: 0.9 });
       }
-      B("walk", 6, 0.05, 176, 0, 0.036, 440);                       // garden path from the mansion
+      B("walk", 6, 0.05, 70, 0, 0.036, 494);                        // v68: garden path starts behind the annex
       [[-9.6, 400], [9.6, 470]].forEach(function (bz2) {
         B("wood", 2.6, 0.1, 1.1, bz2[0], 0.42, bz2[1]);
         B("wood", 2.6, 0.9, 0.2, bz2[0], 0.5, bz2[1] + (bz2[0] < 0 ? -0.55 : 0.55));
@@ -8650,7 +8809,7 @@ window.DRACOLoader = DRACOLoader;
     var tx = inCar ? carX : me.x, tz = inCar ? carZ : me.z;
     var gOpen = (tz > 244 && tz < 270 && Math.abs(tx) < 16) || !!window.__escGateNear;
     estGateT += ((gOpen ? 1 : 0) - estGateT) * Math.min(1, dt * 3.0);
-    var dOpen = Math.hypot(tx, tz - 322) < 5.0;
+    var dOpen = Math.hypot(tx, tz - 372) < 5.0;   /* v68: house front moved back */
     estDoorT += ((dOpen ? 1 : 0) - estDoorT) * Math.min(1, dt * 4.0);
     var hgOpen = (tz > estHGZ - 9 && tz < estHGZ + 9 && Math.abs(tx) < 15) || !!window.__escHouseNear;
     estHouseT += ((hgOpen ? 1 : 0) - estHouseT) * Math.min(1, dt * 3.4);
@@ -8676,7 +8835,7 @@ window.DRACOLoader = DRACOLoader;
   var MANSION_FLOORS = [0.1, 3.93, 7.13, 10.6];
   function mansionFloorNow() {
     if (inside) return -1;
-    if (Math.abs(me.x - 13.6) > 1.35 || Math.abs(me.z - 325.2) > 1.6) return -1;
+    if (Math.abs(me.x - 13.6) > 1.35 || Math.abs(me.z - 375.2) > 1.6) return -1;   /* v68: lift moved back 50 m */
     for (var i = 0; i < MANSION_FLOORS.length; i++) if (Math.abs(me.y - MANSION_FLOORS[i]) < 0.85) return i;
     return -1;
   }
@@ -8963,7 +9122,7 @@ window.DRACOLoader = DRACOLoader;
     COOK.busy = true; COOK.dish = name; COOK.by = who; COOK.bonus = bonus;
     COOK.total = (who === "chef" ? 60 : 14); COOK.t = COOK.total;
     if (who === "me") {
-      me.x = 12.2; me.z = 340.3; me.y = 0; me.heading = 0; camYaw = camYawGoal = Math.PI;
+      me.x = 12.2; me.z = 390.3; me.y = 0; me.heading = 0; camYaw = camYawGoal = Math.PI;   /* v68: kitchen counter moved back */
       if (typeof setAction === "function") setAction("cook");
       toast("Cooking " + name + " \u2014 you are chopping & mixing at the counter.");
     } else {
@@ -9072,6 +9231,83 @@ window.DRACOLoader = DRACOLoader;
   })();
 
   flushBatches();
+
+  /* ═════════ v68: LONG HOME DRIVE — mansion pushed 50 m back from the gate,
+     neighbour bungalows + empty plots along the new road ═════════ */
+  (function homeShift68() {
+    function shiftHome() {
+      if (window.__homeShifted68) return; window.__homeShifted68 = true;
+      try {
+        scene.traverse(function (o) {
+          if (!o.position || (o.userData && o.userData.h68)) return;
+          if (__homeZone(o.position.x, o.position.z)) { o.position.z += HOME_DZ; o.userData.h68 = true; }
+        });
+        walls.forEach(function (w) { if (!w.h68 && __homeZone(w.x, w.z)) { w.z += HOME_DZ; w.h68 = true; } });
+        dynWalls.forEach(function (w) { if (!w.h68 && __homeZone(w.x, w.z)) { w.z += HOME_DZ; w.h68 = true; } });
+        BEDS.forEach(function (b) { if (!b.h68 && __homeZone(b.x, b.z)) { b.z += HOME_DZ; b.h68 = true; } });
+        (window.SEATS || []).forEach(function (s2) { if (!s2.h68 && __homeZone(s2.x, s2.z)) { s2.z += HOME_DZ; s2.h68 = true; } });
+        ACT.forEach(function (a) { if (!a.h68 && __homeZone(a.x, a.z)) { a.z += HOME_DZ; a.h68 = true; } });
+        if (__homeZone(me.x, me.z)) me.z += HOME_DZ;
+      } catch (e) {}
+    }
+    function buildFront() {
+      window.__homeShiftOff = true;
+      try {
+        /* private road from the court up to the moved house */
+        pushBox("road", 16.2, 0.05, 50, 0, 0.032, 347);                 // z 322..372
+        [-1, 1].forEach(function (sd) { pushBox("trim", 0.34, 0.16, 50, sd * 8.55, 0.09, 347); });
+        for (var dzz = 331; dzz <= 365; dzz += 8) pushBox("white", 2.4, 0.02, 0.24, 0, 0.062, dzz);
+        /* welcome board facing the gate */
+        var wb = signMesh("NEIGHBOURS' ROW \u00b7 HOME DRIVE", 9.0, 1.3, "#0f2a1e", "#ffe9a8");
+        wb.mesh.position.set(0, 3.15, 326.5); wb.mesh.rotation.y = Math.PI; scene.add(wb.mesh);
+        [-3.8, 3.8].forEach(function (bx) { pushBox("metal", 0.16, 2.5, 0.16, bx, 1.25, 326.6); });
+        /* neighbours: modest bungalows (not mansions) on both sides, lots of open land between them */
+        function bungalow(cx, cz, face) {
+          var fx = cx + face * 3.1;
+          pushBox("wallB", 6.2, 3.0, 5.4, cx, 1.5, cz);
+          pushBox("trim", 6.8, 0.28, 6.0, cx, 3.14, cz);
+          pushBox("dark", 6.0, 0.2, 5.2, cx, 3.4, cz);
+          pushBox("wood", 0.14, 2.05, 1.05, fx, 1.02, cz + 0.9);
+          pushBox("glass", 0.16, 1.1, 1.5, fx, 1.65, cz - 1.35);
+          pushBox("trim", 1.3, 0.16, 2.2, fx + face * 0.45, 2.45, cz + 0.9);
+          pushBox("trim", 0.2, 2.3, 0.2, fx + face * 0.85, 1.15, cz + 1.8);
+          pushBox("trim", 0.2, 2.3, 0.2, fx + face * 0.85, 1.15, cz - 0.05);
+          pushBox("walk", 2.4, 0.05, 1.6, fx + face * 0.55, 0.03, cz + 0.9);
+          pushBox("glass", 0.16, 1.1, 1.5, cx - face * 3.12, 1.65, cz - 1.35);
+          walls.push({ x: cx, z: cz, w: 6.4, d: 5.6 });
+        }
+        [[-29, 334, 1], [-29, 353, 1], [29, 334, -1], [29, 353, -1]].forEach(function (h) { bungalow(h[0], h[1], h[2]); });
+        /* empty plots left open around them */
+        function plotPad(cx, cz, label) {
+          [-1, 1].forEach(function (sx) {
+            pushBox("trim", 0.22, 0.5, 0.22, cx + sx * 4.5, 0.25, cz - 4.0);
+            pushBox("trim", 0.22, 0.5, 0.22, cx + sx * 4.5, 0.25, cz + 4.0);
+          });
+          pushBox("walk", 8.8, 0.03, 8.0, cx, 0.02, cz);
+          var sg2 = signMesh(label, 4.4, 0.92, "#123a2c", "#ffe9a8");
+          sg2.mesh.position.set(cx, 1.5, cz - 4.3); sg2.mesh.rotation.y = Math.PI; scene.add(sg2.mesh);
+          [-1.7, 1.7].forEach(function (px2) { pushBox("metal", 0.12, 1.5, 0.12, cx + px2, 0.75, cz - 4.35); });
+        }
+        plotPad(-41, 337, "PLOT \u00b7 FOR SALE");
+        plotPad(41, 337, "PLOT \u00b7 FOR SALE");
+        plotPad(-41, 352, "EMPTY PLOT");
+        plotPad(41, 352, "EMPTY PLOT");
+      } catch (e) {}
+      window.__homeShiftOff = false;
+      try { flushBatches(); } catch (e) {}
+    }
+    var tries = 0;
+    var iv68 = setInterval(function () {
+      tries++;
+      var v = window.__v64;
+      var ready = (v && (v.err || (v.bed >= 10 && v.mirror >= 10 && v.clock >= 1 && v.vase >= 2 && v.chair >= 2 && v.plant >= 2))) || tries > 36;
+      if (!ready) return;
+      clearInterval(iv68);
+      shiftHome();
+      buildFront();
+      window.__v68 = { tries: tries, shifted: !!window.__homeShifted68 };
+    }, 250);
+  })();
 
   /* ═════════ character ═════════ */
   var skinMat = mat(0x6b4128, 0.7);
@@ -9420,6 +9656,56 @@ window.DRACOLoader = DRACOLoader;
     else { car.x = car.pos; car.z = car.line + car.dir * 2.6; made.g.rotation.y = car.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
     made.g.position.set(car.x, 0, car.z);
     cars.push(car);
+  }
+  /* v65: estate loop traffic */
+  var ESTCARS = [];
+  (function estCars65() {
+    var conf = [["execSaloon", 0xc9a227, 6.4], ["danfo", 0xffcb17, 5.2], ["citySuv", 0xe9ebe8, 6.8], ["saloon", 0x243d63, 6.0]];
+    conf.forEach(function (cf, i) {
+      try {
+        var kind = cf[0] === "danfo" ? "danfo" : "car";
+        var made = makeCar(kind === "danfo" ? 0xffcb17 : cf[1], kind === "danfo" ? "danfo" : "carT");
+        made.g.position.set(0, -60, 0); scene.add(made.g);
+        ESTCARS.push({ g: made.g, s: i * 90, sp: cf[2] });
+      } catch (e) {}
+    });
+    window.__estCars = ESTCARS.length;
+  })();
+  function estTrafficUpdate(dt) {
+    if (!ESTCARS.length) return;
+    /* v67: cars follow the rounded loop — straight sides + curved corner arcs */
+    if (!estTrafficUpdate.pts) {
+      var SX2 = 52, ZT2 = 264.5, ZB2 = 470, R2 = 16, pts = [], k, th;
+      function addP(x, z) { pts.push({ x: x, z: z }); }
+      addP(-36, ZT2); addP(36, ZT2);
+      for (k = 1; k <= 12; k++) { th = Math.PI * 1.5 + Math.PI * 0.5 * k / 12; addP(36 + R2 * Math.cos(th), ZT2 + R2 + R2 * Math.sin(th)); }
+      addP(52, 454);
+      for (k = 1; k <= 12; k++) { th = Math.PI * 0.5 * k / 12; addP(36 + R2 * Math.cos(th), 454 + R2 * Math.sin(th)); }
+      addP(-36, ZB2);
+      for (k = 1; k <= 12; k++) { th = Math.PI * 0.5 + Math.PI * 0.5 * k / 12; addP(-36 + R2 * Math.cos(th), 454 + R2 * Math.sin(th)); }
+      addP(-52, ZT2 + 16);
+      for (k = 1; k <= 12; k++) { th = Math.PI + Math.PI * 0.5 * k / 12; addP(-36 + R2 * Math.cos(th), ZT2 + R2 + R2 * Math.sin(th)); }
+      var n = pts.length, cum = [0], i;
+      for (i = 0; i < n; i++) {
+        var a = pts[i], b = pts[(i + 1) % n];
+        cum.push(cum[i] + Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)));
+      }
+      estTrafficUpdate.pts = pts; estTrafficUpdate.cum = cum; estTrafficUpdate.total = cum[n];
+    }
+    var pts2 = estTrafficUpdate.pts, cum2 = estTrafficUpdate.cum, total = estTrafficUpdate.total, n2 = pts2.length;
+    for (var ci = 0; ci < ESTCARS.length; ci++) {
+      var c = ESTCARS[ci]; c.s = (c.s + c.sp * dt) % total;
+      for (var k2 = 0; k2 < n2; k2++) {
+        if (c.s >= cum2[k2] && c.s < cum2[k2 + 1]) {
+          var a2 = pts2[k2], b2 = pts2[(k2 + 1) % n2];
+          var u = (c.s - cum2[k2]) / Math.max(0.001, cum2[k2 + 1] - cum2[k2]);
+          var dx = b2.x - a2.x, dz = b2.z - a2.z, L = Math.sqrt(dx * dx + dz * dz) || 1; dx /= L; dz /= L;
+          c.g.position.set(a2.x + (b2.x - a2.x) * u - dz * 2.6, 0, a2.z + (b2.z - a2.z) * u + dx * 2.6);
+          c.g.rotation.y = Math.atan2(dx, dz);
+          break;
+        }
+      }
+    }
   }
   /* v44: traffic AI — drive along the whole street, turn at junctions with a curve, wrap only far away */
   function trafficAhead(c, list, axis) {
@@ -9826,22 +10112,22 @@ window.DRACOLoader = DRACOLoader;
         var tx = carX - Math.sin(carAng) * back + Math.cos(carAng) * lane;
         var tz = carZ - Math.cos(carAng) * back - Math.sin(carAng) * lane;
         /* keep them on the drive / in the court, never through walls or the mansion */
-        if (carZ > 350) { tx = -9 + i * 9; tz = 314 + (i % 2) * 3; }
-        else if (tz > 312) { tx = escClamp(tx, -13.5, 13.5); tz = Math.min(tz, 321); }
+        if (carZ > 400) { tx = -9 + i * 9; tz = 364 + (i % 2) * 3; }
+        else if (tz > 362) { tx = escClamp(tx, -13.5, 13.5); tz = Math.min(tz, 371); }
         else if (tz > 252) { tx = escClamp(tx, -6.6, 6.6); }
         if (inCar) escSteer(e, tx, tz, dt, 27, 2.2); else e.spd = 0;
         if (e.z > 238 && e.z < 276 && Math.abs(e.x) < 14) nearGate = true;
-        if (e.z > 298 && e.z < 322 && Math.abs(e.x) < 16) nearHouse = true;
+        if (e.z > 348 && e.z < 374 && Math.abs(e.x) < 16) nearHouse = true;
         lit = fl ? 1.7 : 0.08;
       } else if (e.mode === "driveHome") {
         var bay = ESC_BAYS[i];
         var wps;
-        if (e.z < 240) wps = [[0, 236], [0, 300], [0, 316], [15.5, bay], [ESC_PARKX, bay]];
-        else wps = [[0, 316], [15.5, bay], [ESC_PARKX, bay]];
+        if (e.z < 240) wps = [[0, 236], [0, 300], [0, 344], [0, 362], [15.5, bay], [ESC_PARKX, bay]];
+        else wps = [[0, 344], [0, 362], [15.5, bay], [ESC_PARKX, bay]];
         var wp = wps[Math.min(e.wp, wps.length - 1)];
         var d = escSteer(e, wp[0], wp[1], dt, 24, 3.4);
         if (e.z > 238 && e.z < 276 && Math.abs(e.x) < 14) nearGate = true;
-        if (e.z > 298 && e.z < 324 && Math.abs(e.x) < 24) nearHouse = true;
+        if (e.z > 348 && e.z < 376 && Math.abs(e.x) < 24) nearHouse = true;
         if (d < 8.5 && e.wp < wps.length - 1) e.wp++;
         if (e.wp >= wps.length - 1 && d < 2.0) {
           e.x = ESC_PARKX; e.z = bay; e.rot = -Math.PI / 2; e.spd = 0; e.mode = "parked";
@@ -10005,6 +10291,7 @@ window.DRACOLoader = DRACOLoader;
     if (handsG) {
       tmpQA.setFromAxisAngle(handsG.userData.axis, wheelAngle);
       handsG.quaternion.copy(tmpQA);
+      handsG.visible = false;   /* v66: the avatar's own hands hold the wheel; box hands were doubling them */
     }
     if (heroParts.doorL) {
       tmpQA.setFromAxisAngle(AYv, -carDoorOpen * 1.0);
@@ -11439,12 +11726,19 @@ window.DRACOLoader = DRACOLoader;
   window.__roadOK = function (x, z) {
     /* v47: inside the walled estate only my own drive, court and garage count as road */
     if (Math.abs(x) < 134 && z > 254 && z < 544) {
-      return (Math.abs(x) < 8.4 && z < 322) || (Math.abs(x) < 16.5 && z > 306 && z < 323) ||
-        (x > -37 && x < -8 && z > 283 && z < 317);
+      if ((Math.abs(x) < 8.4 && z < 372) || (Math.abs(x) < 16.5 && z > 306 && z < 374) ||
+        (x > -37 && x < -8 && z > 283 && z < 317)) return true;
+      /* v65/v67: estate loop streets — rounded rectangle loop + cross streets out to the wall */
+      if (Math.abs(z - 264.5) < 3.7 && Math.abs(x) < 120) return true;
+      if (Math.abs(z - 470) < 5.2 && Math.abs(x) < 120) return true;
+      var qx = Math.abs(x) - 36, qz = Math.abs(z - 367.25) - 86.75;
+      var sdf = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - 16;
+      if (Math.abs(sdf) < 5.2) return true;
+      return false;
     }
     if (Math.abs(x) < 10.6 && Math.abs(z) < 470) return true;                 // main street (now 22 wide)
-    if (Math.abs(x) < 8.4 && z > 254 && z < 322) return true;                 // estate drive (gate -> house gate)
-    if (Math.abs(x) < 16.5 && z > 306 && z < 323) return true;                // my house court
+    if (Math.abs(x) < 8.4 && z > 254 && z < 372) return true;                 // estate drive (gate -> moved house)
+    if (Math.abs(x) < 16.5 && z > 306 && z < 374) return true;                // my house court
     if (x > -37 && x < -8 && z > 283 && z < 317) return true;                 // my garage + its apron
     if (x < -410 && x > -628 && z > -62 && z < 142) return true;              // beach sand + beach boulevard
     if (x < -552 && x > -826 && Math.abs(z - 40) < 7) return true;            // Third Mainland Bridge
@@ -11498,13 +11792,14 @@ window.DRACOLoader = DRACOLoader;
   }
 
   /* ═════════ interaction ═════════ */
-  var inside = false, curFloor = 0, curName = "", riding = false;
+  var inside = false, curFloor = 0, curName = "", riding = false, curRoom = false, curIX = IX, curIZ = IZ;
   var DOORS = [], lastDoor = { x: 0, z: 10 };
   function refreshDoors() {
     DOORS = BUILDINGS.map(function (b) { return { name: b.name, kind: "tower", x: b.door.x, z: b.door.z }; });
     DOORS.push({ name: "Ojuelegba Airport", kind: "airport", x: AIR.door.x, z: AIR.door.z });
     if (homeTier > 0) DOORS.push({ name: "My House", kind: "home", x: -24, z: 274 - 4.5 - 1.8 });
     else DOORS.push({ name: "Your Plot", kind: "plot", x: 0, z: 267 });
+    (window.__ROOMS65 || []).forEach(function (r) { DOORS.push({ name: r.name, kind: "room", x: r.dx, z: r.dz, ix: r.ix, iz: r.iz }); });
   }
   refreshDoors();
   applyState();
@@ -11675,10 +11970,20 @@ window.DRACOLoader = DRACOLoader;
       var d = nearDoor;
       if (d.kind === "airport") { openPhone("travel"); return; }
       if (d.kind === "plot") { openPhone("developer"); return; }
+      if (d.kind === "room") {
+        lastDoor = { x: d.x, z: d.z }; curName = d.name;
+        fadeTo(function () {
+          inside = true; curFloor = 0; curRoom = true; curIX = d.ix; curIZ = d.iz;
+          me.x = d.ix; me.z = d.iz + 4.4; me.y = 0; me.heading = Math.PI;
+          camYaw = 0; camYawGoal = 0;
+          toast(curName + " — counter is at the back.");
+        });
+        return;
+      }
       lastDoor = { x: d.x, z: d.z };
       curName = d.name;
       fadeTo(function () {
-        inside = true; curFloor = 0;
+        inside = true; curFloor = 0; curRoom = false; curIX = IX; curIZ = IZ;
         me.x = IX; me.z = IZ + 4.4; me.y = 0; me.heading = Math.PI;
         camYaw = 0; camYawGoal = 0;
         toast(curName + " — lift is at the back.");
@@ -11999,6 +12304,7 @@ window.DRACOLoader = DRACOLoader;
       person.visible = false;
       var showSeated = inCar && (camMode === 5 || (mirOn && camMode === 4));   /* v51: not in chase / wide */
       avatarG.visible = !inCar || showSeated;
+      if (handsG) handsG.visible = inCar && !showSeated;
       if (inCar) {
         if (showSeated) {
           var ac = Math.cos(carAng), asn = Math.sin(carAng);
@@ -12064,9 +12370,11 @@ window.DRACOLoader = DRACOLoader;
     if (inCar && (camMode === 4 || camMode === 5)) {
       /* inside the car: 4 = driver's eyes, 5 = third-person cabin view */
       var cc2 = Math.cos(carAng), cs2 = Math.sin(carAng);
-      var elx = camMode === 4 ? 0.34 : 0.02, ely = camMode === 4 ? 1.04 : 1.12, elz = camMode === 4 ? -0.04 : -0.8;
-      var etx = camMode === 4 ? 0.32 : 0.22, ety = camMode === 4 ? 0.9 : 0.82, etz = camMode === 4 ? 6 : 1.4;
-      camera.position.lerp(tmpV.set(me.x + elx * cc2 + elz * cs2, ely, me.z - elx * cs2 + elz * cc2), Math.min(1, dt * 16));
+      /* v66: driver's eyes sit above the avatar's head; cabin view pulled back over the shoulder */
+      var elx = camMode === 4 ? 0.34 : 0.04, ely = camMode === 4 ? 1.33 : 1.42, elz = camMode === 4 ? 0.10 : -1.55;
+      var etx = camMode === 4 ? 0.32 : 0.16, ety = camMode === 4 ? 0.88 : 0.88, etz = camMode === 4 ? 6 : 2.0;
+      /* v66: hard-locked to the car — no lerp lag at speed (the lag was pulling the camera into the driver's head) */
+      camera.position.set(me.x + elx * cc2 + elz * cs2, ely, me.z - elx * cs2 + elz * cc2);
       camTarget.set(me.x + etx * cc2 + etz * cs2, ety, me.z - etx * cs2 + etz * cc2);
       camera.lookAt(camTarget);
     } else {
@@ -12116,7 +12424,7 @@ window.DRACOLoader = DRACOLoader;
       pl.g.position.x = pl.x + Math.sin(tt * 0.05 + pi2) * 60;
     }
     if (intLight) {
-      intLight.position.set(IX, me.y + 2.8, IZ);
+      intLight.position.set(curRoom ? curIX : IX, me.y + 2.8, curRoom ? curIZ : IZ);
       intLight.intensity = inside ? 12 : 0;
     }
 
@@ -12170,6 +12478,7 @@ window.DRACOLoader = DRACOLoader;
         if (c.fleetDone) c.g.visible = Math.abs(c.x - me.x) < 150 && Math.abs(c.z - me.z) < 150;
         c.tailM.color.setHex(c.cur < c.speed * 0.75 ? 0xff2a1a : (c.tailBase || 0x7a1a12));
       }
+      estTrafficUpdate(dt);
       for (var pj = 0; pj < peds.length; pj++) {
         var pd2 = peds[pj];
         if (pd2.ax === "x") {
@@ -12200,8 +12509,8 @@ window.DRACOLoader = DRACOLoader;
     } else {
       nearDoor = null;
       var lx = me.x - (IX + 5.2), lz = me.z - (IZ - 5.6);
-      nearLift = Math.sqrt(lx * lx + lz * lz) < 2.1;
-      var ex = me.x - IX, ez = me.z - (IZ + 5.6);
+      nearLift = !curRoom && Math.sqrt(lx * lx + lz * lz) < 2.1;
+      var ex = me.x - curIX, ez = me.z - (curIZ + 5.6);
       nearExit = Math.sqrt(ex * ex + ez * ez) < 2.2 && curFloor === 0;
     }
 
@@ -13636,7 +13945,11 @@ window.DRACOLoader = DRACOLoader;
     d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-family:system-ui";
     var box = document.createElement("div");
     box.style.cssText = "background:#10151c;color:#eef1f5;border-radius:18px;padding:16px;width:88%;max-width:330px;max-height:84vh;overflow:auto";
-    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>✨ What's new — v64</p>" +
+    box.innerHTML = "<p style='font-weight:800;margin:0 0 4px'>✨ What's new — v68</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v68: LONG HOME DRIVE — the mansion and the bedroom annex now sit 50 m further back from the gate, with a long road leading up to them. Four neat neighbour bungalows (small houses, not mansions) line the road left and right, with big empty plots (signs: PLOT · FOR SALE / EMPTY PLOT) and lots of open land around them. The house gate, court, garage, pool and the estate loop stay where they were.</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v67: CURVED ESTATE LOOP + BIG SIGNS — the estate street loop now curves around at all four corners (road, kerbs, lane dashes and the moving cars follow the bend), the estate houses are pulled apart and angled along the curve, and the street-name boards and shop signs are much bigger and lifted clear of the buildings.</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v66: DRIVING VIEW FIXED — the cabin camera is now locked to the car (no more sliding into the driver's head at speed), cabin view sits properly behind the shoulder, driver's-eye view is above the head instead of inside it, and the duplicate box hands are hidden when the character's real hands are shown.</p>" +
+      "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v65: ESTATE STREETS + WALK-IN SHOPS — a real street loop inside the estate (Garden Ave, Palm Ave, Annex Road, Pool Close) with junctions, kerbs, lane dashes, street lamps, street-name boards and 4 moving cars; plus 4 enterable shops: Pharmacy, Mama Nkechi Buka, Barbershop and Corner Mini-Mart — walk up to the door and tap Enter.</p>" +
       "<p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v64: BEDROOM BATCH — real scanned beds in all 10 bedrooms, real wall mirrors above the dressers, a mantel clock and brass vases in the living room, 2 wooden desk chairs and potted plants (Poly Haven CC0, simplified + packed in).</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v63: CEILING FANS + SHELF + VASE — a real scanned ceiling fan in the living room and over the dining table, a wall shelf and a ceramic vase on the table (Poly Haven CC0, packed in).</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v62: MORE REAL HOUSE STUFF — picture frames on the wall, 4 plastic monobloc chairs around the dining table, an electric stove in the kitchen with an enamel pot on it (Poly Haven CC0 scans, packed in).</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v61: REAL HOUSE FURNITURE — the living-room sofa, the armchair and the dining table in your house are now real scanned models (Poly Haven, CC0) with textures, shadows and reflections, replacing the boxy code furniture.</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v60: SCANNED STREET PROPS — real wooden benches at every bus stop, planter boxes beside them and barrels at all 5 market stalls (Poly Haven scans, CC0, packed into the file).</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v59: REAL SCANNED STREET LAMPS — the 24 lamp posts along the street are now a real photoscan model (Street Lamp 01, Poly Haven, CC0) with real textures, shadows and reflections, instead of the code-built poles.</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v58: WORLD .glb — your own person.glb, jet.glb and suv.glb in the same models/ folder now replace your walking character, your private jet and the 3 escort SUVs. 🌍 World .glb button shows what loaded.</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v57: YOUR OWN .glb MODELS — drop benz.glb / ferrari.glb / lexus.glb / lambo.glb / supra.glb into a models/ folder next to index.html and the game drives YOUR model instead of the built-in car. 📂 Models button shows what loaded, flips a backwards car, or switches back.</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v56: BEAUTY &amp; REALISM PASS — real sky reflections on glass, paint and metal (HDRI-style sky environment), crisp 8x anisotropic ground/wall textures, 26 soft billboard clouds, sun lens flare when you face the sun, warm halos around the 24 street lamps at night</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v55: HOME &amp; CAR ACTION HUB — new ✨ Do button (left side) with 104 working actions: 19 things you can place in front of you (chair, table, TV, fridge, bed, fan, generator, plant, football, bicycle…), car accessories that bolt onto your car (underglow colours, flags, spoiler, roof rack, taxi sign, spare tyre, bull bar, neon, fog lamps), gear/camera/mirror/horn/radio actions, 7 radio stations, 18 real travel jumps, 16 human actions, weather control, time skips, daily ₦25,000 allowance</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v54: MEGA LIFE PACK (instanced) — 220 pedestrians walking both sidewalks, 26 extra cars with brake-for-you logic, 160 more trees, 300 hedges, 900 weeds, 240 flowers, 320 litter pieces, 400 kerb bollards, 24 lamp posts that glow at night, 64 wheeling birds, 96 butterflies, 3x more stars (3000), 2200 raindrops, 900 dust motes, 600 blowing leaves — 7,300+ new objects kept to a few GPU draw calls</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v53: REALISM &amp; LIFE PACK — dynamic Lagos weather (rain streaks, splashes, puddles, wet shining roads, rain sound), harmattan dust, stars, 3D clouds, 12 birds, 3 beach kites, 4 danfo buses that stop at 4 bus stops, 3 kekes, 5 okadas, 4 hawkers balancing trays, 4 bus shelters with waiting passengers, 5 parked cars, police checkpoint with flashing beacons, dogs, goats, fowls, pigeons, market umbrella stalls, ATM kiosk, billboards, welcome sign, manholes, drains, zebra crossings, potholes, speed bumps, road cones, 16 trees, 8 palms, lamp posts that glow at night, laundry lines, beach football match, umbrellas, canoes, fireflies, drifting leaves</p><p style='font-size:12px;color:#9fb0c2;margin:0 0 8px'>v52: smooth launch + auto graphics \u2014 the game reads its own frame rate and tunes resolution, shadows and mirrors so driving stays fluid on a phone; 1.6\u00d7 cap instead of 2\u00d7 on phones, 1k shadow map, mirrors shrink before they ever slow you down; progress auto-saves every ~18s and when you leave the tab \u00b7 v51: camera anchored at speed, no glitch/head-block \u00b7 v50: straight arms \u00b7 v48: 3 escort SUVs</p>" +
       "<p style='font-size:12px;color:#9fb0c2;margin:0 0 10px'>Real human actions: 🕺 dance, 🪑 sit down, 🛌 lie down, 👋 wave, 👏 clap, 🤸 jump, 🧎 kneel, 🙇 bow, 🙆 stretch, 💪 flex, 🏃 run, 🧘 meditate, 🤜 push-ups. High-speed steering fixed.</p>" +
       "<p style='font-weight:700;margin:10px 0 6px;font-size:13px'>Tap to see everything I added:</p>" +
